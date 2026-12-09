@@ -21,7 +21,17 @@ function copyFile(srcRel, destRel) {
 
 // Primary HTML entry points
 copyFile("vireyaceylon.html", "index.html");
+copyFile("vision.html", "vision.html");
+copyFile("packages.html", "packages.html");
+copyFile("gallery.html", "gallery.html");
+copyFile("contact.html", "contact.html");
 copyFile("admin.html", "admin.html");
+
+// Shared site styles and client scripts
+copyFile("public/assets/site.css", "assets/site.css");
+copyFile("public/assets/site-manifest.js", "assets/site-manifest.js");
+copyFile("public/assets/site.js", "assets/site.js");
+copyFile("public/assets/site-cms.js", "assets/site-cms.js");
 
 // Firebase client runtime & public project config
 copyFile("firebase-client.js", "firebase-client.js");

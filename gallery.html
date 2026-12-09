@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Vireya Ceylon</title>
+  <meta name="description" content="Explore The Ceylon Collection: photographs from Sigiriya, Nuwara Eliya, Ella, Yala, Mirissa, Kandy, and Galle Fort." />
+  <link rel="icon" type="image/png" href="/assets/aistudio/logo__1__dddeb6ca.png" />
+  <link rel="shortcut icon" type="image/png" href="/assets/aistudio/logo__1__dddeb6ca.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="dns-prefetch" href="https://www.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/vendor/lenis/lenis.css" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script defer src="/assets/site-manifest.js"></script>
+</head>
+
+<body>
+  <!-- NAVIGATION -->
+  <nav class="nav" id="nav">
+    <a href="/" class="nav-logo">
+      <span class="nav-logo-mark">
+        <img src="/assets/aistudio/logo_f1322ed5.png" alt="Vireya Ceylon logo" />
+      </span>
+      <span data-text-key="nav.logo">VIREYA CEYLON</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/vision">Vision</a>
+      <a href="/packages">Packages</a>
+      <a href="/gallery" class="active">Gallery</a>
+      <a href="/contact">Contact</a>
+      <a href="/contact" class="btn btn-primary" style="color: var(--ivory);" data-text-key="nav.cta">Plan Your Journey</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu">☰</button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">✕</button>
+    <a href="/">Home</a>
+    <a href="/vision">Vision</a>
+    <a href="/packages">Packages</a>
+    <a href="/gallery" class="active">Gallery</a>
+    <a href="/contact">Contact</a>
+    <a href="/contact" class="btn">Plan Your Journey</a>
+  </div>
+
+  <!-- SUBPAGE HERO -->
+  <section class="subpage-hero">
+    <div class="hero-bg">
+      <img
+        data-image-key="gallery.a"
+        alt="Sigiriya Rock Fortress rising above the jungle"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <div class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Gallery</span>
+      </div>
+      <div class="hero-label" data-text-key="gallery.eyebrow">The Ceylon Collection</div>
+      <h1 data-text-key="gallery.heading">Moments That Stay With You.</h1>
+      <p data-text-key="gallery.desc">A glimpse into the extraordinary beauty and experiences of Sri Lanka.</p>
+      <div class="hero-actions">
+        <a href="/packages" class="btn btn-primary"><span>Explore Journeys</span></a>
+        <a href="/contact" class="btn btn-outline"><span>Plan Your Trip</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY — EXPANDED BENTO (12 IMAGES) -->
+  <section class="gallery" id="gallery">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow" data-text-key="gallery.eyebrow">The Ceylon Collection</div>
+      <h2 data-text-key="gallery.heading">Moments That Stay With You.</h2>
+      <p data-text-key="gallery.desc">Select any frame below to inspect the full photograph in our gallery viewer.</p>
+    </div>
+
+    <div class="bento" id="bentoGallery">
+      <div class="bento-item bento-a" data-image-slot="Slot A" data-caption="Sigiriya Rock Fortress" data-src="">
+        <img data-image-key="gallery.a" alt="Sigiriya Rock Fortress rising above the jungle" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-b" data-image-slot="Slot B" data-caption="Tea Plantations of Nuwara Eliya" data-src="">
+        <img data-image-key="gallery.b" alt="Rolling tea plantations in the Sri Lankan highlands" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-c" data-image-slot="Slot C" data-caption="Nine Arches Bridge, Ella" data-src="">
+        <img data-image-key="gallery.c" alt="Train crossing the Nine Arches Bridge in Ella" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-d" data-image-slot="Slot D" data-caption="Wild Elephants of Sri Lanka" data-src="">
+        <img data-image-key="gallery.d" alt="Sri Lankan elephant in the wild" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-e" data-image-slot="Slot E" data-caption="Southern Beaches, Mirissa" data-src="">
+        <img data-image-key="gallery.e" alt="Tropical beach with palm trees in Mirissa" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-f" data-image-slot="Slot F" data-caption="Traditional Sri Lankan Culture" data-src="">
+        <img data-image-key="gallery.f" alt="Traditional Sri Lankan dancer silhouetted at sunset" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-g" data-image-slot="Slot G" data-caption="Galle Fort" data-src="">
+        <img data-image-key="gallery.g" alt="White colonial building with tiled roof in Galle Fort" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-h" data-image-slot="Slot H" data-caption="Misty Mountains of Ceylon" data-src="">
+        <img data-image-key="gallery.h" alt="Misty mountain landscape in central Sri Lanka" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-i" data-image-slot="Slot I" data-caption="Temple of the Sacred Tooth Relic, Kandy" data-src="">
+        <img data-image-key="gallery.i" alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-j" data-image-slot="Slot J" data-caption="Golden Beach Sunsets" data-src="">
+        <img data-image-key="gallery.j" alt="Golden sunset over a tropical Sri Lankan beach" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-k" data-image-slot="Slot K" data-caption="Dambulla Cave Temple" data-src="">
+        <img data-image-key="gallery.k" alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka" loading="lazy" decoding="async" />
+      </div>
+      <div class="bento-item bento-l" data-image-slot="Slot L" data-caption="Hill Country Railway" data-src="">
+        <img data-image-key="gallery.l" alt="Blue train travelling through the tea country of Sri Lanka" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section class="cta-band">
+    <div class="container">
+      <div class="cta-band-card">
+        <div>
+          <div class="eyebrow">Experience It Yourself</div>
+          <h2>Step Into These Landscapes.</h2>
+          <p>Explore our curated itineraries or tell us which corners of Sri Lanka call to you most.</p>
+        </div>
+        <div class="cta-band-actions">
+          <a href="/packages" class="btn btn-primary"><span>Browse Packages</span></a>
+          <a href="/contact" class="btn btn-outline"><span>Plan Your Journey</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-brand-head">
+            <span class="footer-logo-mark">
+              <img src="/assets/aistudio/logo_f1322ed5.png" alt="Vireya Ceylon logo" />
+            </span>
+            <div>
+              <h2 data-text-key="footer.brand">VIREYA CEYLON</h2>
+              <span class="footer-brand-origin">Colombo · Sri Lanka</span>
+            </div>
+          </div>
+          <p data-text-key="footer.tagline">
+            Discover the extraordinary beauty of Sri Lanka, one meaningful journey at
+            a time.
+          </p>
+          <a href="https://www.instagram.com/vireyaceylon/" target="_blank" rel="noopener noreferrer" class="footer-insta-link" aria-label="Vireya Ceylon on Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span data-text-key="contact.instagram">vireya ceylon</span>
+          </a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/vision">Our Vision</a></li>
+            <li><a href="/packages">Packages</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Journeys</h4>
+          <ul>
+            <li><a href="/packages#signature">The Grand Sri Lanka</a></li>
+            <li><a href="/contact?package=Cultural+Heritage+Tour">Cultural Journeys</a></li>
+            <li><a href="/contact?package=Wildlife+Adventure">Wildlife Adventures</a></li>
+            <li><a href="/contact?package=Tropical+Island+Escape">Tropical Escapes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer-contact-col">
+          <h4>Contact</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <span class="footer-contact-label">Email</span>
+              <a href="mailto:vireyaceylon@gmail.com" data-text-key="contact.email">vireyaceylon@gmail.com</a>
+            </li>
+            <li>
+              <span class="footer-contact-label">Contact</span>
+              <a href="tel:+94773379258" data-text-key="contact.phone">+94773379258</a>
+            </li>
+            <li>
+              <span class="footer-contact-label">Instagram</span>
+              <a href="https://www.instagram.com/vireyaceylon/" target="_blank" rel="noopener noreferrer" data-text-key="contact.instagram">vireya ceylon</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-text-key="footer.copyright">Copyright © 2026 Vireya Ceylon. All Rights Reserved.</span>
+        <span class="footer-legal-links">
+          <a href="/contact">Privacy Policy</a>
+          <span aria-hidden="true">·</span>
+          <a href="/contact">Terms &amp; Conditions</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM THUMB NAVIGATION -->
+  <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="Mobile quick navigation">
+    <a href="/" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="/vision" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      <span>Vision</span>
+    </a>
+    <a href="/packages" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span>Packages</span>
+    </a>
+    <a href="/gallery" class="mobile-tab active">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-6 6"/></svg>
+      <span>Gallery</span>
+    </a>
+    <a href="/contact" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+      <span>Contact</span>
+    </a>
+  </nav>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close gallery">✕</button>
+    <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous image">←</button>
+    <img src="" alt="" id="lightboxImage" />
+    <button class="lightbox-next" id="lightboxNext" aria-label="Next image">→</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <a href="/contact" class="floating-contact-btn" aria-label="Contact Vireya Ceylon">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  </a>
+
+  <script defer src="/vendor/gsap/gsap.min.js"></script>
+  <script defer src="/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="/vendor/lenis/lenis.min.js"></script>
+  <script defer src="/assets/site.js"></script>
+  <script type="module" src="/assets/site-cms.js"></script>
+</body>
+</html>

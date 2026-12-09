@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packages &amp; Journeys — Vireya Ceylon</title>
+  <meta name="description" content="Explore Vireya Ceylon's curated Sri Lankan travel packages: Signature journeys, island escapes, wildlife safaris, and luxury itineraries." />
+  <link rel="icon" type="image/png" href="/assets/aistudio/logo__1__dddeb6ca.png" />
+  <link rel="shortcut icon" type="image/png" href="/assets/aistudio/logo__1__dddeb6ca.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="dns-prefetch" href="https://www.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/vendor/lenis/lenis.css" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script defer src="/assets/site-manifest.js"></script>
+</head>
+
+<body>
+  <!-- NAVIGATION -->
+  <nav class="nav" id="nav">
+    <a href="/" class="nav-logo">
+      <span class="nav-logo-mark">
+        <img src="/assets/aistudio/logo_f1322ed5.png" alt="Vireya Ceylon logo" />
+      </span>
+      <span data-text-key="nav.logo">VIREYA CEYLON</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/vision">Vision</a>
+      <a href="/packages" class="active">Packages</a>
+      <a href="/gallery">Gallery</a>
+      <a href="/contact">Contact</a>
+      <a href="/contact" class="btn btn-primary" style="color: var(--ivory);" data-text-key="nav.cta">Plan Your Journey</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu">☰</button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">✕</button>
+    <a href="/">Home</a>
+    <a href="/vision">Vision</a>
+    <a href="/packages" class="active">Packages</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/contact">Contact</a>
+    <a href="/contact" class="btn">Plan Your Journey</a>
+  </div>
+
+  <!-- SUBPAGE HERO -->
+  <section class="subpage-hero">
+    <div class="hero-bg">
+      <img
+        data-image-key="signature.main"
+        alt="Aerial view of Sigiriya Rock Fortress, Sri Lanka"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <div class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Packages</span>
+      </div>
+      <div class="hero-label" data-text-key="signature.eyebrow">Curated Signature Journeys</div>
+      <h1>Curated Journeys Across Ceylon.</h1>
+      <p>
+        From our flagship 15-day island expedition to focused highland escapes, wildlife safaris, and bespoke coastal retreats.
+      </p>
+      <div class="filter-bar" role="group" aria-label="Filter journey categories">
+        <button type="button" class="filter-pill active" data-package-filter="all">All Journeys</button>
+        <button type="button" class="filter-pill" data-package-filter="signature">Signature Tour</button>
+        <button type="button" class="filter-pill" data-package-filter="escapes">Island Escapes</button>
+        <button type="button" class="filter-pill" data-package-filter="luxury">Luxury &amp; Special</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE TOURS -->
+  <section class="signature" id="signature" data-package-category="signature">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow" data-text-key="signature.eyebrow">Curated Signature Journeys</div>
+      <h2 data-text-key="signature.heading">The Grand Sri Lanka</h2>
+      <p data-text-key="signature.subtitle">14 Nights / 15 Days — our flagship island journey.</p>
+    </div>
+
+    <div class="signature-wide" data-reveal>
+      <div class="signature-image">
+        <img
+          data-image-key="signature.main"
+          alt="Aerial view of Sigiriya Rock Fortress, Sri Lanka"
+          loading="lazy" decoding="async"
+        />
+      </div>
+
+      <div class="signature-content">
+        <div class="eyebrow">Signature Journey</div>
+        <h3>The Grand Sri Lanka</h3>
+        <div class="signature-meta">✦ 14 Nights / 15 Days</div>
+
+        <p class="signature-desc" data-text-key="signature.desc">
+          An extraordinary journey through Sri Lanka's ancient kingdoms, misty
+          highlands, wildlife-rich landscapes and breathtaking southern coastline.
+        </p>
+
+        <ul class="inclusions-list">
+          <li>Bed &amp; Breakfast</li>
+          <li>Private AC vehicle</li>
+          <li>English-speaking chauffeur</li>
+          <li>Accommodation in a double room</li>
+        </ul>
+
+        <div class="price-area">
+          <div class="price-label">Your journey begins with a conversation</div>
+          <h4>Request a Personalised Quote</h4>
+          <a href="/contact?package=The+Grand+Sri+Lanka" class="btn btn-primary">Start Planning</a>
+        </div>
+
+        <div class="accordions">
+          <div class="accordion">
+            <button class="accordion-header" aria-expanded="false">
+              Explore Full Itinerary <span class="plus">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <ul class="itinerary-list">
+                  <li><strong>Day 1</strong><span>Arrival – Negombo</span></li>
+                  <li><strong>Day 2</strong><span>Negombo city tour</span></li>
+                  <li><strong>Day 3</strong><span>Negombo → Sigiriya (3 nights)</span></li>
+                  <li><strong>Day 4</strong><span>Sigiriya Rock &amp; Safari</span></li>
+                  <li><strong>Day 5</strong><span>Polonnaruwa</span></li>
+                  <li><strong>Day 6</strong><span>Sigiriya → Kandy (2 nights)</span></li>
+                  <li><strong>Day 7</strong><span>Kandy culture</span></li>
+                  <li><strong>Day 8</strong><span>Kandy → Nuwara Eliya</span></li>
+                  <li><strong>Day 9</strong><span>Horton Plains → Ella (2 nights)</span></li>
+                  <li><strong>Day 10</strong><span>Ella exploration</span></li>
+                  <li><strong>Day 11</strong><span>Ella → Mirissa</span></li>
+                  <li><strong>Day 12</strong><span>Mirissa → Unawatuna (3 nights)</span></li>
+                  <li><strong>Day 13–14</strong><span>Beach leisure</span></li>
+                  <li><strong>Day 15</strong><span>Departure</span></li>
+                </ul>
+
+                <div class="itinerary-highlight">
+                  <strong>Itinerary Highlights</strong>
+                  Sigiriya Fortress, Minneriya Safari, Temple of the Tooth, Tea
+                  Plantations, Nine Arches Bridge, Whale Watching and Galle Fort.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-header" aria-expanded="false">
+              What's Included <span class="plus">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <ul>
+                  <li>Accommodation (double room)</li>
+                  <li>Daily breakfast</li>
+                  <li>Private AC vehicle</li>
+                  <li>English-speaking chauffeur</li>
+                  <li>Driver accommodation and meals</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-header" aria-expanded="false">
+              What's Not Included <span class="plus">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <ul>
+                  <li>Entrance fees</li>
+                  <li>Lunch and dinner</li>
+                  <li>Travel insurance</li>
+                  <li>Personal expenses</li>
+                  <li>Optional activities</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OTHER EXPERIENCES -->
+  <section class="experiences" id="escapes" data-package-category="escapes">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow" data-text-key="experiences.eyebrow">Find Your Way</div>
+      <h2 data-text-key="experiences.heading">More Ways to Experience Ceylon.</h2>
+    </div>
+
+    <div class="experience-grid">
+      <article class="exp-card" data-reveal>
+        <div class="exp-card-img">
+          <img
+            data-image-key="exp.01"
+            alt="Blue train travelling through the tea country of Sri Lanka"
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <div class="exp-card-body">
+          <span class="exp-duration">10 Nights / 11 Days</span>
+          <h3>Short Escape</h3>
+          <p class="exp-desc">
+            Explore the spectacular landscapes of Nuwara Eliya, Udawalawe, Sinharaja,
+            Kitulgala, Colombo and Ella.
+          </p>
+          <ul class="exp-highlights">
+            <li>Luxury stay</li>
+            <li>Scenic mountain locations</li>
+            <li>Sinharaja Rain Forest</li>
+          </ul>
+          <div class="exp-price">Request a Quote</div>
+          <a href="/contact?package=Short+Escape" class="btn btn-primary">Inquire About This Escape</a>
+        </div>
+      </article>
+
+      <article class="exp-card" data-reveal>
+        <div class="exp-card-img">
+          <img
+            data-image-key="exp.02"
+            alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka"
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <div class="exp-card-body">
+          <span class="exp-duration">5 Nights / 6 Days (2 Persons)</span>
+          <h3>Classic Island Escape</h3>
+          <p class="exp-desc">
+            Discover the cultural heart of Sri Lanka through Kandy, Sigiriya,
+            Minneriya National Park, Negombo and Dambulla.
+          </p>
+          <ul class="exp-highlights">
+            <li>Luxury stay</li>
+            <li>Beach leisure</li>
+            <li>Dambulla Caves</li>
+          </ul>
+          <div class="exp-price">Request a Quote</div>
+          <a href="/contact?package=Classic+Island+Escape" class="btn btn-primary">Inquire About This Escape</a>
+        </div>
+      </article>
+
+      <article class="exp-card" data-reveal>
+        <div class="exp-card-img">
+          <img
+            data-image-key="exp.03"
+            alt="Wild Sri Lankan elephant in its natural habitat"
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <div class="exp-card-body">
+          <span class="exp-duration">6 Days</span>
+          <h3>Wildlife Adventure</h3>
+          <p class="exp-desc">
+            An unforgettable wildlife experience exploring Yala, Udawalawe and
+            Minneriya.
+          </p>
+          <ul class="exp-highlights">
+            <li>Jeep safari</li>
+            <li>Leopard spotting</li>
+            <li>Nature trails</li>
+          </ul>
+          <div class="exp-price">Request a Quote</div>
+          <a href="/contact?package=Wildlife+Adventure" class="btn btn-primary">Inquire About This Escape</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- LUXURY & SPECIAL TOURS -->
+  <section class="luxury" id="luxury" data-package-category="luxury">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow" data-text-key="luxury.eyebrow">Extraordinary Experiences</div>
+      <h2 data-text-key="luxury.heading">Journeys Beyond Expectations.</h2>
+    </div>
+
+    <div class="luxury-rows">
+      <div class="luxury-row" data-reveal>
+        <div class="luxury-img">
+          <img
+            data-image-key="luxury.01"
+            alt="Palm-fringed tropical beach in Mirissa, Sri Lanka"
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <div class="luxury-content">
+          <div class="eyebrow">Coastal Escapes</div>
+          <h3>Tropical Island Escape</h3>
+          <p>
+            Relax and unwind with breathtaking beaches, tropical scenery and luxury
+            coastal stays.
+          </p>
+          <ul class="luxury-highlights">
+            <li>Beach resorts</li>
+            <li>Coastal excursions</li>
+            <li>Sunset experiences</li>
+          </ul>
+          <div class="luxury-actions">
+            <a href="/contact?package=Tropical+Island+Escape" class="link-arrow">Explore Experience →</a>
+            <a href="/contact?package=Tropical+Island+Escape" class="btn btn-primary">Contact Us</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="luxury-row" data-reveal>
+        <div class="luxury-img">
+          <img
+            data-image-key="luxury.02"
+            alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka"
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <div class="luxury-content">
+          <div class="eyebrow">Cultural Journeys</div>
+          <h3>Cultural Heritage Tour</h3>
+          <p>
+            Discover Sri Lanka's ancient kingdoms, remarkable history and sacred
+            temples.
+          </p>
+          <ul class="luxury-highlights">
+            <li>Temple visits</li>
+            <li>Ancient cities</li>
+            <li>UNESCO sites</li>
+          </ul>
+          <div class="luxury-actions">
+            <a href="/contact?package=Cultural+Heritage+Tour" class="link-arrow">Explore Experience →</a>
+            <a href="/contact?package=Cultural+Heritage+Tour" class="btn btn-primary">Contact Us</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="luxury-row" data-reveal>
+        <div class="luxury-img">
+          <img
+            data-image-key="luxury.03"
+            alt="Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka"
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <div class="luxury-content">
+          <div class="eyebrow">Adventure Travel</div>
+          <h3>Adventure Expedition</h3>
+          <p>
+            Experience thrilling adventures across Sri Lanka's mountains, rivers and
+            forests.
+          </p>
+          <ul class="luxury-highlights">
+            <li>Hiking trails</li>
+            <li>Water rafting</li>
+            <li>Camping experiences</li>
+          </ul>
+          <div class="luxury-actions">
+            <a href="/contact?package=Adventure+Expedition" class="link-arrow">Explore Experience →</a>
+            <a href="/contact?package=Adventure+Expedition" class="btn btn-primary">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section class="cta-band">
+    <div class="container">
+      <div class="cta-band-card">
+        <div>
+          <div class="eyebrow">Bespoke Planning</div>
+          <h2>Looking for a Custom Sri Lanka Route?</h2>
+          <p>Every package can be tailored around your travel dates, pace, boutique stays, and special interests.</p>
+        </div>
+        <div class="cta-band-actions">
+          <a href="/contact?package=Custom+Journey" class="btn btn-primary"><span>Request Custom Quote</span></a>
+          <a href="/gallery" class="btn btn-outline"><span>Explore Gallery</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-brand-head">
+            <span class="footer-logo-mark">
+              <img src="/assets/aistudio/logo_f1322ed5.png" alt="Vireya Ceylon logo" />
+            </span>
+            <div>
+              <h2 data-text-key="footer.brand">VIREYA CEYLON</h2>
+              <span class="footer-brand-origin">Colombo · Sri Lanka</span>
+            </div>
+          </div>
+          <p data-text-key="footer.tagline">
+            Discover the extraordinary beauty of Sri Lanka, one meaningful journey at
+            a time.
+          </p>
+          <a href="https://www.instagram.com/vireyaceylon/" target="_blank" rel="noopener noreferrer" class="footer-insta-link" aria-label="Vireya Ceylon on Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span data-text-key="contact.instagram">vireya ceylon</span>
+          </a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/vision">Our Vision</a></li>
+            <li><a href="/packages">Packages</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Journeys</h4>
+          <ul>
+            <li><a href="/packages#signature">The Grand Sri Lanka</a></li>
+            <li><a href="/contact?package=Cultural+Heritage+Tour">Cultural Journeys</a></li>
+            <li><a href="/contact?package=Wildlife+Adventure">Wildlife Adventures</a></li>
+            <li><a href="/contact?package=Tropical+Island+Escape">Tropical Escapes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer-contact-col">
+          <h4>Contact</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <span class="footer-contact-label">Email</span>
+              <a href="mailto:vireyaceylon@gmail.com" data-text-key="contact.email">vireyaceylon@gmail.com</a>
+            </li>
+            <li>
+              <span class="footer-contact-label">Contact</span>
+              <a href="tel:+94773379258" data-text-key="contact.phone">+94773379258</a>
+            </li>
+            <li>
+              <span class="footer-contact-label">Instagram</span>
+              <a href="https://www.instagram.com/vireyaceylon/" target="_blank" rel="noopener noreferrer" data-text-key="contact.instagram">vireya ceylon</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-text-key="footer.copyright">Copyright © 2026 Vireya Ceylon. All Rights Reserved.</span>
+        <span class="footer-legal-links">
+          <a href="/contact">Privacy Policy</a>
+          <span aria-hidden="true">·</span>
+          <a href="/contact">Terms &amp; Conditions</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM THUMB NAVIGATION -->
+  <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="Mobile quick navigation">
+    <a href="/" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="/vision" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      <span>Vision</span>
+    </a>
+    <a href="/packages" class="mobile-tab active">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span>Packages</span>
+    </a>
+    <a href="/gallery" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-6 6"/></svg>
+      <span>Gallery</span>
+    </a>
+    <a href="/contact" class="mobile-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+      <span>Contact</span>
+    </a>
+  </nav>
+
+  <a href="/contact" class="floating-contact-btn" aria-label="Contact Vireya Ceylon">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  </a>
+
+  <script defer src="/vendor/gsap/gsap.min.js"></script>
+  <script defer src="/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="/vendor/lenis/lenis.min.js"></script>
+  <script defer src="/assets/site.js"></script>
+  <script type="module" src="/assets/site-cms.js"></script>
+</body>
+</html>
