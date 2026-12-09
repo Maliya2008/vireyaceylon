@@ -20,6 +20,9 @@ function jsonResponse(payload, status = 200) {
 }
 
 function getStorageBackend(env) {
+  if (env && env.vireyaceylon) {
+    return { type: "binding", bucket: env.vireyaceylon };
+  }
   if (env && env.MEDIA_BUCKET) {
     return { type: "binding", bucket: env.MEDIA_BUCKET };
   }
@@ -116,7 +119,7 @@ export default {
       const backend = getStorageBackend(env);
       if (!backend) {
         return jsonResponse(
-          { error: "Cloudflare R2 is not configured. Bind MEDIA_BUCKET or set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME." },
+          { error: "Cloudflare R2 is not configured. Bind vireyaceylon (or MEDIA_BUCKET) or set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME." },
           503
         );
       }
