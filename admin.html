@@ -1935,11 +1935,12 @@
 
     async function optimizeImageForWeb(fileOrBlob, slotHint, mimeOverride = null) {
       const mime = mimeOverride || fileOrBlob.type || "image/jpeg";
-      const isHeroOrBanner = /^(hero\.bg|why\.main|signature\.main)$/i.test(String(slotHint || ""));
-      const maxDim = isHeroOrBanner ? 1920 : 1400;
-      if ((mime === "image/webp" || mime === "image/avif") && fileOrBlob.size <= 220 * 1024) {
-        return { blob: fileOrBlob, contentType: mime };
-      }
+      const hint = String(slotHint || "").toLowerCase();
+      const isHero = /hero\.bg/i.test(hint);
+      const isBanner = /(why\.main|signature\.main)/i.test(hint);
+      const isGallery = /gallery/i.test(hint) || hint.startsWith("slot ");
+      const maxDim = isHero ? 1920 : (isBanner ? 1600 : (isGallery ? 1000 : 1200));
+      const quality = isGallery ? 0.60 : (isHero ? 0.85 : 0.78);
       try {
         let bitmap = null;
         if (typeof createImageBitmap === "function") {
@@ -1973,8 +1974,8 @@
         ctx.drawImage(bitmap, 0, 0, targetW, targetH);
         if (typeof bitmap.close === "function") bitmap.close();
 
-        const webpBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
-        if (webpBlob && webpBlob.size > 0 && webpBlob.size < fileOrBlob.size) {
+        const webpBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+        if (webpBlob && webpBlob.size > 0) {
           return { blob: webpBlob, contentType: "image/webp" };
         }
         return { blob: fileOrBlob, contentType: mime };

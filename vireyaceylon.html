@@ -1375,6 +1375,11 @@
       cursor: pointer;
       border-radius: var(--radius-md);
       background: var(--ivory);
+      transform: translateZ(0);
+      will-change: transform;
+      contain: layout paint style;
+      content-visibility: auto;
+      contain-intrinsic-size: 200px 300px;
     }
 
     .bento-item img {
