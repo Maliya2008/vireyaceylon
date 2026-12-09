@@ -1,0 +1,2957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vireya Ceylon — Premium Sri Lankan Travel</title>
+  <meta name="description" content="Discover extraordinary journeys through the landscapes, cultures and hidden treasures of Sri Lanka with Vireya Ceylon." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    /* ============================================================
+       VARIABLES & RESET
+       ============================================================ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ivory: #f8f6f0;
+      --white: #ffffff;
+      --charcoal: #171816;
+      --grey: #77766f;
+      --olive: #85866b;
+      --sand: #d8cbb5;
+      --forest: #20251f;
+
+      --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: "Cormorant Garamond", Georgia, serif;
+
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
+      --pill: 100px;
+
+      --shadow-sm: 0 4px 20px rgba(23, 24, 22, 0.05);
+      --shadow-md: 0 16px 50px rgba(23, 24, 22, 0.08);
+      --shadow-lg: 0 30px 80px rgba(23, 24, 22, 0.12);
+
+      --container: 1280px;
+      --pad: 5vw;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--ivory);
+      color: var(--charcoal);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      object-fit: cover;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    section {
+      scroll-margin-top: 100px;
+    }
+
+    /* ============================================================
+       UTILITIES
+       ============================================================ */
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--pad);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--olive);
+      background: rgba(133, 134, 107, 0.12);
+      padding: 9px 18px;
+      border-radius: var(--pill);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--olive);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 32px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
+      border: none;
+      border-radius: var(--pill);
+      transition: transform 0.35s var(--ease), background 0.35s ease,
+        color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--charcoal);
+      color: var(--ivory);
+      box-shadow: 0 8px 24px rgba(23, 24, 22, 0.18);
+    }
+
+    .btn-primary:hover {
+      background: var(--olive);
+      box-shadow: 0 12px 30px rgba(133, 134, 107, 0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: currentColor;
+      border: 1.5px solid currentColor;
+    }
+
+    .btn-outline:hover {
+      background: currentColor;
+    }
+
+    .btn-outline:hover span {
+      color: var(--charcoal);
+    }
+
+    .link-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--olive);
+      transition: gap 0.3s var(--ease);
+    }
+
+    .link-arrow:hover {
+      gap: 14px;
+    }
+
+    /* ============================================================
+       NAVIGATION — FLOATING PILL
+       ============================================================ */
+    .nav {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1280px, calc(100% - 32px));
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px 12px 26px;
+      color: var(--ivory);
+      border-radius: var(--pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background 0.45s ease, color 0.45s ease,
+        box-shadow 0.45s ease, border-color 0.45s ease;
+    }
+
+    .nav.scrolled {
+      background: rgba(248, 246, 240, 0.9);
+      color: var(--charcoal);
+      border-color: rgba(23, 24, 22, 0.06);
+      box-shadow: var(--shadow-md);
+    }
+
+    .nav-logo {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a:not(.btn) {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--pill);
+      opacity: 0.75;
+      transition: opacity 0.3s ease, background 0.3s ease;
+    }
+
+    .nav-links a:not(.btn):hover {
+      opacity: 1;
+      background: rgba(127, 127, 127, 0.1);
+    }
+
+    .nav-links .btn {
+      padding: 12px 24px;
+      font-size: 13px;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: rgba(127, 127, 127, 0.14);
+      border: none;
+      color: inherit;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: var(--forest);
+      color: var(--ivory);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      transform: translateY(-100%);
+      transition: transform 0.6s var(--ease);
+    }
+
+    .mobile-menu.open {
+      transform: translateY(0);
+    }
+
+    .mobile-menu a:not(.btn) {
+      font-size: clamp(28px, 6vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      opacity: 0.8;
+      transition: opacity 0.3s ease;
+    }
+
+    .mobile-menu a:not(.btn):hover {
+      opacity: 1;
+    }
+
+    .mobile-menu .btn {
+      margin-top: 20px;
+      background: var(--ivory);
+      color: var(--charcoal);
+    }
+
+    .mobile-menu-close {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: var(--ivory);
+      font-size: 18px;
+    }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 var(--pad) 18vh;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(12, 18, 14, 0.4) 0%,
+        rgba(12, 18, 14, 0.1) 45%,
+        rgba(12, 18, 14, 0.65) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      color: var(--ivory);
+      max-width: 880px;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      border-radius: var(--pill);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero h1 {
+      font-size: clamp(44px, 7vw, 96px);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      margin: 24px 0 22px;
+    }
+
+    .hero p {
+      max-width: 500px;
+      font-size: 17px;
+      line-height: 1.7;
+      opacity: 0.88;
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .hero-actions .btn-primary {
+      background: var(--ivory);
+      color: var(--charcoal);
+    }
+
+    .hero-actions .btn-primary:hover {
+      background: var(--sand);
+    }
+
+    .hero-actions .btn-outline {
+      color: var(--ivory);
+      border-color: rgba(248, 246, 240, 0.6);
+    }
+
+    .hero-actions .btn-outline:hover {
+      background: var(--ivory);
+    }
+
+    .hero-actions .btn-outline:hover span {
+      color: var(--charcoal);
+    }
+
+    .scroll-chip {
+      position: absolute;
+      right: var(--pad);
+      bottom: 40px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border-radius: var(--pill);
+      color: var(--ivory);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .scroll-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ivory);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ============================================================
+       FLOATING STRIP
+       ============================================================ */
+    .floating-strip {
+      position: relative;
+      z-index: 20;
+      max-width: 1180px;
+      margin: -84px auto 0;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .strip-item {
+      padding: 44px 40px;
+      position: relative;
+      transition: background 0.35s ease;
+    }
+
+    .strip-item:hover {
+      background: var(--ivory);
+    }
+
+    .strip-item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 28%;
+      height: 44%;
+      width: 1px;
+      background: rgba(23, 24, 22, 0.08);
+    }
+
+    .strip-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(133, 134, 107, 0.12);
+      color: var(--olive);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .strip-item h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .strip-item p {
+      font-size: 14px;
+      color: var(--grey);
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       SECTION HEADERS
+       ============================================================ */
+    .section-head {
+      max-width: var(--container);
+      margin: 0 auto 56px;
+      padding: 0 var(--pad);
+    }
+
+    .section-head h2 {
+      font-size: clamp(34px, 4.5vw, 58px);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-top: 20px;
+    }
+
+    .section-head p {
+      font-size: 16px;
+      color: var(--grey);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-top: 16px;
+    }
+
+    /* ============================================================
+       VISION & MISSION
+       ============================================================ */
+    .vision {
+      padding: 150px 0 120px;
+    }
+
+    .vision-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7vw;
+      align-items: center;
+    }
+
+    .vision-images {
+      position: relative;
+      min-height: 620px;
+    }
+
+    .vision-img-main {
+      width: 82%;
+      height: 540px;
+      object-fit: cover;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .vision-img-accent {
+      position: absolute;
+      right: 0;
+      bottom: -32px;
+      width: 52%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 8px solid var(--ivory);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .vision-badge {
+      position: absolute;
+      left: 0;
+      bottom: 40px;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 18px 24px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .vision-badge .num {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--olive);
+    }
+
+    .vision-badge .lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--grey);
+      line-height: 1.3;
+      max-width: 90px;
+    }
+
+    .vision-content h2 {
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 22px 0 40px;
+    }
+
+    .vision-block {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(23, 24, 22, 0.04);
+      transition: transform 0.4s var(--ease), box-shadow 0.4s ease;
+    }
+
+    .vision-block:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .vision-block h3 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--olive);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vision-block h3::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--olive);
+      border-radius: 2px;
+    }
+
+    .vision-block p {
+      font-size: 15px;
+      color: var(--grey);
+      line-height: 1.75;
+    }
+
+    /* ============================================================
+       WHY EXPLORE
+       ============================================================ */
+    .why {
+      background: var(--white);
+      padding: 120px 0;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7vw;
+      align-items: center;
+    }
+
+    .why-image img {
+      height: 700px;
+      object-fit: cover;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .why-features {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .feature {
+      display: flex;
+      gap: 20px;
+      padding: 24px;
+      border-radius: var(--radius-md);
+      background: var(--ivory);
+      transition: transform 0.4s var(--ease), box-shadow 0.4s ease;
+    }
+
+    .feature:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-num {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--charcoal);
+      color: var(--ivory);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .feature h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .feature p {
+      font-size: 14px;
+      color: var(--grey);
+      line-height: 1.65;
+    }
+
+    /* ============================================================
+       SIGNATURE TOURS
+       ============================================================ */
+    .signature {
+      padding: 120px 0;
+    }
+
+    .signature-wide {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--pad);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .signature-image {
+      min-height: 760px;
+      overflow: hidden;
+    }
+
+    .signature-image img {
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s var(--ease);
+    }
+
+    .signature-wide:hover .signature-image img {
+      transform: scale(1.04);
+    }
+
+    .signature-content {
+      padding: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .signature-content h3 {
+      font-size: clamp(32px, 3.4vw, 46px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin: 16px 0 8px;
+    }
+
+    .signature-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--olive);
+    }
+
+    .signature-desc {
+      color: var(--grey);
+      font-size: 15px;
+      line-height: 1.75;
+      margin: 20px 0 28px;
+    }
+
+    .inclusions-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 20px;
+      margin-bottom: 30px;
+    }
+
+    .inclusions-list li {
+      font-size: 14px;
+      color: var(--grey);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inclusions-list li::before {
+      content: "✓";
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(133, 134, 107, 0.15);
+      color: var(--olive);
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .price-area {
+      padding: 24px;
+      border-radius: var(--radius-md);
+      background: var(--ivory);
+      margin-bottom: 12px;
+    }
+
+    .price-label {
+      font-size: 12px;
+      color: var(--grey);
+      font-weight: 500;
+    }
+
+    .price-area h4 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 4px 0 16px;
+    }
+
+    .price-area .btn {
+      width: 100%;
+    }
+
+    .accordions {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .accordion {
+      background: var(--ivory);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      color: var(--charcoal);
+    }
+
+    .accordion-header .plus {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--white);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1;
+      transition: transform 0.3s var(--ease), background 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .accordion-header[aria-expanded="true"] .plus {
+      transform: rotate(45deg);
+      background: var(--charcoal);
+      color: var(--ivory);
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s var(--ease);
+    }
+
+    .accordion-inner {
+      padding: 0 22px 22px;
+      font-size: 14px;
+      color: var(--grey);
+      line-height: 1.8;
+    }
+
+    .itinerary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .itinerary-list li {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(23, 24, 22, 0.06);
+      font-size: 13px;
+    }
+
+    .itinerary-list strong {
+      font-weight: 700;
+      color: var(--charcoal);
+      font-size: 12px;
+    }
+
+    .itinerary-highlight {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .itinerary-highlight strong {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--olive);
+      margin-bottom: 8px;
+    }
+
+    .accordion-inner ul:not(.itinerary-list) li {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(23, 24, 22, 0.06);
+      font-size: 13px;
+    }
+
+    /* ============================================================
+       EXPERIENCES
+       ============================================================ */
+    .experiences {
+      padding: 120px 0;
+      background: var(--white);
+    }
+
+    .experience-grid {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--pad);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .exp-card {
+      background: var(--ivory);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.4s var(--ease), box-shadow 0.4s ease;
+    }
+
+    .exp-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .exp-card-img {
+      overflow: hidden;
+      height: 260px;
+    }
+
+    .exp-card-img img {
+      height: 100%;
+      transition: transform 0.85s var(--ease);
+    }
+
+    .exp-card:hover .exp-card-img img {
+      transform: scale(1.06);
+    }
+
+    .exp-card-body {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .exp-duration {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--olive);
+      background: rgba(133, 134, 107, 0.12);
+      padding: 6px 14px;
+      border-radius: var(--pill);
+    }
+
+    .exp-card h3 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 14px 0 10px;
+      line-height: 1.15;
+    }
+
+    .exp-desc {
+      font-size: 14px;
+      color: var(--grey);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .exp-highlights {
+      margin-bottom: 22px;
+    }
+
+    .exp-highlights li {
+      font-size: 13px;
+      color: var(--grey);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(23, 24, 22, 0.07);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .exp-highlights li::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--olive);
+      flex-shrink: 0;
+    }
+
+    .exp-price {
+      margin-top: auto;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin-bottom: 14px;
+    }
+
+    .exp-card .btn {
+      width: 100%;
+    }
+
+    /* ============================================================
+       LUXURY
+       ============================================================ */
+    .luxury {
+      padding: 120px 0;
+    }
+
+    .luxury-rows {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--pad);
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .luxury-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 48px;
+      align-items: center;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.4s ease;
+    }
+
+    .luxury-row:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .luxury-row:nth-child(even) {
+      grid-template-columns: 1fr 1.15fr;
+    }
+
+    .luxury-row:nth-child(even) .luxury-img {
+      order: 2;
+    }
+
+    .luxury-row:nth-child(even) .luxury-content {
+      order: 1;
+      padding-left: 28px;
+    }
+
+    .luxury-img {
+      height: 440px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .luxury-img img {
+      height: 100%;
+      transition: transform 0.85s var(--ease);
+    }
+
+    .luxury-row:hover .luxury-img img {
+      transform: scale(1.05);
+    }
+
+    .luxury-content {
+      padding: 20px 28px 20px 0;
+    }
+
+    .luxury-content h3 {
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 14px 0 14px;
+    }
+
+    .luxury-content p {
+      font-size: 15px;
+      color: var(--grey);
+      line-height: 1.75;
+      margin-bottom: 20px;
+    }
+
+    .luxury-highlights {
+      margin-bottom: 26px;
+    }
+
+    .luxury-highlights li {
+      font-size: 13px;
+      color: var(--grey);
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(23, 24, 22, 0.07);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .luxury-highlights li::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--olive);
+      flex-shrink: 0;
+    }
+
+    .luxury-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       GALLERY — BENTO (EXPANDED TO 12 IMAGES)
+       ============================================================ */
+    .gallery {
+      padding: 120px 0;
+      background: var(--white);
+    }
+
+    .bento {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 3vw;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      grid-template-rows: repeat(6, 200px);
+      grid-template-areas:
+        "a a b b"
+        "a a c d"
+        "e f c g"
+        "e h h g"
+        "i i j k"
+        "l l j k";
+      gap: 16px;
+    }
+
+    .bento-item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      background: var(--ivory);
+    }
+
+    .bento-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s var(--ease);
+    }
+
+    .bento-item:hover img {
+      transform: scale(1.07);
+    }
+
+    .bento-item::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgba(23, 24, 22, 0.05);
+      pointer-events: none;
+    }
+
+    .bento-a { grid-area: a; }
+    .bento-b { grid-area: b; }
+    .bento-c { grid-area: c; }
+    .bento-d { grid-area: d; }
+    .bento-e { grid-area: e; }
+    .bento-f { grid-area: f; }
+    .bento-g { grid-area: g; }
+    .bento-h { grid-area: h; }
+    .bento-i { grid-area: i; }
+    .bento-j { grid-area: j; }
+    .bento-k { grid-area: k; }
+    .bento-l { grid-area: l; }
+
+    /* ============================================================
+       MAP
+       ============================================================ */
+    .map-section {
+      padding: 100px 0;
+      background: var(--ivory);
+    }
+
+    .map-header {
+      max-width: var(--container);
+      margin: 0 auto 40px;
+      padding: 0 var(--pad);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .map-header h2 {
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      margin-top: 18px;
+    }
+
+    .map-header p {
+      font-size: 15px;
+      color: var(--grey);
+      max-width: 340px;
+    }
+
+    .map-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 3vw;
+    }
+
+    #map {
+      width: 100%;
+      height: 540px;
+      background: #e8e4da;
+      z-index: 1;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--charcoal);
+      font-family: var(--sans);
+      box-shadow: var(--shadow-md);
+    }
+
+    .leaflet-popup-content {
+      margin: 16px 20px;
+      line-height: 1.5;
+    }
+
+    .leaflet-popup-content strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .leaflet-popup-content span {
+      font-size: 12px;
+      color: var(--grey);
+    }
+
+    .leaflet-popup-tip {
+      background: var(--white);
+    }
+
+    /* ============================================================
+       CONTACT
+       ============================================================ */
+    .contact {
+      padding: 120px 0;
+      background: var(--white);
+    }
+
+    .contact-grid {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--pad);
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6vw;
+      align-items: start;
+    }
+
+    .contact-info h2 {
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin: 20px 0 18px;
+    }
+
+    .contact-info > p {
+      font-size: 16px;
+      color: var(--grey);
+      line-height: 1.75;
+      max-width: 440px;
+    }
+
+    .contact-details {
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--ivory);
+    }
+
+    .contact-detail .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--olive);
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .contact-detail strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--olive);
+      margin-bottom: 2px;
+    }
+
+    .contact-detail span {
+      font-size: 14px;
+      color: var(--charcoal);
+      font-weight: 500;
+    }
+
+    .form-card {
+      background: var(--ivory);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--grey);
+      padding-left: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      border: 1.5px solid transparent;
+      background: var(--white);
+      padding: 15px 18px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--charcoal);
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      width: 100%;
+      border-radius: var(--radius-sm);
+      appearance: none;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #b3b1a8;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--olive);
+      box-shadow: 0 0 0 4px rgba(133, 134, 107, 0.12);
+    }
+
+    .form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-error {
+      color: #a34f3f;
+      font-size: 11px;
+      display: none;
+      padding-left: 4px;
+    }
+
+    .form-group.invalid input,
+    .form-group.invalid textarea {
+      border-color: #c47a6a;
+    }
+
+    .form-group.invalid .form-error {
+      display: block;
+    }
+
+    .form .btn {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .form-status {
+      padding: 16px 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #eef0e8;
+      color: #4f5a3f;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #f5e6e2;
+      color: #8a3f32;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .footer {
+      background: var(--forest);
+      color: var(--ivory);
+      padding: 80px var(--pad) 30px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      margin-top: 20px;
+    }
+
+    .footer-top {
+      max-width: var(--container);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 60px;
+    }
+
+    .footer-brand h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .footer-brand p {
+      font-size: 14px;
+      line-height: 1.75;
+      opacity: 0.6;
+      max-width: 320px;
+      margin-top: 18px;
+    }
+
+    .footer-col h4 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 18px;
+    }
+
+    .footer-col li {
+      margin-bottom: 11px;
+    }
+
+    .footer-col a {
+      font-size: 14px;
+      opacity: 0.65;
+      transition: opacity 0.3s ease;
+    }
+
+    .footer-col a:hover {
+      opacity: 1;
+    }
+
+    .socials {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .socials a {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(248, 246, 240, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.8;
+      transition: background 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .socials a:hover {
+      background: rgba(248, 246, 240, 0.18);
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .footer-bottom {
+      max-width: var(--container);
+      margin: 56px auto 0;
+      padding-top: 26px;
+      border-top: 1px solid rgba(248, 246, 240, 0.12);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      opacity: 0.5;
+    }
+
+    .footer-bottom a {
+      margin-left: 18px;
+    }
+
+    .footer-brand-large {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(60px, 12vw, 160px);
+      line-height: 0.8;
+      letter-spacing: 0.02em;
+      text-align: center;
+      opacity: 0.06;
+      margin-top: 46px;
+      user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       LIGHTBOX
+       ============================================================ */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(12, 15, 12, 0.96);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 5vw;
+      backdrop-filter: blur(6px);
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 80vh;
+      object-fit: contain;
+      width: auto;
+      border-radius: var(--radius-sm);
+    }
+
+    .lightbox-caption {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--ivory);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: var(--ivory);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+
+    .lightbox-close {
+      top: 30px;
+      right: 30px;
+    }
+
+    .lightbox-prev {
+      left: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .lightbox-next {
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 1080px) {
+      .nav-links {
+        display: none;
+      }
+
+      .nav-toggle {
+        display: flex;
+      }
+
+      .vision-grid,
+      .why-grid,
+      .signature-wide,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .vision-images {
+        min-height: 540px;
+      }
+
+      .vision-img-main {
+        height: 460px;
+      }
+
+      .vision-img-accent {
+        height: 250px;
+      }
+
+      .why-image img {
+        height: 520px;
+      }
+
+      .signature-image {
+        min-height: 420px;
+      }
+
+      .experience-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .luxury-row,
+      .luxury-row:nth-child(even) {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .luxury-row:nth-child(even) .luxury-img,
+      .luxury-row:nth-child(even) .luxury-content {
+        order: 0;
+      }
+
+      .luxury-content,
+      .luxury-row:nth-child(even) .luxury-content {
+        padding: 0 8px 8px;
+      }
+
+      .luxury-img {
+        height: 400px;
+      }
+
+      .footer-top {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .floating-strip {
+        grid-template-columns: 1fr;
+        margin-top: -50px;
+      }
+
+      .strip-item:not(:last-child)::after {
+        right: 8%;
+        left: 8%;
+        top: auto;
+        bottom: 0;
+        height: 1px;
+        width: 84%;
+      }
+
+      /* 12-image bento → 2 column tablet layout */
+      .bento {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: repeat(7, 180px);
+        grid-template-areas:
+          "a a"
+          "b b"
+          "c d"
+          "e f"
+          "g h"
+          "i j"
+          "k l";
+      }
+
+      .experience-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-top {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .map-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      #map {
+        height: 440px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav {
+        padding: 10px 10px 10px 22px;
+      }
+
+      .hero {
+        padding-bottom: 15vh;
+      }
+
+      .hero h1 {
+        font-size: clamp(40px, 12vw, 60px);
+      }
+
+      .hero p {
+        font-size: 15px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .scroll-chip {
+        display: none;
+      }
+
+      .strip-item {
+        padding: 32px 28px;
+      }
+
+      .vision {
+        padding: 110px 0 80px;
+      }
+
+      .vision-images {
+        min-height: 400px;
+      }
+
+      .vision-img-main {
+        height: 320px;
+      }
+
+      .vision-img-accent {
+        height: 190px;
+        bottom: -16px;
+      }
+
+      .vision-badge {
+        display: none;
+      }
+
+      .why,
+      .experiences,
+      .gallery,
+      .contact {
+        padding: 80px 0;
+      }
+
+      .signature {
+        padding: 80px 0;
+      }
+
+      .signature-content {
+        padding: 32px 24px;
+      }
+
+      .signature-image {
+        min-height: 300px;
+      }
+
+      .inclusions-list {
+        grid-template-columns: 1fr;
+      }
+
+      .price-area {
+        padding: 20px;
+      }
+
+      .luxury {
+        padding: 80px 0;
+      }
+
+      .luxury-row {
+        padding: 14px;
+      }
+
+      .luxury-img {
+        height: 280px;
+      }
+
+      /* 12-image bento → single column mobile layout */
+      .bento {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(12, 180px);
+        grid-template-areas:
+          "a"
+          "b"
+          "c"
+          "d"
+          "e"
+          "f"
+          "g"
+          "h"
+          "i"
+          "j"
+          "k"
+          "l";
+      }
+
+      .form-card {
+        padding: 24px 20px;
+      }
+
+      .footer-brand-large {
+        font-size: 56px;
+      }
+
+      .lightbox-prev,
+      .lightbox-next {
+        width: 42px;
+        height: 42px;
+      }
+
+      .lightbox-prev { left: 12px; }
+      .lightbox-next { right: 12px; }
+      .lightbox-close { top: 16px; right: 16px; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav class="nav" id="nav">
+    <a href="#home" class="nav-logo">VIREYA CEYLON</a>
+
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#vision">Vision</a>
+      <a href="#packages">Packages</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+      <a href="#contact" class="btn btn-primary" style="color: var(--ivory);">Plan Your Journey</a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu">☰</button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">✕</button>
+    <a href="#home">Home</a>
+    <a href="#vision">Vision</a>
+    <a href="#packages">Packages</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+    <a href="#contact" class="btn">Plan Your Journey</a>
+  </div>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <img
+        src="https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&amp;w=2400&amp;auto=format&amp;fit=crop"
+        alt="Misty mountains and winding roads in central Sri Lanka"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <div class="hero-label">Discover the Pearl of the Indian Ocean</div>
+      <h1>Beyond the Ordinary.<br />Into the Heart of Ceylon.</h1>
+      <p>
+        Discover extraordinary journeys through the landscapes, cultures and hidden
+        treasures of Sri Lanka.
+      </p>
+      <div class="hero-actions">
+        <a href="#packages" class="btn btn-primary"><span>Explore Our Journeys</span></a>
+        <a href="#vision" class="btn btn-outline"><span>Discover Ceylon</span></a>
+      </div>
+    </div>
+
+    <div class="scroll-chip">
+      <span class="dot"></span> Scroll to explore
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FLOATING STRIP
+       ============================================================ -->
+  <div class="floating-strip">
+    <div class="strip-item">
+      <span class="strip-number">01</span>
+      <h3>Authentic Experiences</h3>
+      <p>Discover the island through meaningful local experiences.</p>
+    </div>
+    <div class="strip-item">
+      <span class="strip-number">02</span>
+      <h3>Personalised Journeys</h3>
+      <p>Every journey thoughtfully designed around you.</p>
+    </div>
+    <div class="strip-item">
+      <span class="strip-number">03</span>
+      <h3>The Beauty of Ceylon</h3>
+      <p>From ancient kingdoms to untouched tropical shores.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       VISION & MISSION
+       ============================================================ -->
+  <section class="vision" id="vision">
+    <div class="container vision-grid">
+      <div class="vision-images" data-reveal>
+        <img
+          class="vision-img-main"
+          src="https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+          alt="Lush tea plantations in Nuwara Eliya, Sri Lanka"
+          loading="lazy"
+        />
+        <img
+          class="vision-img-accent"
+          src="https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&amp;w=800&amp;auto=format&amp;fit=crop"
+          alt="Traditional Sri Lankan cultural performance"
+          loading="lazy"
+        />
+        <div class="vision-badge">
+          <span class="num">25+</span>
+          <span class="lbl">Curated island experiences</span>
+        </div>
+      </div>
+
+      <div class="vision-content" data-reveal>
+        <div class="eyebrow">Our Purpose</div>
+        <h2>More Than a Journey.<br />A Connection With Ceylon.</h2>
+
+        <div class="vision-block">
+          <h3>Vision</h3>
+          <p>
+            To become a trusted gateway to Sri Lanka, sharing the island's natural
+            beauty, cultural richness and unforgettable experiences with travellers
+            from around the world.
+          </p>
+        </div>
+
+        <div class="vision-block">
+          <h3>Mission</h3>
+          <p>
+            To create meaningful, personalized and memorable journeys through
+            authentic experiences, exceptional hospitality and a deep appreciation of
+            Sri Lanka.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WHY EXPLORE
+       ============================================================ -->
+  <section class="why">
+    <div class="container why-grid">
+      <div class="why-image" data-reveal>
+        <img
+          src="https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+          alt="Tropical beach sunset in Sri Lanka"
+          loading="lazy"
+        />
+      </div>
+
+      <div data-reveal>
+        <div class="eyebrow">The Vireya Difference</div>
+        <h2 style="font-size: clamp(34px, 4vw, 54px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin: 20px 0 0;">
+          Experience Sri Lanka,<br />The Way It Was Meant to Be.
+        </h2>
+
+        <div class="why-features">
+          <div class="feature">
+            <div class="feature-num">01</div>
+            <div>
+              <h3>Personalised Travel</h3>
+              <p>Every journey is thoughtfully tailored to your interests and travel style.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-num">02</div>
+            <div>
+              <h3>Local Knowledge</h3>
+              <p>Discover the island through authentic local insights and experiences.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-num">03</div>
+            <div>
+              <h3>Comfort &amp; Care</h3>
+              <p>Enjoy comfortable transportation, carefully selected stays and attentive service.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-num">04</div>
+            <div>
+              <h3>Unforgettable Moments</h3>
+              <p>From wildlife encounters to quiet coastal evenings, experience the extraordinary.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SIGNATURE TOURS
+       ============================================================ -->
+  <section class="signature" id="packages">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow">Curated Signature Journeys</div>
+      <h2>The Grand Sri Lanka</h2>
+      <p>14 Nights / 15 Days — our flagship island journey.</p>
+    </div>
+
+    <div class="signature-wide" data-reveal>
+      <div class="signature-image">
+        <img
+          src="https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&amp;w=1600&amp;auto=format&amp;fit=crop"
+          alt="Aerial view of Sigiriya Rock Fortress, Sri Lanka"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="signature-content">
+        <div class="eyebrow">Signature Journey</div>
+        <h3>The Grand Sri Lanka</h3>
+        <div class="signature-meta">✦ 14 Nights / 15 Days</div>
+
+        <p class="signature-desc">
+          An extraordinary journey through Sri Lanka's ancient kingdoms, misty
+          highlands, wildlife-rich landscapes and breathtaking southern coastline.
+        </p>
+
+        <ul class="inclusions-list">
+          <li>Bed &amp; Breakfast</li>
+          <li>Private AC vehicle</li>
+          <li>English-speaking chauffeur</li>
+          <li>Accommodation in a double room</li>
+        </ul>
+
+        <div class="price-area">
+          <div class="price-label">Your journey begins with a conversation</div>
+          <h4>Request a Personalised Quote</h4>
+          <a href="#contact" class="btn btn-primary">Start Planning</a>
+        </div>
+
+        <!-- Accordions -->
+        <div class="accordions">
+          <div class="accordion">
+            <button class="accordion-header" aria-expanded="false">
+              Explore Full Itinerary <span class="plus">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <ul class="itinerary-list">
+                  <li><strong>Day 1</strong><span>Arrival – Negombo</span></li>
+                  <li><strong>Day 2</strong><span>Negombo city tour</span></li>
+                  <li><strong>Day 3</strong><span>Negombo → Sigiriya (3 nights)</span></li>
+                  <li><strong>Day 4</strong><span>Sigiriya Rock &amp; Safari</span></li>
+                  <li><strong>Day 5</strong><span>Polonnaruwa</span></li>
+                  <li><strong>Day 6</strong><span>Sigiriya → Kandy (2 nights)</span></li>
+                  <li><strong>Day 7</strong><span>Kandy culture</span></li>
+                  <li><strong>Day 8</strong><span>Kandy → Nuwara Eliya</span></li>
+                  <li><strong>Day 9</strong><span>Horton Plains → Ella (2 nights)</span></li>
+                  <li><strong>Day 10</strong><span>Ella exploration</span></li>
+                  <li><strong>Day 11</strong><span>Ella → Mirissa</span></li>
+                  <li><strong>Day 12</strong><span>Mirissa → Unawatuna (3 nights)</span></li>
+                  <li><strong>Day 13–14</strong><span>Beach leisure</span></li>
+                  <li><strong>Day 15</strong><span>Departure</span></li>
+                </ul>
+
+                <div class="itinerary-highlight">
+                  <strong>Itinerary Highlights</strong>
+                  Sigiriya Fortress, Minneriya Safari, Temple of the Tooth, Tea
+                  Plantations, Nine Arches Bridge, Whale Watching and Galle Fort.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-header" aria-expanded="false">
+              What's Included <span class="plus">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <ul>
+                  <li>Accommodation (double room)</li>
+                  <li>Daily breakfast</li>
+                  <li>Private AC vehicle</li>
+                  <li>English-speaking chauffeur</li>
+                  <li>Driver accommodation and meals</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-header" aria-expanded="false">
+              What's Not Included <span class="plus">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <ul>
+                  <li>Entrance fees</li>
+                  <li>Lunch and dinner</li>
+                  <li>Travel insurance</li>
+                  <li>Personal expenses</li>
+                  <li>Optional activities</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       OTHER EXPERIENCES
+       ============================================================ -->
+  <section class="experiences">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow">Find Your Way</div>
+      <h2>More Ways to Experience Ceylon.</h2>
+    </div>
+
+    <div class="experience-grid">
+      <!-- Package 01 -->
+      <article class="exp-card" data-reveal>
+        <div class="exp-card-img">
+          <img
+            src="https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+            alt="Blue train travelling through the tea country of Sri Lanka"
+            loading="lazy"
+          />
+        </div>
+        <div class="exp-card-body">
+          <span class="exp-duration">10 Nights / 11 Days</span>
+          <h3>Short Escape</h3>
+          <p class="exp-desc">
+            Explore the spectacular landscapes of Nuwara Eliya, Udawalawe, Sinharaja,
+            Kitulgala, Colombo and Ella.
+          </p>
+          <ul class="exp-highlights">
+            <li>Luxury stay</li>
+            <li>Scenic mountain locations</li>
+            <li>Sinharaja Rain Forest</li>
+          </ul>
+          <div class="exp-price">Request a Quote</div>
+          <a href="#contact" class="btn btn-primary">Contact Us</a>
+        </div>
+      </article>
+
+      <!-- Package 02 -->
+      <article class="exp-card" data-reveal>
+        <div class="exp-card-img">
+          <img
+            src="https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+            alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka"
+            loading="lazy"
+          />
+        </div>
+        <div class="exp-card-body">
+          <span class="exp-duration">5 Nights / 6 Days (2 Persons)</span>
+          <h3>Classic Island Escape</h3>
+          <p class="exp-desc">
+            Discover the cultural heart of Sri Lanka through Kandy, Sigiriya,
+            Minneriya National Park, Negombo and Dambulla.
+          </p>
+          <ul class="exp-highlights">
+            <li>Luxury stay</li>
+            <li>Beach leisure</li>
+            <li>Dambulla Caves</li>
+          </ul>
+          <div class="exp-price">Request a Quote</div>
+          <a href="#contact" class="btn btn-primary">Contact Us</a>
+        </div>
+      </article>
+
+      <!-- Package 03 -->
+      <article class="exp-card" data-reveal>
+        <div class="exp-card-img">
+          <img
+            src="https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+            alt="Wild Sri Lankan elephant in its natural habitat"
+            loading="lazy"
+          />
+        </div>
+        <div class="exp-card-body">
+          <span class="exp-duration">6 Days</span>
+          <h3>Wildlife Adventure</h3>
+          <p class="exp-desc">
+            An unforgettable wildlife experience exploring Yala, Udawalawe and
+            Minneriya.
+          </p>
+          <ul class="exp-highlights">
+            <li>Jeep safari</li>
+            <li>Leopard spotting</li>
+            <li>Nature trails</li>
+          </ul>
+          <div class="exp-price">Request a Quote</div>
+          <a href="#contact" class="btn btn-primary">Contact Us</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       LUXURY & SPECIAL TOURS
+       ============================================================ -->
+  <section class="luxury">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow">Extraordinary Experiences</div>
+      <h2>Journeys Beyond Expectations.</h2>
+    </div>
+
+    <div class="luxury-rows">
+      <!-- Tropical Island Escape -->
+      <div class="luxury-row" data-reveal>
+        <div class="luxury-img">
+          <img
+            src="https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+            alt="Palm-fringed tropical beach in Mirissa, Sri Lanka"
+            loading="lazy"
+          />
+        </div>
+        <div class="luxury-content">
+          <div class="eyebrow">Coastal Escapes</div>
+          <h3>Tropical Island Escape</h3>
+          <p>
+            Relax and unwind with breathtaking beaches, tropical scenery and luxury
+            coastal stays.
+          </p>
+          <ul class="luxury-highlights">
+            <li>Beach resorts</li>
+            <li>Coastal excursions</li>
+            <li>Sunset experiences</li>
+          </ul>
+          <div class="luxury-actions">
+            <a href="#contact" class="link-arrow">Explore Experience →</a>
+            <a href="#contact" class="btn btn-primary">Contact Us</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cultural Heritage Tour -->
+      <div class="luxury-row" data-reveal>
+        <div class="luxury-img">
+          <img
+            src="https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+            alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka"
+            loading="lazy"
+          />
+        </div>
+        <div class="luxury-content">
+          <div class="eyebrow">Cultural Journeys</div>
+          <h3>Cultural Heritage Tour</h3>
+          <p>
+            Discover Sri Lanka's ancient kingdoms, remarkable history and sacred
+            temples.
+          </p>
+          <ul class="luxury-highlights">
+            <li>Temple visits</li>
+            <li>Ancient cities</li>
+            <li>UNESCO sites</li>
+          </ul>
+          <div class="luxury-actions">
+            <a href="#contact" class="link-arrow">Explore Experience →</a>
+            <a href="#contact" class="btn btn-primary">Contact Us</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adventure Expedition -->
+      <div class="luxury-row" data-reveal>
+        <div class="luxury-img">
+          <img
+            src="https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+            alt="Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka"
+            loading="lazy"
+          />
+        </div>
+        <div class="luxury-content">
+          <div class="eyebrow">Adventure Travel</div>
+          <h3>Adventure Expedition</h3>
+          <p>
+            Experience thrilling adventures across Sri Lanka's mountains, rivers and
+            forests.
+          </p>
+          <ul class="luxury-highlights">
+            <li>Hiking trails</li>
+            <li>Water rafting</li>
+            <li>Camping experiences</li>
+          </ul>
+          <div class="luxury-actions">
+            <a href="#contact" class="link-arrow">Explore Experience →</a>
+            <a href="#contact" class="btn btn-primary">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       GALLERY — EXPANDED BENTO (12 IMAGES)
+       ============================================================ -->
+  <section class="gallery" id="gallery">
+    <div class="section-head" data-reveal>
+      <div class="eyebrow">The Ceylon Collection</div>
+      <h2>Moments That Stay With You.</h2>
+      <p>A glimpse into the extraordinary beauty and experiences of Sri Lanka.</p>
+    </div>
+
+    <div class="bento" id="bentoGallery">
+      <!-- 1 · Sigiriya Rock Fortress -->
+      <div class="bento-item bento-a" data-caption="Sigiriya Rock Fortress" data-src="https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&amp;w=1800&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Sigiriya Rock Fortress rising above the jungle" loading="lazy" />
+      </div>
+      <!-- 2 · Tea Plantations -->
+      <div class="bento-item bento-b" data-caption="Tea Plantations of Nuwara Eliya" data-src="https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&amp;w=1800&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Rolling tea plantations in the Sri Lankan highlands" loading="lazy" />
+      </div>
+      <!-- 3 · Nine Arches Bridge -->
+      <div class="bento-item bento-c" data-caption="Nine Arches Bridge, Ella" data-src="https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Train crossing the Nine Arches Bridge in Ella" loading="lazy" />
+      </div>
+      <!-- 4 · Wild Elephants -->
+      <div class="bento-item bento-d" data-caption="Wild Elephants of Sri Lanka" data-src="https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Sri Lankan elephant in the wild" loading="lazy" />
+      </div>
+      <!-- 5 · Southern Beaches -->
+      <div class="bento-item bento-e" data-caption="Southern Beaches, Mirissa" data-src="https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Tropical beach with palm trees in Mirissa" loading="lazy" />
+      </div>
+      <!-- 6 · Traditional Culture -->
+      <div class="bento-item bento-f" data-caption="Traditional Sri Lankan Culture" data-src="https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Traditional Sri Lankan dancer silhouetted at sunset" loading="lazy" />
+      </div>
+      <!-- 7 · Galle Fort -->
+      <div class="bento-item bento-g" data-caption="Galle Fort" data-src="https://images.unsplash.com/photo-1771013100700-8191d32f6f99?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1771013100700-8191d32f6f99?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="White colonial building with tiled roof in Galle Fort" loading="lazy" />
+      </div>
+      <!-- 8 · Misty Mountains -->
+      <div class="bento-item bento-h" data-caption="Misty Mountains of Ceylon" data-src="https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&amp;w=1800&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Misty mountain landscape in central Sri Lanka" loading="lazy" />
+      </div>
+      <!-- 9 · Temple of the Tooth, Kandy -->
+      <div class="bento-item bento-i" data-caption="Temple of the Sacred Tooth Relic, Kandy" data-src="https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&amp;w=1600&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&amp;w=1100&amp;auto=format&amp;fit=crop" alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" loading="lazy" />
+      </div>
+      <!-- 10 · Golden Beach Sunsets -->
+      <div class="bento-item bento-j" data-caption="Golden Beach Sunsets" data-src="https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Golden sunset over a tropical Sri Lankan beach" loading="lazy" />
+      </div>
+      <!-- 11 · Dambulla Cave Temple -->
+      <div class="bento-item bento-k" data-caption="Dambulla Cave Temple" data-src="https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka" loading="lazy" />
+      </div>
+      <!-- 12 · Hill Country Railway -->
+      <div class="bento-item bento-l" data-caption="Hill Country Railway" data-src="https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&amp;w=1600&amp;auto=format&amp;fit=crop">
+        <img src="https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&amp;w=1100&amp;auto=format&amp;fit=crop" alt="Blue train travelling through the tea country of Sri Lanka" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MAP
+       ============================================================ -->
+  <section class="map-section" id="map-section">
+    <div class="map-header" data-reveal>
+      <div>
+        <div class="eyebrow">Destination Map</div>
+        <h2>Explore the Island.</h2>
+      </div>
+      <p>Every destination tells a different story.</p>
+    </div>
+    <div class="map-wrap">
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CONTACT
+       ============================================================ -->
+  <section class="contact" id="contact">
+    <div class="contact-grid">
+      <div class="contact-info" data-reveal>
+        <div class="eyebrow">Begin Your Journey</div>
+        <h2>Let's Create Your Sri Lankan Story.</h2>
+        <p>
+          Tell us about your dream journey. Whether you seek quiet coastal escapes,
+          cultural discoveries or thrilling adventures, we would love to help plan
+          your experience.
+        </p>
+
+        <div class="contact-details">
+          <div class="contact-detail">
+            <span class="icon">✉</span>
+            <div>
+              <strong>Email</strong>
+              <span>hello@vireyaceylon.com</span>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <span class="icon">☎</span>
+            <div>
+              <strong>Phone</strong>
+              <span>+94 (0) 00 000 0000</span>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <span class="icon">◎</span>
+            <div>
+              <strong>Location</strong>
+              <span>Sri Lanka</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card" data-reveal>
+        <form class="form" id="inquiryForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fullName">Full Name *</label>
+              <input type="text" id="fullName" name="fullName" placeholder="Your name" required />
+              <span class="form-error">Please enter your full name.</span>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" required />
+              <span class="form-error">Please enter a valid email address.</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="country">Country</label>
+              <input type="text" id="country" name="country" placeholder="Your country" />
+            </div>
+            <div class="form-group">
+              <label for="travelDate">Preferred Travel Date</label>
+              <input type="date" id="travelDate" name="travelDate" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="travellers">Number of Travellers</label>
+              <input type="number" id="travellers" name="travellers" min="1" placeholder="2" />
+            </div>
+            <div class="form-group">
+              <label for="package">Preferred Package</label>
+              <select id="package" name="package">
+                <option value="">Select a journey</option>
+                <option>The Grand Sri Lanka</option>
+                <option>Short Escape</option>
+                <option>Classic Island Escape</option>
+                <option>Wildlife Adventure</option>
+                <option>Tropical Island Escape</option>
+                <option>Cultural Heritage Tour</option>
+                <option>Adventure Expedition</option>
+                <option>Custom Journey</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Additional Message</label>
+            <textarea id="message" name="message" placeholder="Tell us about your dream journey..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Start Planning My Journey</button>
+          <div class="form-status" id="formStatus" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h2>VIREYA CEYLON</h2>
+        <p>
+          Discover the extraordinary beauty of Sri Lanka, one meaningful journey at
+          a time.
+        </p>
+        <div class="socials">
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="Facebook">FB</a>
+          <a href="#" aria-label="Pinterest">PT</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#vision">Our Vision</a></li>
+          <li><a href="#packages">Packages</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Discover Ceylon</h4>
+        <ul>
+          <li><a href="#contact">Cultural Journeys</a></li>
+          <li><a href="#contact">Wildlife Adventures</a></li>
+          <li><a href="#contact">Tropical Escapes</a></li>
+          <li><a href="#contact">Luxury Experiences</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Copyright © 2026 Vireya Ceylon. All Rights Reserved.</span>
+      <span>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms &amp; Conditions</a>
+      </span>
+    </div>
+
+    <div class="footer-brand-large">VIREYA CEYLON</div>
+  </footer>
+
+  <!-- ============================================================
+       LIGHTBOX
+       ============================================================ -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close gallery">✕</button>
+    <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous image">←</button>
+    <img src="" alt="" id="lightboxImage" />
+    <button class="lightbox-next" id="lightboxNext" aria-label="Next image">→</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- ============================================================
+       SCRIPTS
+       ============================================================ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------
+         NAVIGATION SCROLL STATE
+         ---------------------------------------------------------- */
+      const nav = document.getElementById("nav");
+      function handleNavScroll() {
+        if (window.scrollY > 60) {
+          nav.classList.add("scrolled");
+        } else {
+          nav.classList.remove("scrolled");
+        }
+      }
+      window.addEventListener("scroll", handleNavScroll, { passive: true });
+      handleNavScroll();
+
+      /* ----------------------------------------------------------
+         MOBILE MENU
+         ---------------------------------------------------------- */
+      const mobileMenu = document.getElementById("mobileMenu");
+      const navToggle = document.getElementById("navToggle");
+      const mobileMenuClose = document.getElementById("mobileMenuClose");
+
+      navToggle.addEventListener("click", function () {
+        mobileMenu.classList.add("open");
+        document.body.style.overflow = "hidden";
+      });
+
+      function closeMobileMenu() {
+        mobileMenu.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      mobileMenuClose.addEventListener("click", closeMobileMenu);
+      mobileMenu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeMobileMenu);
+      });
+
+      /* ----------------------------------------------------------
+         ACCORDIONS
+         ---------------------------------------------------------- */
+      document.querySelectorAll(".accordion-header").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const content = button.nextElementSibling;
+          const isOpen = button.getAttribute("aria-expanded") === "true";
+
+          button.setAttribute("aria-expanded", String(!isOpen));
+
+          if (isOpen) {
+            content.style.maxHeight = null;
+          } else {
+            content.style.maxHeight = content.scrollHeight + "px";
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------
+         GALLERY LIGHTBOX (12 images)
+         ---------------------------------------------------------- */
+      const galleryItems = Array.from(document.querySelectorAll(".bento-item"));
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImage = document.getElementById("lightboxImage");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+      const lightboxClose = document.getElementById("lightboxClose");
+      const lightboxPrev = document.getElementById("lightboxPrev");
+      const lightboxNext = document.getElementById("lightboxNext");
+
+      let currentIndex = 0;
+
+      function openLightbox(index) {
+        currentIndex = index;
+        const item = galleryItems[currentIndex];
+        const src = item.getAttribute("data-src");
+        const caption = item.getAttribute("data-caption");
+        lightboxImage.src = src;
+        lightboxImage.alt = caption;
+        lightboxCaption.textContent = caption;
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        document.body.style.overflow = "";
+        lightboxImage.src = "";
+      }
+
+      function showNext() {
+        currentIndex = (currentIndex + 1) % galleryItems.length;
+        openLightbox(currentIndex);
+      }
+
+      function showPrev() {
+        currentIndex =
+          (currentIndex - 1 + galleryItems.length) % galleryItems.length;
+        openLightbox(currentIndex);
+      }
+
+      galleryItems.forEach(function (item, index) {
+        item.addEventListener("click", function () {
+          openLightbox(index);
+        });
+      });
+
+      lightboxClose.addEventListener("click", closeLightbox);
+      lightboxNext.addEventListener("click", showNext);
+      lightboxPrev.addEventListener("click", showPrev);
+
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (!lightbox.classList.contains("open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowRight") showNext();
+        if (e.key === "ArrowLeft") showPrev();
+      });
+
+      /* ----------------------------------------------------------
+         CONTACT FORM VALIDATION
+         ---------------------------------------------------------- */
+      const form = document.getElementById("inquiryForm");
+      const formStatus = document.getElementById("formStatus");
+
+      function markInvalid(input) {
+        input.closest(".form-group").classList.add("invalid");
+      }
+
+      function clearInvalid(input) {
+        input.closest(".form-group").classList.remove("invalid");
+      }
+
+      form.querySelectorAll("input, select, textarea").forEach(function (input) {
+        input.addEventListener("input", function () {
+          clearInvalid(input);
+        });
+      });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        let valid = true;
+        const fullName = document.getElementById("fullName");
+        const email = document.getElementById("email");
+
+        if (!fullName.value.trim()) {
+          markInvalid(fullName);
+          valid = false;
+        } else {
+          clearInvalid(fullName);
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(email.value.trim())) {
+          markInvalid(email);
+          valid = false;
+        } else {
+          clearInvalid(email);
+        }
+
+        if (!valid) {
+          formStatus.className = "form-status error";
+          formStatus.textContent =
+            "Please complete the required fields and try again.";
+          return;
+        }
+
+        formStatus.className = "form-status success";
+        formStatus.textContent =
+          "Thank you. Your inquiry has been received. We will be in touch shortly to begin planning your Sri Lankan journey.";
+        form.reset();
+      });
+
+      /* ----------------------------------------------------------
+         LEAFLET MAP
+         ---------------------------------------------------------- */
+      function initMap() {
+        if (typeof L === "undefined") return;
+
+        const map = L.map("map", {
+          scrollWheelZoom: false,
+          zoomControl: true,
+        }).setView([7.8731, 80.7718], 7);
+
+        L.tileLayer(
+          "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+          {
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: "abcd",
+            maxZoom: 19,
+          }
+        ).addTo(map);
+
+        const destinations = [
+          { name: "Negombo", lat: 7.2083, lng: 79.8358, desc: "A relaxed coastal town known for its lagoon, fishing village and golden beaches." },
+          { name: "Sigiriya", lat: 7.957, lng: 80.7603, desc: "The iconic Lion Rock fortress rising dramatically from the jungle plain." },
+          { name: "Polonnaruwa", lat: 7.9403, lng: 81.0188, desc: "An ancient royal capital with remarkable ruins, temples and stone sculptures." },
+          { name: "Kandy", lat: 7.2906, lng: 80.6337, desc: "The cultural heart of the island, home to the Temple of the Sacred Tooth Relic." },
+          { name: "Nuwara Eliya", lat: 6.9497, lng: 80.7891, desc: "A cool hill station surrounded by tea plantations, gardens and misty valleys." },
+          { name: "Horton Plains", lat: 6.8096, lng: 80.8008, desc: "A dramatic highland plateau with cloud forests and the famous World's End viewpoint." },
+          { name: "Ella", lat: 6.8667, lng: 81.0466, desc: "A laid-back mountain village famous for the Nine Arches Bridge and scenic trails." },
+          { name: "Yala", lat: 6.3728, lng: 81.5167, desc: "Sri Lanka's most celebrated national park, known for leopards and diverse wildlife." },
+          { name: "Udawalawe", lat: 6.4775, lng: 80.8889, desc: "A premier elephant sanctuary with open plains and memorable safari experiences." },
+          { name: "Mirissa", lat: 5.9483, lng: 80.4589, desc: "A tropical beach town celebrated for whale watching, surfing and sunset cafés." },
+          { name: "Unawatuna", lat: 6.01, lng: 80.249, desc: "A sheltered crescent bay with calm turquoise water and a relaxed coastal atmosphere." },
+          { name: "Galle", lat: 6.0535, lng: 80.221, desc: "A historic fort city blending Dutch colonial architecture with vibrant local life." },
+          { name: "Colombo", lat: 6.9271, lng: 79.8612, desc: "The island's bustling capital, where heritage buildings meet contemporary culture." },
+        ];
+
+        destinations.forEach(function (dest) {
+          const marker = L.circleMarker([dest.lat, dest.lng], {
+            radius: 8,
+            color: "#85866b",
+            weight: 2,
+            fillColor: "#f8f6f0",
+            fillOpacity: 0.95,
+          }).addTo(map);
+
+          marker.bindPopup(
+            "<strong>" + dest.name + "</strong><span>" + dest.desc + "</span>"
+          );
+        });
+      }
+
+      initMap();
+
+      /* ----------------------------------------------------------
+         ENTRANCE & REVEAL ANIMATIONS
+         ---------------------------------------------------------- */
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (!prefersReducedMotion && typeof gsap !== "undefined") {
+        if (typeof ScrollTrigger !== "undefined") {
+          gsap.registerPlugin(ScrollTrigger);
+        }
+
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from(".hero-label", { y: 24, opacity: 0, duration: 0.8, delay: 0.2 })
+          .from(".hero h1", { y: 50, opacity: 0, duration: 1.1 }, "-=0.5")
+          .from(".hero p", { y: 30, opacity: 0, duration: 0.9 }, "-=0.7")
+          .from(".hero-actions", { y: 30, opacity: 0, duration: 0.9 }, "-=0.6")
+          .from(".scroll-chip", { opacity: 0, duration: 0.8 }, "-=0.4");
+
+        document.querySelectorAll("[data-reveal]").forEach(function (element) {
+          gsap.from(element, {
+            y: 44,
+            opacity: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: element,
+              start: "top 88%",
+              toggleActions: "play none none none",
+            },
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
