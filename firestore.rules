@@ -86,7 +86,9 @@ service cloud.firestore {
         && data.slot is string && data.slot.size() >= 1 && data.slot.size() <= 30
         && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 140
         && data.alt is string && data.alt.size() >= 1 && data.alt.size() <= 200
-        && data.url is string && data.url.size() >= 8 && data.url.size() <= 500 && data.url.matches('^https://.*')
+        && data.url is string && data.url.size() >= 5 && data.url.size() <= 500
+        && (data.url.matches('^/r2/[a-zA-Z0-9][a-zA-Z0-9/_.-]*$') || data.url.matches('^https://.*'))
+        && !data.url.matches('.*\\.\\..*')
         && data.status in ['Published', 'Draft']
         && data.updatedAt == request.time;
     }
@@ -116,6 +118,24 @@ service cloud.firestore {
         && data.key is string && data.key.size() >= 1 && data.key.size() <= 80 && data.key.matches('^[a-zA-Z0-9._-]+$')
         && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
         && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
+        && data.status in ['Published', 'Draft']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSiteImage(data) {
+      return data.keys().hasAll(['code', 'section', 'key', 'label', 'alt', 'r2Key', 'url', 'contentType', 'sizeBytes', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'section', 'key', 'label', 'alt', 'r2Key', 'url', 'contentType', 'sizeBytes', 'status', 'updatedAt'])
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 30 && data.code.matches('^[A-Z0-9-]+$')
+        && data.section in ['Hero', 'Vision', 'Why', 'Signature', 'Experiences', 'Luxury', 'Gallery', 'General']
+        && data.key is string && data.key.size() >= 1 && data.key.size() <= 80 && data.key.matches('^[a-zA-Z0-9._-]+$')
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.alt is string && data.alt.size() >= 1 && data.alt.size() <= 200
+        && data.r2Key is string && data.r2Key.size() >= 3 && data.r2Key.size() <= 255 && data.r2Key.matches('^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$')
+        && !data.r2Key.matches('.*\\.\\..*')
+        && data.url is string && data.url.size() >= 5 && data.url.size() <= 500 && data.url.matches('^/r2/[a-zA-Z0-9][a-zA-Z0-9/_.-]*$')
+        && !data.url.matches('.*\\.\\..*')
+        && data.contentType in ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
+        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 15728640
         && data.status in ['Published', 'Draft']
         && data.updatedAt == request.time;
     }
@@ -193,6 +213,15 @@ service cloud.firestore {
       allow update: if isValidId(textId) && isAdmin() && isValidSiteText(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'section', 'key', 'label', 'content', 'status', 'updatedAt']);
       allow delete: if isValidId(textId) && isAdmin();
+    }
+
+    match /siteImages/{imageId} {
+      allow get: if isValidId(imageId) && (existing().status == 'Published' || isAdmin());
+      allow list: if resource.data.status == 'Published' || isAdmin();
+      allow create: if isValidId(imageId) && isAdmin() && isValidSiteImage(incoming());
+      allow update: if isValidId(imageId) && isAdmin() && isValidSiteImage(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'section', 'key', 'label', 'alt', 'r2Key', 'url', 'contentType', 'sizeBytes', 'status', 'updatedAt']);
+      allow delete: if isValidId(imageId) && isAdmin();
     }
   }
 }

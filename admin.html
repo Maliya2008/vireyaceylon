@@ -575,6 +575,112 @@
       border-top: 1px solid var(--border);
     }
 
+    .r2-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .r2-banner.warn {
+      border-color: rgba(154, 107, 47, 0.38);
+      background: rgba(154, 107, 47, 0.06);
+    }
+
+    .r2-dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+    }
+
+    .r2-dropzone:hover,
+    .r2-dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(20, 40, 29, 0.05);
+    }
+
+    .r2-dropzone strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .r2-dropzone span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .r2-preview-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-subtle);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .r2-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .slot-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .slot-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .slot-chip.assigned {
+      border-color: rgba(20, 40, 29, 0.28);
+    }
+
+    .slot-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #9a6b2f;
+    }
+
+    .slot-chip.assigned .slot-dot {
+      background: #1f5c3a;
+    }
+
     /* Empty & Skeleton States */
     .empty-state {
       padding: 48px 24px;
@@ -993,6 +1099,10 @@
           <span>Site Text</span>
           <span class="nav-count" id="countTexts">0</span>
         </button>
+        <button class="nav-btn" data-view="images">
+          <span>Site Images (R2)</span>
+          <span class="nav-count" id="countImages">0</span>
+        </button>
         <button class="nav-btn" data-view="packages">
           <span>Tour Packages</span>
           <span class="nav-count" id="countPackages">7</span>
@@ -1150,20 +1260,7 @@
         { id: "DST-12", code: "DST-12", name: "Galle", lat: 6.0535, lng: 80.2210, region: "South Coast", desc: "A historic fort city blending Dutch colonial architecture with vibrant local life.", status: "Published" },
         { id: "DST-13", code: "DST-13", name: "Colombo", lat: 6.9271, lng: 79.8612, region: "West Coast", desc: "The island's bustling capital, where heritage buildings meet contemporary culture.", status: "Published" }
       ],
-      gallery: [
-        { id: "IMG-01", code: "IMG-01", slot: "Slot A", caption: "Sigiriya Rock Fortress", alt: "Sigiriya Rock Fortress rising above the jungle", url: "https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-02", code: "IMG-02", slot: "Slot B", caption: "Tea Plantations of Nuwara Eliya", alt: "Rolling tea plantations in the Sri Lankan highlands", url: "https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-03", code: "IMG-03", slot: "Slot C", caption: "Nine Arches Bridge, Ella", alt: "Train crossing the Nine Arches Bridge in Ella", url: "https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-04", code: "IMG-04", slot: "Slot D", caption: "Wild Elephants of Sri Lanka", alt: "Sri Lankan elephant in the wild", url: "https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-05", code: "IMG-05", slot: "Slot E", caption: "Southern Beaches, Mirissa", alt: "Tropical beach with palm trees in Mirissa", url: "https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-06", code: "IMG-06", slot: "Slot F", caption: "Traditional Sri Lankan Culture", alt: "Traditional Sri Lankan dancer silhouetted at sunset", url: "https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-07", code: "IMG-07", slot: "Slot G", caption: "Galle Fort", alt: "White colonial building with tiled roof in Galle Fort", url: "https://images.unsplash.com/photo-1771013100700-8191d32f6f99?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-08", code: "IMG-08", slot: "Slot H", caption: "Misty Mountains of Ceylon", alt: "Misty mountain landscape in central Sri Lanka", url: "https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-09", code: "IMG-09", slot: "Slot I", caption: "Temple of the Sacred Tooth Relic, Kandy", alt: "Temple of the Sacred Tooth Relic in Kandy", url: "https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-10", code: "IMG-10", slot: "Slot J", caption: "Golden Beach Sunsets", alt: "Golden sunset over a tropical Sri Lankan beach", url: "https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-11", code: "IMG-11", slot: "Slot K", caption: "Dambulla Cave Temple", alt: "Ancient Buddhist cave temple in Dambulla", url: "https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&w=900&auto=format&fit=crop", status: "Published" },
-        { id: "IMG-12", code: "IMG-12", slot: "Slot L", caption: "Hill Country Railway", alt: "Blue train travelling through the tea country", url: "https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&w=900&auto=format&fit=crop", status: "Published" }
-      ],
+      gallery: [],
       texts: [
         { id: "txt-nav-logo", code: "TXT-NAV-01", section: "Hero", key: "nav.logo", label: "Navigation Brand Title", content: "VIREYA CEYLON", status: "Published" },
         { id: "txt-nav-cta", code: "TXT-NAV-02", section: "Hero", key: "nav.cta", label: "Navigation CTA Button", content: "Plan Your Journey", status: "Published" },
@@ -1213,6 +1310,32 @@
     };
 
     const TEXT_SECTIONS = ["Hero", "Strip", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "Map", "Contact", "Footer", "General"];
+    const IMAGE_SECTIONS = ["Hero", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "General"];
+    const SITE_IMAGE_SLOTS = [
+      { key: "hero.bg", section: "Hero", label: "Hero Background Landscape", alt: "Misty mountains and winding roads in central Sri Lanka" },
+      { key: "vision.main", section: "Vision", label: "Vision Main Portrait", alt: "Lush tea plantations in Nuwara Eliya, Sri Lanka" },
+      { key: "vision.accent", section: "Vision", label: "Vision Accent Portrait", alt: "Traditional Sri Lankan cultural performance" },
+      { key: "why.main", section: "Why", label: "Why Explore Sunset Feature", alt: "Tropical beach sunset in Sri Lanka" },
+      { key: "signature.main", section: "Signature", label: "Signature Grand Sri Lanka Feature", alt: "Aerial view of Sigiriya Rock Fortress, Sri Lanka" },
+      { key: "exp.01", section: "Experiences", label: "Experience 1 — Hill Country Rail", alt: "Blue train travelling through the tea country of Sri Lanka" },
+      { key: "exp.02", section: "Experiences", label: "Experience 2 — Sacred Heritage", alt: "Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" },
+      { key: "exp.03", section: "Experiences", label: "Experience 3 — Wild Sanctuaries", alt: "Wild Sri Lankan elephant in its natural habitat" },
+      { key: "luxury.01", section: "Luxury", label: "Luxury 1 — Tropical Island Escape", alt: "Palm-fringed tropical beach in Mirissa, Sri Lanka" },
+      { key: "luxury.02", section: "Luxury", label: "Luxury 2 — Cultural Heritage Tour", alt: "Ancient Buddhist cave temple in Dambulla, Sri Lanka" },
+      { key: "luxury.03", section: "Luxury", label: "Luxury 3 — Adventure Expedition", alt: "Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka" },
+      { key: "gallery.a", section: "Gallery", label: "Sigiriya Rock Fortress", alt: "Sigiriya Rock Fortress rising above the jungle", gallerySlot: "Slot A", galleryId: "IMG-01" },
+      { key: "gallery.b", section: "Gallery", label: "Tea Plantations of Nuwara Eliya", alt: "Rolling tea plantations in the Sri Lankan highlands", gallerySlot: "Slot B", galleryId: "IMG-02" },
+      { key: "gallery.c", section: "Gallery", label: "Nine Arches Bridge, Ella", alt: "Train crossing the Nine Arches Bridge in Ella", gallerySlot: "Slot C", galleryId: "IMG-03" },
+      { key: "gallery.d", section: "Gallery", label: "Wild Elephants of Sri Lanka", alt: "Sri Lankan elephant in the wild", gallerySlot: "Slot D", galleryId: "IMG-04" },
+      { key: "gallery.e", section: "Gallery", label: "Southern Beaches, Mirissa", alt: "Tropical beach with palm trees in Mirissa", gallerySlot: "Slot E", galleryId: "IMG-05" },
+      { key: "gallery.f", section: "Gallery", label: "Traditional Sri Lankan Culture", alt: "Traditional Sri Lankan dancer silhouetted at sunset", gallerySlot: "Slot F", galleryId: "IMG-06" },
+      { key: "gallery.g", section: "Gallery", label: "Galle Fort", alt: "White colonial building with tiled roof in Galle Fort", gallerySlot: "Slot G", galleryId: "IMG-07" },
+      { key: "gallery.h", section: "Gallery", label: "Misty Mountains of Ceylon", alt: "Misty mountain landscape in central Sri Lanka", gallerySlot: "Slot H", galleryId: "IMG-08" },
+      { key: "gallery.i", section: "Gallery", label: "Temple of the Sacred Tooth Relic, Kandy", alt: "Temple of the Sacred Tooth Relic in Kandy", gallerySlot: "Slot I", galleryId: "IMG-09" },
+      { key: "gallery.j", section: "Gallery", label: "Golden Beach Sunsets", alt: "Golden sunset over a tropical Sri Lankan beach", gallerySlot: "Slot J", galleryId: "IMG-10" },
+      { key: "gallery.k", section: "Gallery", label: "Dambulla Cave Temple", alt: "Ancient Buddhist cave temple in Dambulla", gallerySlot: "Slot K", galleryId: "IMG-11" },
+      { key: "gallery.l", section: "Gallery", label: "Hill Country Railway", alt: "Blue train travelling through the tea country", gallerySlot: "Slot L", galleryId: "IMG-12" }
+    ];
 
     const state = {
       authReady: false,
@@ -1220,8 +1343,11 @@
       isAdmin: false,
       loading: true,
       view: "overview",
+      r2Health: { checked: false, configured: false, mode: "checking", servingRoute: "/r2/" },
       textFilter: "All",
       textSearch: "",
+      imgFilter: "All",
+      imgSearch: "",
       pkgFilter: "All",
       pkgSearch: "",
       destSearch: "",
@@ -1230,6 +1356,7 @@
         lastSaved: "Connected",
         hero: structuredClone(DEFAULT_DATA.hero),
         texts: [],
+        images: [],
         packages: [],
         destinations: [],
         gallery: [],
@@ -1319,10 +1446,14 @@
       };
     }
 
+    function isValidR2ServingUrl(url) {
+      return typeof url === "string" && /^\/r2\/[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/.test(url) && !url.includes("..");
+    }
+
     function sanitizeGalleryPayload(raw) {
-      let url = String(raw.url || "").trim().slice(0, 500);
-      if (!url.startsWith("https://")) {
-        url = "https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&w=900&auto=format&fit=crop";
+      const url = String(raw.url || "").trim().slice(0, 500);
+      if (!isValidR2ServingUrl(url)) {
+        throw new Error("Image must be uploaded to Cloudflare R2 (/r2/...) before saving.");
       }
       return {
         code: safeCode(raw.code || raw.id, "IMG-01"),
@@ -1348,8 +1479,87 @@
       };
     }
 
+    function sanitizeSiteImagePayload(raw) {
+      const cleanedKey = String(raw.key || "general.image").trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 80) || "general.image";
+      const r2Key = String(raw.r2Key || "").trim().replace(/^\/+/, "").slice(0, 255);
+      const url = String(raw.url || (r2Key ? `/r2/${r2Key}` : "")).trim().slice(0, 500);
+      if (!r2Key || !/^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/.test(r2Key) || r2Key.includes("..")) {
+        throw new Error("Missing or invalid Cloudflare R2 object key.");
+      }
+      if (!isValidR2ServingUrl(url)) {
+        throw new Error("Image URL must use the Cloudflare R2 serving route (/r2/...).");
+      }
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+      const contentType = allowedTypes.includes(raw.contentType) ? raw.contentType : "image/jpeg";
+      const sizeBytes = Math.max(1, Math.min(15728640, Number(raw.sizeBytes) || 1));
+      return {
+        code: safeCode(raw.code || raw.id, "R2IMG-01").slice(0, 30),
+        section: IMAGE_SECTIONS.includes(raw.section) ? raw.section : "General",
+        key: cleanedKey,
+        label: String(raw.label || cleanedKey).trim().slice(0, 120) || cleanedKey,
+        alt: String(raw.alt || raw.label || cleanedKey).trim().slice(0, 200) || cleanedKey,
+        r2Key,
+        url,
+        contentType,
+        sizeBytes,
+        status: raw.status === "Draft" ? "Draft" : "Published",
+        updatedAt: serverTimestamp()
+      };
+    }
+
+    async function checkR2Health() {
+      try {
+        const res = await fetch("/api/r2/health", { cache: "no-store" });
+        if (!res.ok) throw new Error("Health check failed");
+        const data = await res.json();
+        state.r2Health = { checked: true, ...data };
+      } catch {
+        state.r2Health = { checked: true, configured: false, mode: "unconfigured", servingRoute: "/r2/" };
+      }
+    }
+
+    async function uploadFileToR2(file, slotHint) {
+      if (!state.user) throw new Error("Sign in as admin first");
+      const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+      if (!allowed.includes(file.type)) {
+        throw new Error("Supported formats: JPEG, PNG, WebP, or AVIF");
+      }
+      if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+        throw new Error("Image file must be under 15 MB");
+      }
+      const token = await state.user.getIdToken();
+      const res = await fetch(`/api/r2/upload?slot=${encodeURIComponent(slotHint || "media")}`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": file.type,
+          "x-r2-slot": String(slotHint || "media").slice(0, 60),
+        },
+        body: file,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || `R2 upload failed (${res.status})`);
+      }
+      return json;
+    }
+
+    async function deleteR2Object(r2Key) {
+      if (!state.user || !r2Key) return;
+      const token = await state.user.getIdToken();
+      const res = await fetch(`/api/r2/object?key=${encodeURIComponent(r2Key)}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error || `Failed to remove R2 object (${res.status})`);
+      }
+    }
+
     function updateCounts() {
       document.getElementById("countTexts").textContent = state.data.texts.length;
+      document.getElementById("countImages").textContent = state.data.images.length;
       document.getElementById("countPackages").textContent = state.data.packages.length;
       document.getElementById("countDestinations").textContent = state.data.destinations.length;
       document.getElementById("countGallery").textContent = state.data.gallery.length;
@@ -1372,6 +1582,7 @@
       if (!state.isAdmin) return;
       state.loading = true;
       render();
+      await checkR2Health();
 
       try {
         const heroSnap = await getDoc(doc(db, "siteSettings", "hero"));
@@ -1417,6 +1628,13 @@
         handleFirestoreError(err, OperationType.LIST, "siteTexts");
       }
 
+      try {
+        const imgSnap = await getDocs(query(collection(db, "siteImages"), limit(100)));
+        state.data.images = imgSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "siteImages");
+      }
+
       state.data.lastSaved = new Date().toISOString().slice(0, 16).replace("T", " ");
       state.loading = false;
       updateCounts();
@@ -1455,9 +1673,6 @@
         DEFAULT_DATA.destinations.forEach((d) => {
           batch2.set(doc(db, "destinations", d.id), sanitizeDestinationPayload(d));
         });
-        DEFAULT_DATA.gallery.forEach((g) => {
-          batch2.set(doc(db, "gallery", g.id), sanitizeGalleryPayload(g));
-        });
         await batch2.commit();
 
         const batch3 = writeBatch(db);
@@ -1469,7 +1684,7 @@
         showToast("Initial catalog and site texts seeded to Firestore");
         await loadFirestoreData();
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, "siteSettings/packages/destinations/gallery/siteTexts");
+        handleFirestoreError(err, OperationType.WRITE, "siteSettings/packages/destinations/siteTexts");
       }
     }
 
@@ -1621,6 +1836,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             ${isEmptyCatalog ? `<button type="button" class="btn btn-secondary" id="seedCatalogBtn">Seed Initial Catalog</button>` : ""}
             <button type="button" class="btn btn-secondary" id="quickUploadTextBtn">Upload Site Text</button>
+            <button type="button" class="btn btn-secondary" id="quickUploadR2Btn">Upload Image to R2</button>
             <button type="button" class="btn btn-primary" id="quickAddPkgBtn">New Tour Package</button>
           </div>
         </div>
@@ -1637,9 +1853,9 @@
             <div class="kpi-meta">Sri Lanka island pins</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Gallery Collection</div>
-            <div class="kpi-value tabular">${state.data.gallery.length}</div>
-            <div class="kpi-meta">Bento slots A–L</div>
+            <div class="kpi-label">R2 Site Images</div>
+            <div class="kpi-value tabular">${state.data.images.length}</div>
+            <div class="kpi-meta">${state.r2Health.configured ? "Cloudflare R2 active" : "R2 binding/keys needed"}</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">Active Inquiries</div>
@@ -1692,6 +1908,7 @@
       const seedBtn = document.getElementById("seedCatalogBtn");
       if (seedBtn) seedBtn.addEventListener("click", seedInitialCatalog);
       document.getElementById("quickUploadTextBtn").addEventListener("click", () => openSiteTextModal(null));
+      document.getElementById("quickUploadR2Btn").addEventListener("click", () => openSiteImageModal(null, null));
       document.getElementById("quickAddPkgBtn").addEventListener("click", () => openPackageModal(null));
       document.getElementById("gotoInquiries").addEventListener("click", () => switchView("inquiries"));
       document.getElementById("gotoContent").addEventListener("click", () => switchView("content"));
@@ -2230,9 +2447,330 @@
       });
     }
 
+    function attachR2UploadWidget({ dropId, inputId, statusId, previewWrapId, previewImgId, urlInputId, keyInputId, contentTypeInputId, sizeBytesInputId, slotSourceId }) {
+      const dropzone = document.getElementById(dropId);
+      const fileInput = document.getElementById(inputId);
+      const statusEl = document.getElementById(statusId);
+      const previewWrap = document.getElementById(previewWrapId);
+      const previewImg = document.getElementById(previewImgId);
+      const urlInput = document.getElementById(urlInputId);
+      const keyInput = keyInputId ? document.getElementById(keyInputId) : null;
+      const ctInput = contentTypeInputId ? document.getElementById(contentTypeInputId) : null;
+      const sizeInput = sizeBytesInputId ? document.getElementById(sizeBytesInputId) : null;
+
+      async function handleFile(file) {
+        if (!file) return;
+        const slotHint = slotSourceId ? (document.getElementById(slotSourceId)?.value || "media") : "media";
+        statusEl.textContent = "Uploading directly to Cloudflare R2...";
+        dropzone.style.pointerEvents = "none";
+        try {
+          const res = await uploadFileToR2(file, slotHint);
+          urlInput.value = res.url;
+          if (keyInput) keyInput.value = res.r2Key;
+          if (ctInput) ctInput.value = res.contentType;
+          if (sizeInput) sizeInput.value = String(res.sizeBytes);
+          previewImg.src = res.url;
+          previewWrap.style.display = "flex";
+          statusEl.textContent = `Uploaded to R2 (${res.r2Key} · ${(res.sizeBytes / 1024).toFixed(1)} KB)`;
+          showToast("Uploaded to Cloudflare R2");
+        } catch (err) {
+          statusEl.textContent = err.message || "Upload failed";
+          showToast(err.message || "R2 upload failed");
+        } finally {
+          dropzone.style.pointerEvents = "";
+        }
+      }
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+      });
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]);
+      });
+    }
+
+    function openSiteImageModal(imageId, presetSlotKey) {
+      const existing = imageId ? state.data.images.find((i) => i.id === imageId) : null;
+      const preset = !existing && presetSlotKey ? SITE_IMAGE_SLOTS.find((s) => s.key === presetSlotKey) : null;
+      const initKey = existing?.key || preset?.key || "";
+      const initSection = existing?.section || preset?.section || "Hero";
+      const initLabel = existing?.label || preset?.label || "";
+      const initAlt = existing?.alt || preset?.alt || "";
+
+      openDrawer(existing ? `Edit R2 Image: ${existing.label}` : "Upload Image to Cloudflare R2", `
+        <div class="field">
+          <label for="r2ImgKey">Website UI Slot Key</label>
+          <input id="r2ImgKey" name="key" maxlength="80" list="siteImageSlotSuggestions" value="${escapeHtml(initKey)}" placeholder="e.g. hero.bg or gallery.a" required />
+          <datalist id="siteImageSlotSuggestions">
+            ${SITE_IMAGE_SLOTS.map((s) => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.label)} (${escapeHtml(s.section)})</option>`).join("")}
+          </datalist>
+          <span class="field-hint">Links this Cloudflare R2 image to matching data-image-key elements on the site.</span>
+        </div>
+        <div class="field">
+          <label for="r2ImgSection">Section</label>
+          <select id="r2ImgSection" name="section">
+            ${IMAGE_SECTIONS.map((s) => `<option value="${s}" ${initSection === s ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="r2ImgLabel">Display Label / Caption</label>
+          <input id="r2ImgLabel" name="label" maxlength="120" value="${escapeHtml(initLabel)}" placeholder="e.g. Hero Background Landscape" required />
+        </div>
+        <div class="field">
+          <label for="r2ImgAlt">Accessible Alt Text</label>
+          <input id="r2ImgAlt" name="alt" maxlength="200" value="${escapeHtml(initAlt)}" placeholder="Describe the photograph" required />
+        </div>
+        <div class="field">
+          <label>Direct Upload to Cloudflare R2</label>
+          <div class="r2-dropzone" id="r2Dropzone">
+            <strong>Click or drop an image file here</strong>
+            <span>JPEG, PNG, WebP, or AVIF up to 15 MB · Served exclusively via /r2/</span>
+          </div>
+          <input type="file" id="r2FileInput" accept="image/jpeg,image/png,image/webp,image/avif" style="display:none;" />
+          <span class="field-hint" id="r2UploadStatus">${existing ? `Current R2 object: ${escapeHtml(existing.r2Key)}` : "No file uploaded yet"}</span>
+        </div>
+        <div class="r2-preview-box" id="r2PreviewWrap" style="${existing?.url ? "display:flex;" : "display:none;"}">
+          <img id="r2PreviewImg" src="${escapeHtml(existing?.url || "")}" alt="${escapeHtml(initAlt)}" />
+        </div>
+        <div class="field">
+          <label for="r2ServingUrl">R2 Serving Route</label>
+          <input id="r2ServingUrl" name="url" value="${escapeHtml(existing?.url || "")}" readonly required />
+          <input type="hidden" id="r2ObjectKey" name="r2Key" value="${escapeHtml(existing?.r2Key || "")}" />
+          <input type="hidden" id="r2ContentType" name="contentType" value="${escapeHtml(existing?.contentType || "image/jpeg")}" />
+          <input type="hidden" id="r2SizeBytes" name="sizeBytes" value="${escapeHtml(existing?.sizeBytes || 0)}" />
+        </div>
+        <div class="field">
+          <label for="r2ImgStatus">Publishing Status</label>
+          <select id="r2ImgStatus" name="status">
+            <option value="Published" ${existing?.status !== "Draft" ? "selected" : ""}>Published (Live on Site)</option>
+            <option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft (Hidden from Site)</option>
+          </select>
+        </div>
+      `, async (fd) => {
+        const entries = Object.fromEntries(fd.entries());
+        if (!entries.r2Key || !entries.url) {
+          showToast("Please upload an image to Cloudflare R2 first");
+          return;
+        }
+        const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === entries.key);
+        const keySlug = String(entries.key || "image").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+        const docId = existing ? existing.id : (`img-${keySlug || Date.now()}`).slice(0, 120);
+        let payload;
+        try {
+          payload = sanitizeSiteImagePayload({
+            code: existing?.code || `R2-${String(Date.now()).slice(-6)}`,
+            ...entries,
+          });
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+
+        const oldR2Key = existing?.r2Key && existing.r2Key !== payload.r2Key ? existing.r2Key : null;
+        try {
+          await setDoc(doc(db, "siteImages", docId), payload);
+          if (slotMeta && slotMeta.galleryId) {
+            const galPayload = sanitizeGalleryPayload({
+              code: slotMeta.galleryId,
+              slot: slotMeta.gallerySlot,
+              caption: payload.label,
+              alt: payload.alt,
+              url: payload.url,
+              status: payload.status,
+            });
+            await setDoc(doc(db, "gallery", slotMeta.galleryId), galPayload);
+          }
+          if (oldR2Key) {
+            await deleteR2Object(oldR2Key).catch(() => {});
+          }
+          showToast(existing ? "R2 image updated in Firestore" : "R2 image linked in Firestore");
+          await loadFirestoreData();
+        } catch (err) {
+          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, `siteImages/${docId}`);
+        }
+      });
+
+      const keyEl = document.getElementById("r2ImgKey");
+      keyEl.addEventListener("change", () => {
+        const match = SITE_IMAGE_SLOTS.find((s) => s.key === keyEl.value.trim());
+        if (match) {
+          document.getElementById("r2ImgSection").value = match.section;
+          if (!document.getElementById("r2ImgLabel").value) document.getElementById("r2ImgLabel").value = match.label;
+          if (!document.getElementById("r2ImgAlt").value) document.getElementById("r2ImgAlt").value = match.alt;
+        }
+      });
+
+      attachR2UploadWidget({
+        dropId: "r2Dropzone",
+        inputId: "r2FileInput",
+        statusId: "r2UploadStatus",
+        previewWrapId: "r2PreviewWrap",
+        previewImgId: "r2PreviewImg",
+        urlInputId: "r2ServingUrl",
+        keyInputId: "r2ObjectKey",
+        contentTypeInputId: "r2ContentType",
+        sizeBytesInputId: "r2SizeBytes",
+        slotSourceId: "r2ImgKey",
+      });
+    }
+
+    function renderSiteImages() {
+      breadcrumbCurrent.textContent = "Site Images (R2)";
+      const q = state.imgSearch.toLowerCase();
+      const rows = state.data.images.filter((img) => {
+        const matchSec = state.imgFilter === "All" || img.section === state.imgFilter;
+        const matchSearch = !q ||
+          (img.key || "").toLowerCase().includes(q) ||
+          (img.label || "").toLowerCase().includes(q) ||
+          (img.r2Key || "").toLowerCase().includes(q);
+        return matchSec && matchSearch;
+      });
+      const assignedByKey = new Map(state.data.images.map((i) => [i.key, i]));
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Cloudflare R2 Site Images</h1>
+            <p>Upload photos directly to Cloudflare R2 and serve them exclusively via <span class="tabular">/r2/</span> through Firestore.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="uploadR2ImageBtn">Upload Image to R2</button>
+        </div>
+
+        <div class="r2-banner ${state.r2Health.configured ? "" : "warn"}">
+          <div>
+            <strong>${state.r2Health.configured ? "Cloudflare R2 Storage Connected" : "Cloudflare R2 Storage Not Configured"}</strong>
+            <div style="color:var(--ink-muted);font-size:12.5px;margin-top:2px;">
+              ${state.r2Health.configured
+                ? `Active backend: ${escapeHtml(state.r2Health.mode)} · Serving route: /r2/ (no local storage or project files)`
+                : "Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME or bind MEDIA_BUCKET in Cloudflare Workers."}
+            </div>
+          </div>
+          <span class="status-text ${state.r2Health.configured ? "status-published" : "status-draft"}">
+            ${state.r2Health.configured ? "R2 Ready" : "Setup Needed"}
+          </span>
+        </div>
+
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-header">
+            <span class="panel-title">Website Image Slots (${assignedByKey.size}/${SITE_IMAGE_SLOTS.length} Linked)</span>
+          </div>
+          <div class="slot-grid">
+            ${SITE_IMAGE_SLOTS.map((slot) => {
+              const linked = assignedByKey.get(slot.key);
+              return `
+                <button type="button" class="slot-chip ${linked ? "assigned" : ""}" data-slot-key="${escapeHtml(slot.key)}">
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(slot.key)}</div>
+                    <div style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(slot.label)}</div>
+                  </div>
+                  <span class="slot-dot" title="${linked ? "Linked in Firestore" : "Awaiting R2 upload"}"></span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter images by section" style="overflow-x:auto;max-width:100%;">
+              ${["All", ...IMAGE_SECTIONS].map((sec) => `
+                <button type="button" class="seg-btn ${state.imgFilter === sec ? "active" : ""}" data-img-sec="${sec}">${sec}</button>
+              `).join("")}
+            </div>
+            <input type="search" class="search-input" id="imgSearchInput" placeholder="Search key, label, or R2 object..." value="${escapeHtml(state.imgSearch)}" aria-label="Search R2 images" />
+          </div>
+
+          ${rows.length ? `
+            <div class="media-grid">
+              ${rows.map((item) => `
+                <article class="media-card">
+                  <div class="media-thumb">
+                    <img
+                      src="${escapeHtml(item.url)}"
+                      alt="${escapeHtml(item.alt)}"
+                      loading="lazy"
+                      onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+                    />
+                    <div class="media-fallback" style="display:none;">
+                      <strong>${escapeHtml(item.key)}</strong><br/>${escapeHtml(item.r2Key)}
+                    </div>
+                  </div>
+                  <div class="media-info">
+                    <div class="media-meta">${escapeHtml(item.section)} · ${escapeHtml(item.key)} · <span class="status-text ${statusClass(item.status)}">${escapeHtml(item.status)}</span></div>
+                    <div class="row-title">${escapeHtml(item.label)}</div>
+                    <div class="row-sub tabular" style="word-break:break-all;">${escapeHtml(item.url)}</div>
+                    <div class="media-actions">
+                      <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(item.id)}">Edit / Replace</button>
+                      <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(item.id)}">Delete</button>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>${state.data.images.length ? "No matching R2 images" : "No R2 images uploaded yet"}</h3>
+              <p>${state.data.images.length ? "Try clearing your search or section filter." : "Click Upload Image to R2 or select any slot above to upload directly into Cloudflare R2 and Firestore."}</p>
+              <button type="button" class="btn btn-primary" id="emptyUploadR2Btn">Upload Image to R2</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("uploadR2ImageBtn").addEventListener("click", () => openSiteImageModal(null, null));
+      const emptyBtn = document.getElementById("emptyUploadR2Btn");
+      if (emptyBtn) emptyBtn.addEventListener("click", () => openSiteImageModal(null, null));
+
+      document.querySelectorAll("[data-slot-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slotKey = btn.dataset.slotKey;
+          const existing = assignedByKey.get(slotKey);
+          openSiteImageModal(existing ? existing.id : null, slotKey);
+        });
+      });
+      document.querySelectorAll(".seg-btn[data-img-sec]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.imgFilter = btn.dataset.imgSec; render(); });
+      });
+      document.getElementById("imgSearchInput").addEventListener("input", (e) => {
+        state.imgSearch = e.target.value;
+        render();
+        const input = document.getElementById("imgSearchInput");
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      });
+      document.querySelectorAll("[data-edit-r2img]").forEach((btn) => {
+        btn.addEventListener("click", () => openSiteImageModal(btn.dataset.editR2img, null));
+      });
+      document.querySelectorAll("[data-del-r2img]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delR2img;
+          const target = state.data.images.find((i) => i.id === id);
+          try {
+            await deleteDoc(doc(db, "siteImages", id));
+            if (target?.r2Key) {
+              await deleteR2Object(target.r2Key).catch(() => {});
+            }
+            showToast("Removed from Firestore and Cloudflare R2");
+            await loadFirestoreData();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `siteImages/${id}`);
+          }
+        });
+      });
+    }
+
     function openGalleryModal(imgId) {
       const existing = imgId ? state.data.gallery.find((g) => g.id === imgId) : null;
-      openDrawer(existing ? `Edit ${existing.slot}` : "Add Gallery Photo", `
+      const r2Images = state.data.images.filter((i) => isValidR2ServingUrl(i.url));
+      openDrawer(existing ? `Edit ${existing.slot}` : "Add Gallery Photo (R2)", `
         <div class="field">
           <label for="imgSlot">Bento Slot</label>
           <input id="imgSlot" name="slot" maxlength="30" value="${escapeHtml(existing?.slot || `Slot ${state.data.gallery.length + 1}`)}" required />
@@ -2246,16 +2784,43 @@
           <input id="imgAlt" name="alt" maxlength="200" value="${escapeHtml(existing?.alt || "")}" required />
         </div>
         <div class="field">
-          <label for="imgUrl">HTTPS Image URL</label>
-          <input id="imgUrl" name="url" type="url" maxlength="500" value="${escapeHtml(existing?.url || "")}" required />
+          <label>Upload Photo to Cloudflare R2</label>
+          <div class="r2-dropzone" id="galR2Drop">
+            <strong>Click or drop an image file to upload to R2</strong>
+            <span>Served strictly via /r2/</span>
+          </div>
+          <input type="file" id="galR2File" accept="image/jpeg,image/png,image/webp,image/avif" style="display:none;" />
+          <span class="field-hint" id="galR2Status">${existing?.url ? `Linked: ${escapeHtml(existing.url)}` : "Upload a file or choose an existing R2 image below."}</span>
+        </div>
+        ${r2Images.length ? `
+          <div class="field">
+            <label for="galR2Pick">Or Pick Existing R2 Image</label>
+            <select id="galR2Pick">
+              <option value="">-- Select uploaded R2 image --</option>
+              ${r2Images.map((ri) => `<option value="${escapeHtml(ri.url)}">${escapeHtml(ri.label)} (${escapeHtml(ri.key)})</option>`).join("")}
+            </select>
+          </div>
+        ` : ""}
+        <div class="r2-preview-box" id="galPreviewWrap" style="${existing?.url ? "display:flex;" : "display:none;"}">
+          <img id="galPreviewImg" src="${escapeHtml(existing?.url || "")}" alt="${escapeHtml(existing?.alt || "")}" />
+        </div>
+        <div class="field">
+          <label for="imgUrl">R2 Serving Route</label>
+          <input id="imgUrl" name="url" maxlength="500" value="${escapeHtml(existing?.url || "")}" placeholder="/r2/site/..." readonly required />
         </div>
       `, async (fd) => {
         const docId = existing ? existing.id : `IMG-${String(Date.now()).slice(-6)}`;
-        const payload = sanitizeGalleryPayload({
-          code: existing?.code || docId,
-          status: existing?.status || "Published",
-          ...Object.fromEntries(fd.entries())
-        });
+        let payload;
+        try {
+          payload = sanitizeGalleryPayload({
+            code: existing?.code || docId,
+            status: existing?.status || "Published",
+            ...Object.fromEntries(fd.entries())
+          });
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
         const path = `gallery/${docId}`;
         try {
           await setDoc(doc(db, "gallery", docId), payload);
@@ -2265,6 +2830,28 @@
           handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
         }
       });
+
+      attachR2UploadWidget({
+        dropId: "galR2Drop",
+        inputId: "galR2File",
+        statusId: "galR2Status",
+        previewWrapId: "galPreviewWrap",
+        previewImgId: "galPreviewImg",
+        urlInputId: "imgUrl",
+        slotSourceId: "imgSlot",
+      });
+
+      const picker = document.getElementById("galR2Pick");
+      if (picker) {
+        picker.addEventListener("change", () => {
+          if (picker.value) {
+            document.getElementById("imgUrl").value = picker.value;
+            document.getElementById("galPreviewImg").src = picker.value;
+            document.getElementById("galPreviewWrap").style.display = "flex";
+            document.getElementById("galR2Status").textContent = `Selected: ${picker.value}`;
+          }
+        });
+      }
     }
 
     function renderGallery() {
@@ -2273,9 +2860,9 @@
         <div class="view-head">
           <div>
             <h1>Media Gallery</h1>
-            <p>Curated 12-tile Bento collection and lightbox captions.</p>
+            <p>Curated 12-tile Bento collection backed by Cloudflare R2 and Firestore.</p>
           </div>
-          <button type="button" class="btn btn-primary" id="addMediaBtn">Add Photo</button>
+          <button type="button" class="btn btn-primary" id="addMediaBtn">Add R2 Photo</button>
         </div>
 
         <div class="panel">
@@ -2288,7 +2875,6 @@
                       src="${escapeHtml(item.url)}"
                       alt="${escapeHtml(item.alt)}"
                       loading="lazy"
-                      referrerpolicy="no-referrer"
                       onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
                     />
                     <div class="media-fallback" style="display:none;">
@@ -2309,7 +2895,7 @@
           ` : `
             <div class="empty-state">
               <h3>No gallery items</h3>
-              <p>Add photos or seed the initial catalog from Overview.</p>
+              <p>Upload photos directly to Cloudflare R2 to populate the Bento gallery.</p>
             </div>
           `}
         </div>
@@ -2454,6 +3040,7 @@
       if (state.view === "overview") renderOverview();
       else if (state.view === "content") renderContentEditor();
       else if (state.view === "texts") renderSiteTexts();
+      else if (state.view === "images") renderSiteImages();
       else if (state.view === "packages") renderPackages();
       else if (state.view === "destinations") renderDestinations();
       else if (state.view === "gallery") renderGallery();

@@ -81,7 +81,7 @@
         "slot": { "type": "string", "minLength": 1, "maxLength": 30 },
         "caption": { "type": "string", "minLength": 1, "maxLength": 140 },
         "alt": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "url": { "type": "string", "minLength": 8, "maxLength": 500, "pattern": "^https://" },
+        "url": { "type": "string", "minLength": 5, "maxLength": 500, "pattern": "^(/r2/[a-zA-Z0-9][a-zA-Z0-9/_.-]*|https://.*)$" },
         "status": { "type": "string", "enum": ["Published", "Draft"] },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -121,6 +121,25 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["code", "section", "key", "label", "content", "status", "updatedAt"]
+    },
+    "SiteImage": {
+      "title": "SiteImage",
+      "description": "Cloudflare R2 image metadata uploaded by admins and linked to site UI slots.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[A-Z0-9-]+$" },
+        "section": { "type": "string", "enum": ["Hero", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "General"] },
+        "key": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9._-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "alt": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "r2Key": { "type": "string", "minLength": 3, "maxLength": 255, "pattern": "^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$" },
+        "url": { "type": "string", "minLength": 5, "maxLength": 500, "pattern": "^/r2/[a-zA-Z0-9][a-zA-Z0-9/_.-]*$" },
+        "contentType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "image/avif"] },
+        "sizeBytes": { "type": "number" },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "section", "key", "label", "alt", "r2Key", "url", "contentType", "sizeBytes", "status", "updatedAt"]
     }
   },
   "firestore": {
@@ -142,7 +161,7 @@
     },
     "/gallery/{itemId}": {
       "schema": { "$ref": "#/entities/GalleryItem" },
-      "description": "Gallery items; Published items are public, Draft are admin-only."
+      "description": "Gallery items served via R2; Published items are public, Draft are admin-only."
     },
     "/inquiries/{inquiryId}": {
       "schema": { "$ref": "#/entities/Inquiry" },
@@ -151,6 +170,10 @@
     "/siteTexts/{textId}": {
       "schema": { "$ref": "#/entities/SiteText" },
       "description": "Uploaded site text blocks; Published texts are publicly served on the website, Draft texts are admin-only."
+    },
+    "/siteImages/{imageId}": {
+      "schema": { "$ref": "#/entities/SiteImage" },
+      "description": "Cloudflare R2-backed site images linked to Firestore and served exclusively via /r2/."
     }
   }
 }

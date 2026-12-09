@@ -1,0 +1,204 @@
+import firebaseConfig from "./firebase-applet-config.json";
+import {
+  ALLOWED_IMAGE_EXT,
+  MAX_IMAGE_BYTES,
+  buildR2Key,
+  detectVerifiedImageType,
+  sanitizeR2Key,
+  verifyFirebaseAdminRequest,
+} from "./r2-auth.js";
+import { getR2S3ConfigFromEnv, r2S3Request } from "./r2-s3.js";
+
+function jsonResponse(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+function getStorageBackend(env) {
+  if (env && env.MEDIA_BUCKET) {
+    return { type: "binding", bucket: env.MEDIA_BUCKET };
+  }
+  const s3 = getR2S3ConfigFromEnv(env || {});
+  if (s3) {
+    return { type: "s3", s3 };
+  }
+  return null;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+
+    // 1. R2 Health Check
+    if (pathname === "/api/r2/health" && request.method === "GET") {
+      const backend = getStorageBackend(env);
+      return jsonResponse({
+        configured: Boolean(backend),
+        mode: backend ? (backend.type === "binding" ? "cloudflare-r2-binding" : "cloudflare-r2-s3") : "unconfigured",
+        servingRoute: "/r2/",
+      });
+    }
+
+    // 2. Single Image Serving Route: GET /r2/<key>
+    if (pathname === "/r2" || pathname.startsWith("/r2/")) {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return new Response("Method not allowed", { status: 405 });
+      }
+      let decoded = "";
+      try {
+        decoded = decodeURIComponent(pathname.slice(4));
+      } catch {
+        return new Response("Invalid media key", { status: 400 });
+      }
+      const key = sanitizeR2Key(decoded);
+      if (!key) {
+        return new Response("Invalid media key", { status: 400 });
+      }
+      const backend = getStorageBackend(env);
+      if (!backend) {
+        return new Response("Cloudflare R2 storage is not configured", { status: 503 });
+      }
+
+      if (backend.type === "binding") {
+        const obj = await backend.bucket.get(key);
+        if (!obj) {
+          return new Response("Not found", { status: 404 });
+        }
+        const headers = new Headers();
+        obj.writeHttpMetadata(headers);
+        headers.set("etag", obj.httpEtag);
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Content-Security-Policy", "default-src 'none'");
+        return new Response(request.method === "HEAD" ? null : obj.body, {
+          status: 200,
+          headers,
+        });
+      }
+
+      const s3Res = await r2S3Request({
+        ...backend.s3,
+        method: request.method,
+        key,
+      });
+      if (!s3Res.ok) {
+        return new Response(s3Res.status === 404 ? "Not found" : "R2 fetch error", {
+          status: s3Res.status === 404 ? 404 : 502,
+        });
+      }
+      const headers = new Headers();
+      headers.set("Content-Type", s3Res.headers.get("content-type") || "application/octet-stream");
+      const etag = s3Res.headers.get("etag");
+      if (etag) headers.set("ETag", etag);
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("Content-Security-Policy", "default-src 'none'");
+      return new Response(request.method === "HEAD" ? null : s3Res.body, {
+        status: 200,
+        headers,
+      });
+    }
+
+    // 3. Admin-Authenticated Direct Upload to R2: POST /api/r2/upload
+    if (pathname === "/api/r2/upload" && request.method === "POST") {
+      try {
+        await verifyFirebaseAdminRequest(request.headers.get("Authorization"), firebaseConfig);
+      } catch (err) {
+        return jsonResponse({ error: err.message || "Unauthorized" }, err.status || 401);
+      }
+
+      const backend = getStorageBackend(env);
+      if (!backend) {
+        return jsonResponse(
+          { error: "Cloudflare R2 is not configured. Bind MEDIA_BUCKET or set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME." },
+          503
+        );
+      }
+
+      const rawBuf = new Uint8Array(await request.arrayBuffer());
+      if (!rawBuf.byteLength || rawBuf.byteLength > MAX_IMAGE_BYTES) {
+        return jsonResponse({ error: "Image must be between 1 byte and 15 MB" }, 400);
+      }
+
+      const verifiedType = detectVerifiedImageType(rawBuf);
+      if (!verifiedType || !ALLOWED_IMAGE_EXT[verifiedType]) {
+        return jsonResponse({ error: "Unsupported image format. Allowed: JPEG, PNG, WebP, AVIF" }, 400);
+      }
+
+      const slotHint = url.searchParams.get("slot") || request.headers.get("x-r2-slot") || "media";
+      const r2Key = buildR2Key(slotHint, ALLOWED_IMAGE_EXT[verifiedType]);
+
+      if (backend.type === "binding") {
+        await backend.bucket.put(r2Key, rawBuf, {
+          httpMetadata: { contentType: verifiedType },
+        });
+      } else {
+        const s3Res = await r2S3Request({
+          ...backend.s3,
+          method: "PUT",
+          key: r2Key,
+          bodyBytes: rawBuf,
+          contentType: verifiedType,
+        });
+        if (!s3Res.ok) {
+          return jsonResponse({ error: `R2 upload failed (${s3Res.status})` }, 502);
+        }
+      }
+
+      return jsonResponse({
+        ok: true,
+        r2Key,
+        url: `/r2/${r2Key}`,
+        contentType: verifiedType,
+        sizeBytes: rawBuf.byteLength,
+      });
+    }
+
+    // 4. Admin-Authenticated R2 Object Delete: DELETE /api/r2/object?key=...
+    if (pathname === "/api/r2/object" && request.method === "DELETE") {
+      try {
+        await verifyFirebaseAdminRequest(request.headers.get("Authorization"), firebaseConfig);
+      } catch (err) {
+        return jsonResponse({ error: err.message || "Unauthorized" }, err.status || 401);
+      }
+
+      const key = sanitizeR2Key(url.searchParams.get("key"));
+      if (!key) {
+        return jsonResponse({ error: "Invalid R2 key" }, 400);
+      }
+
+      const backend = getStorageBackend(env);
+      if (!backend) {
+        return jsonResponse({ error: "Cloudflare R2 is not configured" }, 503);
+      }
+
+      if (backend.type === "binding") {
+        await backend.bucket.delete(key);
+      } else {
+        const s3Res = await r2S3Request({
+          ...backend.s3,
+          method: "DELETE",
+          key,
+        });
+        if (!s3Res.ok && s3Res.status !== 404) {
+          return jsonResponse({ error: `R2 delete failed (${s3Res.status})` }, 502);
+        }
+      }
+
+      return jsonResponse({ ok: true, r2Key: key });
+    }
+
+    // Fallback to Cloudflare Static Assets
+    if (env && env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response("Not found", { status: 404 });
+  },
+};

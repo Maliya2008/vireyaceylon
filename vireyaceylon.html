@@ -330,6 +330,22 @@
       overflow: hidden;
     }
 
+    img[data-image-key]:not([src]),
+    img[data-image-key][src=""] {
+      opacity: 0;
+    }
+
+    .hero-bg,
+    .vision-img-main,
+    .vision-img-accent,
+    .why-image,
+    .signature-image,
+    .exp-card-img,
+    .luxury-img,
+    .bento-item {
+      background: linear-gradient(145deg, #1b2f24 0%, #2a4234 55%, #15251c 100%);
+    }
+
     .hero-bg {
       position: absolute;
       inset: 0;
@@ -2317,7 +2333,7 @@
   <section class="hero" id="home">
     <div class="hero-bg">
       <img
-        src="https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&amp;w=2400&amp;auto=format&amp;fit=crop"
+        data-image-key="hero.bg"
         alt="Misty mountains and winding roads in central Sri Lanka"
         fetchpriority="high"
       />
@@ -2371,13 +2387,13 @@
       <div class="vision-images" data-reveal>
         <img
           class="vision-img-main"
-          src="https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+          data-image-key="vision.main"
           alt="Lush tea plantations in Nuwara Eliya, Sri Lanka"
           loading="lazy"
         />
         <img
           class="vision-img-accent"
-          src="https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&amp;w=800&amp;auto=format&amp;fit=crop"
+          data-image-key="vision.accent"
           alt="Traditional Sri Lankan cultural performance"
           loading="lazy"
         />
@@ -2419,7 +2435,7 @@
     <div class="container why-grid">
       <div class="why-image" data-reveal>
         <img
-          src="https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+          data-image-key="why.main"
           alt="Tropical beach sunset in Sri Lanka"
           loading="lazy"
         />
@@ -2478,7 +2494,7 @@
     <div class="signature-wide" data-reveal>
       <div class="signature-image">
         <img
-          src="https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&amp;w=1600&amp;auto=format&amp;fit=crop"
+          data-image-key="signature.main"
           alt="Aerial view of Sigiriya Rock Fortress, Sri Lanka"
           loading="lazy"
         />
@@ -2593,7 +2609,7 @@
       <article class="exp-card" data-reveal>
         <div class="exp-card-img">
           <img
-            src="https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+            data-image-key="exp.01"
             alt="Blue train travelling through the tea country of Sri Lanka"
             loading="lazy"
           />
@@ -2619,7 +2635,7 @@
       <article class="exp-card" data-reveal>
         <div class="exp-card-img">
           <img
-            src="https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+            data-image-key="exp.02"
             alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka"
             loading="lazy"
           />
@@ -2645,7 +2661,7 @@
       <article class="exp-card" data-reveal>
         <div class="exp-card-img">
           <img
-            src="https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&amp;w=1200&amp;auto=format&amp;fit=crop"
+            data-image-key="exp.03"
             alt="Wild Sri Lankan elephant in its natural habitat"
             loading="lazy"
           />
@@ -2683,7 +2699,7 @@
       <div class="luxury-row" data-reveal>
         <div class="luxury-img">
           <img
-            src="https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+            data-image-key="luxury.01"
             alt="Palm-fringed tropical beach in Mirissa, Sri Lanka"
             loading="lazy"
           />
@@ -2711,7 +2727,7 @@
       <div class="luxury-row" data-reveal>
         <div class="luxury-img">
           <img
-            src="https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+            data-image-key="luxury.02"
             alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka"
             loading="lazy"
           />
@@ -2739,7 +2755,7 @@
       <div class="luxury-row" data-reveal>
         <div class="luxury-img">
           <img
-            src="https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop"
+            data-image-key="luxury.03"
             alt="Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka"
             loading="lazy"
           />
@@ -2777,52 +2793,52 @@
 
     <div class="bento" id="bentoGallery">
       <!-- 1 · Sigiriya Rock Fortress -->
-      <div class="bento-item bento-a" data-caption="Sigiriya Rock Fortress" data-src="https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&amp;w=1800&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Sigiriya Rock Fortress rising above the jungle" loading="lazy" />
+      <div class="bento-item bento-a" data-image-slot="Slot A" data-caption="Sigiriya Rock Fortress" data-src="">
+        <img data-image-key="gallery.a" alt="Sigiriya Rock Fortress rising above the jungle" loading="lazy" />
       </div>
       <!-- 2 · Tea Plantations -->
-      <div class="bento-item bento-b" data-caption="Tea Plantations of Nuwara Eliya" data-src="https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&amp;w=1800&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Rolling tea plantations in the Sri Lankan highlands" loading="lazy" />
+      <div class="bento-item bento-b" data-image-slot="Slot B" data-caption="Tea Plantations of Nuwara Eliya" data-src="">
+        <img data-image-key="gallery.b" alt="Rolling tea plantations in the Sri Lankan highlands" loading="lazy" />
       </div>
       <!-- 3 · Nine Arches Bridge -->
-      <div class="bento-item bento-c" data-caption="Nine Arches Bridge, Ella" data-src="https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Train crossing the Nine Arches Bridge in Ella" loading="lazy" />
+      <div class="bento-item bento-c" data-image-slot="Slot C" data-caption="Nine Arches Bridge, Ella" data-src="">
+        <img data-image-key="gallery.c" alt="Train crossing the Nine Arches Bridge in Ella" loading="lazy" />
       </div>
       <!-- 4 · Wild Elephants -->
-      <div class="bento-item bento-d" data-caption="Wild Elephants of Sri Lanka" data-src="https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Sri Lankan elephant in the wild" loading="lazy" />
+      <div class="bento-item bento-d" data-image-slot="Slot D" data-caption="Wild Elephants of Sri Lanka" data-src="">
+        <img data-image-key="gallery.d" alt="Sri Lankan elephant in the wild" loading="lazy" />
       </div>
       <!-- 5 · Southern Beaches -->
-      <div class="bento-item bento-e" data-caption="Southern Beaches, Mirissa" data-src="https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Tropical beach with palm trees in Mirissa" loading="lazy" />
+      <div class="bento-item bento-e" data-image-slot="Slot E" data-caption="Southern Beaches, Mirissa" data-src="">
+        <img data-image-key="gallery.e" alt="Tropical beach with palm trees in Mirissa" loading="lazy" />
       </div>
       <!-- 6 · Traditional Culture -->
-      <div class="bento-item bento-f" data-caption="Traditional Sri Lankan Culture" data-src="https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Traditional Sri Lankan dancer silhouetted at sunset" loading="lazy" />
+      <div class="bento-item bento-f" data-image-slot="Slot F" data-caption="Traditional Sri Lankan Culture" data-src="">
+        <img data-image-key="gallery.f" alt="Traditional Sri Lankan dancer silhouetted at sunset" loading="lazy" />
       </div>
       <!-- 7 · Galle Fort -->
-      <div class="bento-item bento-g" data-caption="Galle Fort" data-src="https://images.unsplash.com/photo-1771013100700-8191d32f6f99?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1771013100700-8191d32f6f99?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="White colonial building with tiled roof in Galle Fort" loading="lazy" />
+      <div class="bento-item bento-g" data-image-slot="Slot G" data-caption="Galle Fort" data-src="">
+        <img data-image-key="gallery.g" alt="White colonial building with tiled roof in Galle Fort" loading="lazy" />
       </div>
       <!-- 8 · Misty Mountains -->
-      <div class="bento-item bento-h" data-caption="Misty Mountains of Ceylon" data-src="https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&amp;w=1800&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Misty mountain landscape in central Sri Lanka" loading="lazy" />
+      <div class="bento-item bento-h" data-image-slot="Slot H" data-caption="Misty Mountains of Ceylon" data-src="">
+        <img data-image-key="gallery.h" alt="Misty mountain landscape in central Sri Lanka" loading="lazy" />
       </div>
       <!-- 9 · Temple of the Tooth, Kandy -->
-      <div class="bento-item bento-i" data-caption="Temple of the Sacred Tooth Relic, Kandy" data-src="https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&amp;w=1600&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&amp;w=1100&amp;auto=format&amp;fit=crop" alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" loading="lazy" />
+      <div class="bento-item bento-i" data-image-slot="Slot I" data-caption="Temple of the Sacred Tooth Relic, Kandy" data-src="">
+        <img data-image-key="gallery.i" alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" loading="lazy" />
       </div>
       <!-- 10 · Golden Beach Sunsets -->
-      <div class="bento-item bento-j" data-caption="Golden Beach Sunsets" data-src="https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Golden sunset over a tropical Sri Lankan beach" loading="lazy" />
+      <div class="bento-item bento-j" data-image-slot="Slot J" data-caption="Golden Beach Sunsets" data-src="">
+        <img data-image-key="gallery.j" alt="Golden sunset over a tropical Sri Lankan beach" loading="lazy" />
       </div>
       <!-- 11 · Dambulla Cave Temple -->
-      <div class="bento-item bento-k" data-caption="Dambulla Cave Temple" data-src="https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&amp;w=1400&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&amp;w=900&amp;auto=format&amp;fit=crop" alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka" loading="lazy" />
+      <div class="bento-item bento-k" data-image-slot="Slot K" data-caption="Dambulla Cave Temple" data-src="">
+        <img data-image-key="gallery.k" alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka" loading="lazy" />
       </div>
       <!-- 12 · Hill Country Railway -->
-      <div class="bento-item bento-l" data-caption="Hill Country Railway" data-src="https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&amp;w=1600&amp;auto=format&amp;fit=crop">
-        <img src="https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&amp;w=1100&amp;auto=format&amp;fit=crop" alt="Blue train travelling through the tea country of Sri Lanka" loading="lazy" />
+      <div class="bento-item bento-l" data-image-slot="Slot L" data-caption="Hill Country Railway" data-src="">
+        <img data-image-key="gallery.l" alt="Blue train travelling through the tea country of Sri Lanka" loading="lazy" />
       </div>
     </div>
   </section>
@@ -3164,7 +3180,8 @@
         currentIndex = index;
         const item = galleryItems[currentIndex];
         const src = item.getAttribute("data-src");
-        const caption = item.getAttribute("data-caption");
+        if (!src || !/^\/r2\/[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/.test(src) || src.includes("..")) return;
+        const caption = item.getAttribute("data-caption") || "";
         lightboxImage.src = src;
         lightboxImage.alt = caption;
         lightboxCaption.textContent = caption;
@@ -3181,14 +3198,23 @@
       }
 
       function showNext() {
-        currentIndex = (currentIndex + 1) % galleryItems.length;
-        openLightbox(currentIndex);
+        for (let step = 1; step <= galleryItems.length; step++) {
+          const idx = (currentIndex + step) % galleryItems.length;
+          if (galleryItems[idx].getAttribute("data-src")) {
+            openLightbox(idx);
+            return;
+          }
+        }
       }
 
       function showPrev() {
-        currentIndex =
-          (currentIndex - 1 + galleryItems.length) % galleryItems.length;
-        openLightbox(currentIndex);
+        for (let step = 1; step <= galleryItems.length; step++) {
+          const idx = (currentIndex - step + galleryItems.length) % galleryItems.length;
+          if (galleryItems[idx].getAttribute("data-src")) {
+            openLightbox(idx);
+            return;
+          }
+        }
       }
 
       galleryItems.forEach(function (item, index) {
@@ -3762,6 +3788,21 @@
       });
     }
 
+    function isValidR2ImageRoute(url) {
+      return typeof url === "string" && /^\/r2\/[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/.test(url) && !url.includes("..");
+    }
+
+    function applyImageToElement(imgEl, url, altText, captionText) {
+      if (!imgEl || !isValidR2ImageRoute(url)) return;
+      imgEl.src = url;
+      if (altText) imgEl.alt = altText;
+      const bento = imgEl.closest(".bento-item");
+      if (bento) {
+        bento.setAttribute("data-src", url);
+        if (captionText) bento.setAttribute("data-caption", captionText);
+      }
+    }
+
     async function hydrateSiteContentFromFirestore() {
       // 1. Hydrate legacy siteSettings/hero fallback
       try {
@@ -3810,14 +3851,79 @@
               applySafeText(el, textMap.get(key));
             }
           });
-          if (typeof window.ScrollTrigger !== "undefined") {
-            window.ScrollTrigger.refresh();
-          }
         }
       } catch (err) {
         if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
           handleFirestoreError(err, OperationType.LIST, "siteTexts");
         }
+      }
+
+      // 3. Hydrate all Published Cloudflare R2 images from siteImages & gallery Firestore collections
+      const appliedImageKeys = new Set();
+      try {
+        const imgQuery = query(
+          collection(db, "siteImages"),
+          where("status", "==", "Published"),
+          limit(100)
+        );
+        const imgSnap = await getDocs(imgQuery);
+        if (!imgSnap.empty) {
+          const imgMap = new Map();
+          imgSnap.forEach((d) => {
+            const item = d.data();
+            if (item && typeof item.key === "string" && isValidR2ImageRoute(item.url)) {
+              imgMap.set(item.key, item);
+            }
+          });
+          document.querySelectorAll("img[data-image-key]").forEach((imgEl) => {
+            const key = imgEl.getAttribute("data-image-key");
+            const entry = key ? imgMap.get(key) : null;
+            if (entry) {
+              applyImageToElement(imgEl, entry.url, entry.alt, entry.label);
+              appliedImageKeys.add(key);
+            }
+          });
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
+          handleFirestoreError(err, OperationType.LIST, "siteImages");
+        }
+      }
+
+      try {
+        const galQuery = query(
+          collection(db, "gallery"),
+          where("status", "==", "Published"),
+          limit(50)
+        );
+        const galSnap = await getDocs(galQuery);
+        if (!galSnap.empty) {
+          const galBySlot = new Map();
+          galSnap.forEach((d) => {
+            const item = d.data();
+            if (item && typeof item.slot === "string" && isValidR2ImageRoute(item.url)) {
+              galBySlot.set(item.slot.trim().toLowerCase(), item);
+            }
+          });
+          document.querySelectorAll(".bento-item[data-image-slot]").forEach((bento) => {
+            const slotName = (bento.getAttribute("data-image-slot") || "").trim().toLowerCase();
+            const imgEl = bento.querySelector("img[data-image-key]");
+            const key = imgEl ? imgEl.getAttribute("data-image-key") : null;
+            if (key && appliedImageKeys.has(key)) return;
+            const entry = galBySlot.get(slotName);
+            if (entry && imgEl) {
+              applyImageToElement(imgEl, entry.url, entry.alt, entry.caption);
+            }
+          });
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
+          handleFirestoreError(err, OperationType.LIST, "gallery");
+        }
+      }
+
+      if (typeof window.ScrollTrigger !== "undefined") {
+        window.ScrollTrigger.refresh();
       }
     }
 
