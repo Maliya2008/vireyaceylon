@@ -3912,11 +3912,11 @@
           if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(queueScrollTriggerRefresh);
           }
-          document.querySelectorAll("img").forEach(function (img) {
-            if (!img.complete) {
-              img.addEventListener("load", queueScrollTriggerRefresh, { once: true });
-            }
-          });
+          let resizeTimer = null;
+          window.addEventListener("resize", function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(queueScrollTriggerRefresh, 180);
+          }, { passive: true });
         }
       }
 
