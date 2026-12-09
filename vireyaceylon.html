@@ -1563,7 +1563,7 @@
        FOOTER
        ============================================================ */
     .footer {
-      background: var(--ivory);
+      background: #1b3a29;
       color: var(--white);
       padding: 80px var(--pad) 30px;
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -1614,8 +1614,7 @@
     .footer-brand p {
       font-size: 14px;
       line-height: 1.75;
-      color: var(--white);
-      opacity: 0.9;
+      color: rgba(255, 255, 255, 0.88);
       max-width: 320px;
       margin-top: 18px;
     }
@@ -1635,12 +1634,12 @@
 
     .footer-col a {
       font-size: 14px;
-      color: var(--white);
-      opacity: 0.9;
-      transition: opacity 0.3s ease;
+      color: rgba(255, 255, 255, 0.88);
+      transition: color 0.3s ease, opacity 0.3s ease;
     }
 
     .footer-col a:hover {
+      color: var(--white);
       opacity: 1;
     }
 
@@ -1654,7 +1653,8 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: var(--white);
       display: flex;
       align-items: center;
@@ -1666,7 +1666,7 @@
     }
 
     .socials a:hover {
-      background: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.28);
       opacity: 1;
       transform: translateY(-2px);
     }
@@ -1675,14 +1675,13 @@
       max-width: var(--container);
       margin: 56px auto 0;
       padding-top: 26px;
-      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 16px;
       font-size: 12px;
-      color: var(--white);
-      opacity: 0.9;
+      color: rgba(255, 255, 255, 0.88);
     }
 
     .footer-bottom a {
@@ -1698,7 +1697,7 @@
       letter-spacing: 0.02em;
       text-align: center;
       color: var(--white);
-      opacity: 0.35;
+      opacity: 0.22;
       margin-top: 46px;
       user-select: none;
       white-space: nowrap;
@@ -3881,7 +3880,13 @@
       const bento = imgEl.closest(".bento-item");
       if (bento) {
         bento.setAttribute("data-src", url);
-        if (captionText) bento.setAttribute("data-caption", captionText);
+        const isGeneric = !captionText || /^(gallery photo|slot\s+[a-z0-9]+|gallery\s+[0-9]+)$/i.test(captionText.trim());
+        bento.setAttribute("data-caption", isGeneric ? "" : captionText);
+        const mobCap = bento.querySelector(".bento-caption-mobile");
+        if (mobCap) {
+          if (isGeneric) mobCap.remove();
+          else mobCap.textContent = captionText;
+        }
       }
     }
 

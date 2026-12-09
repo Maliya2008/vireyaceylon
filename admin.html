@@ -833,6 +833,137 @@
       gap: 3px;
     }
 
+    .batch-dropzone {
+      margin: 16px 20px 0;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+    }
+
+    .batch-dropzone:hover,
+    .batch-dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(20, 40, 29, 0.05);
+    }
+
+    .batch-dropzone strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .batch-dropzone span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .pure-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      padding: 18px 20px 20px;
+    }
+
+    .pure-photo-tile {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .pure-photo-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pure-tile-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      background: rgba(23, 24, 22, 0.72);
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .pure-tile-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 5px;
+      opacity: 0;
+      transition: opacity 0.15s var(--ease);
+    }
+
+    .pure-photo-tile:hover .pure-tile-actions,
+    .pure-photo-tile:focus-within .pure-tile-actions {
+      opacity: 1;
+    }
+
+    .pure-tile-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(23, 24, 22, 0.8);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      backdrop-filter: blur(4px);
+    }
+
+    .pure-tile-btn:hover {
+      background: rgba(23, 24, 22, 0.96);
+    }
+
+    .pure-tile-btn.del:hover {
+      background: #b91c1c;
+    }
+
+    .pure-photo-empty {
+      width: 100%;
+      height: 100%;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: inherit;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px;
+      transition: border-color 0.15s var(--ease), color 0.15s var(--ease), background 0.15s var(--ease);
+    }
+
+    .pure-photo-empty:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+      background: rgba(20, 40, 29, 0.03);
+    }
+
+    .pure-photo-empty .plus-icon {
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 400;
+    }
+
     .drawer-target-card .target-path {
       font-size: 11px;
       font-weight: 700;
@@ -1175,6 +1306,20 @@
       .slot-cards-grid {
         grid-template-columns: 1fr;
         padding: 14px;
+      }
+
+      .pure-gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .batch-dropzone {
+        margin: 14px 14px 0;
+      }
+
+      .pure-tile-actions {
+        opacity: 1;
       }
 
       .media-actions .btn,
@@ -2794,6 +2939,226 @@
       });
     }
 
+    let galleryBatchRunning = false;
+
+    async function uploadGalleryBatch(fileList, startSlotKey = null, statusEl = null) {
+      if (galleryBatchRunning) {
+        showToast("Batch upload already in progress...");
+        return;
+      }
+      const files = Array.from(fileList || []).filter((f) =>
+        /^image\/(jpeg|png|webp|avif)$/i.test(f.type) || /\.(jpe?g|png|webp|avif)$/i.test(f.name || "")
+      );
+      if (!files.length) {
+        showToast("Please select JPEG, PNG, WebP, or AVIF image files");
+        return;
+      }
+
+      galleryBatchRunning = true;
+      const gallerySlots = SITE_IMAGE_SLOTS.filter((s) => s.section === "Gallery");
+      const assignedKeys = new Set(state.data.images.map((i) => i.key));
+
+      // Build ordered list of target Bento slots starting from startSlotKey or unassigned slots first
+      let orderedSlots = [];
+      if (startSlotKey) {
+        const startIdx = gallerySlots.findIndex((s) => s.key === startSlotKey);
+        if (startIdx >= 0) {
+          const tail = gallerySlots.slice(startIdx).filter((s) => s.key === startSlotKey || !assignedKeys.has(s.key));
+          const head = gallerySlots.slice(0, startIdx).filter((s) => !assignedKeys.has(s.key));
+          orderedSlots = [...tail, ...head];
+        }
+      }
+      if (!orderedSlots.length) {
+        orderedSlots = gallerySlots.filter((s) => !assignedKeys.has(s.key));
+      }
+
+      let cursor = 0;
+      let completed = 0;
+      let failed = 0;
+      const total = files.length;
+
+      const updateStatus = (text) => {
+        if (statusEl) statusEl.textContent = text;
+      };
+      updateStatus(`Uploading 0 of ${total} images to Cloudflare R2...`);
+
+      async function processNext() {
+        while (cursor < total) {
+          const idx = cursor++;
+          const file = files[idx];
+          const targetSlot = orderedSlots[idx] || null;
+          const stamp = String(Date.now()).slice(-6);
+          const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
+
+          try {
+            const r2Hint = targetSlot ? targetSlot.key : `gallery-extra-${idx + 1}`;
+            const uploaded = await uploadFileToR2(file, r2Hint);
+
+            if (targetSlot) {
+              const keySlug = targetSlot.key.toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+              const docId = `img-${keySlug}`;
+              const existingSiteImg = state.data.images.find((i) => i.key === targetSlot.key);
+              const payload = sanitizeSiteImagePayload({
+                code: `R2-${stamp}-${rand}`.slice(0, 30),
+                section: "Gallery",
+                key: targetSlot.key,
+                label: "Gallery Photo",
+                alt: "Vireya Ceylon gallery photograph",
+                r2Key: uploaded.r2Key,
+                url: uploaded.url,
+                contentType: uploaded.contentType,
+                sizeBytes: uploaded.sizeBytes,
+                status: "Published",
+              });
+              await setDoc(doc(db, "siteImages", docId), payload);
+              upsertLocalItem(state.data.images, docId, payload);
+
+              if (targetSlot.galleryId) {
+                const galPayload = sanitizeGalleryPayload({
+                  code: targetSlot.galleryId,
+                  slot: targetSlot.gallerySlot,
+                  caption: "Gallery Photo",
+                  alt: "Vireya Ceylon gallery photograph",
+                  url: uploaded.url,
+                  status: "Published",
+                });
+                await setDoc(doc(db, "gallery", targetSlot.galleryId), galPayload);
+                upsertLocalItem(state.data.gallery, targetSlot.galleryId, galPayload);
+              }
+
+              if (existingSiteImg?.r2Key && existingSiteImg.r2Key !== uploaded.r2Key) {
+                await deleteR2Object(existingSiteImg.r2Key).catch(() => {});
+              }
+            } else {
+              const galId = `IMG-${stamp}${idx}`.slice(0, 20);
+              const galPayload = sanitizeGalleryPayload({
+                code: galId,
+                slot: `Gallery ${state.data.gallery.length + 1}`.slice(0, 30),
+                caption: "Gallery Photo",
+                alt: "Vireya Ceylon gallery photograph",
+                url: uploaded.url,
+                status: "Published",
+              });
+              await setDoc(doc(db, "gallery", galId), galPayload);
+              upsertLocalItem(state.data.gallery, galId, galPayload);
+            }
+            completed++;
+          } catch {
+            failed++;
+          }
+          updateStatus(`Uploaded ${completed} of ${total} images${failed ? ` (${failed} failed)` : ""}...`);
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(3, total) }, () => processNext());
+      await Promise.all(workers);
+
+      galleryBatchRunning = false;
+      renderInPlace();
+      if (completed && !failed) {
+        showToast(`Uploaded ${completed} gallery ${completed === 1 ? "photo" : "photos"} to Cloudflare R2`);
+      } else if (completed && failed) {
+        showToast(`Uploaded ${completed} photos (${failed} failed)`);
+      } else {
+        showToast("Gallery upload failed — check R2 setup");
+      }
+    }
+
+    function pickAndRunGalleryReplace({ slotKey = null, galleryId = null }) {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/jpeg,image/png,image/webp,image/avif";
+      input.addEventListener("change", async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        showToast("Uploading replacement photo to R2...");
+        try {
+          if (slotKey) {
+            const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === slotKey);
+            const existing = state.data.images.find((i) => i.key === slotKey);
+            const uploaded = await uploadFileToR2(file, slotKey);
+            const docId = existing ? existing.id : `img-${slotKey.toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`;
+            const payload = sanitizeSiteImagePayload({
+              code: existing?.code || `R2-${String(Date.now()).slice(-6)}`,
+              section: "Gallery",
+              key: slotKey,
+              label: "Gallery Photo",
+              alt: "Vireya Ceylon gallery photograph",
+              r2Key: uploaded.r2Key,
+              url: uploaded.url,
+              contentType: uploaded.contentType,
+              sizeBytes: uploaded.sizeBytes,
+              status: "Published",
+            });
+            await setDoc(doc(db, "siteImages", docId), payload);
+            upsertLocalItem(state.data.images, docId, payload);
+            if (slotMeta?.galleryId) {
+              const galPayload = sanitizeGalleryPayload({
+                code: slotMeta.galleryId,
+                slot: slotMeta.gallerySlot,
+                caption: "Gallery Photo",
+                alt: "Vireya Ceylon gallery photograph",
+                url: uploaded.url,
+                status: "Published",
+              });
+              await setDoc(doc(db, "gallery", slotMeta.galleryId), galPayload);
+              upsertLocalItem(state.data.gallery, slotMeta.galleryId, galPayload);
+            }
+            if (existing?.r2Key && existing.r2Key !== uploaded.r2Key) {
+              await deleteR2Object(existing.r2Key).catch(() => {});
+            }
+          } else if (galleryId) {
+            const existingGal = state.data.gallery.find((g) => g.id === galleryId);
+            if (!existingGal) return;
+            const uploaded = await uploadFileToR2(file, existingGal.slot || galleryId);
+            const galPayload = sanitizeGalleryPayload({
+              code: existingGal.code || galleryId,
+              slot: existingGal.slot,
+              caption: "Gallery Photo",
+              alt: "Vireya Ceylon gallery photograph",
+              url: uploaded.url,
+              status: existingGal.status || "Published",
+            });
+            const oldUrl = existingGal.url;
+            await setDoc(doc(db, "gallery", galleryId), galPayload);
+            upsertLocalItem(state.data.gallery, galleryId, galPayload);
+            if (oldUrl && oldUrl.startsWith("/r2/") && oldUrl !== uploaded.url) {
+              const stillUsed = state.data.images.some((i) => i.url === oldUrl) || state.data.gallery.some((g) => g.url === oldUrl);
+              if (!stillUsed) await deleteR2Object(oldUrl.slice(4)).catch(() => {});
+            }
+          }
+          renderInPlace();
+          showToast("Gallery photo replaced");
+        } catch (err) {
+          showToast(err.message || "Failed to replace gallery photo");
+        }
+      });
+      input.click();
+    }
+
+    function wireBatchDropzone(dropId, inputId, statusId) {
+      const drop = document.getElementById(dropId);
+      const input = document.getElementById(inputId);
+      const status = document.getElementById(statusId);
+      if (!drop || !input) return;
+
+      drop.addEventListener("click", () => input.click());
+      input.addEventListener("change", () => {
+        if (input.files?.length) uploadGalleryBatch(input.files, null, status);
+        input.value = "";
+      });
+      drop.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        drop.classList.add("dragover");
+      });
+      drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
+      drop.addEventListener("drop", (e) => {
+        e.preventDefault();
+        drop.classList.remove("dragover");
+        if (e.dataTransfer?.files?.length) uploadGalleryBatch(e.dataTransfer.files, null, status);
+      });
+    }
+
     function openSiteImageModal(imageId, presetSlotKey) {
       const existing = imageId ? state.data.images.find((i) => i.id === imageId) : null;
       const preset = !existing && presetSlotKey ? SITE_IMAGE_SLOTS.find((s) => s.key === presetSlotKey) : null;
@@ -3087,52 +3452,91 @@
                   </span>
                 </div>
 
-                <div class="slot-cards-grid">
-                  ${slots.map((slot) => {
-                    const linked = assignedByKey.get(slot.key);
-                    return `
-                      <article class="slot-card">
-                        <div class="slot-card-thumb">
+                ${group.section === "Gallery" ? `
+                  <div class="batch-dropzone" id="secGalleryBatchDrop">
+                    <strong>Drop multiple gallery photos here or click to upload in batch</strong>
+                    <span id="secGalleryBatchStatus">Select multiple photos at once — no titles or descriptions needed. Automatically fills Slots A–L.</span>
+                    <input type="file" id="secGalleryBatchInput" accept="image/jpeg,image/png,image/webp,image/avif" multiple style="display:none;" />
+                  </div>
+                  <div class="pure-gallery-grid">
+                    ${slots.map((slot) => {
+                      const linked = assignedByKey.get(slot.key);
+                      const shortLetter = (slot.gallerySlot || slot.key).replace(/^Slot\s+/i, "");
+                      return `
+                        <div class="pure-photo-tile">
                           ${linked ? `
                             <img
                               src="${escapeHtml(linked.url)}"
-                              alt="${escapeHtml(linked.alt || slot.alt)}"
+                              alt="Gallery image ${escapeHtml(shortLetter)}"
                               loading="lazy"
                               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
                             />
-                            <div class="slot-placeholder" style="display:none;">
-                              <strong>Preview unavailable</strong>
-                              <span>${escapeHtml(linked.r2Key)}</span>
+                            <div class="pure-photo-empty" style="display:none;">
+                              <span>Preview unavailable</span>
                             </div>
-                            <span class="slot-card-badge linked">${escapeHtml(linked.status || "Published")}</span>
+                            <span class="pure-tile-badge">${escapeHtml(shortLetter)}</span>
+                            <div class="pure-tile-actions">
+                              <button type="button" class="pure-tile-btn" data-gal-replace-slot="${escapeHtml(slot.key)}">Replace</button>
+                              <button type="button" class="pure-tile-btn del" data-del-r2img="${escapeHtml(linked.id)}" aria-label="Delete photo">✕</button>
+                            </div>
                           ` : `
-                            <div class="slot-placeholder">
-                              <strong>No image uploaded yet</strong>
-                              <span>${escapeHtml(slot.placement)}</span>
-                            </div>
-                            <span class="slot-card-badge missing">Awaiting Upload</span>
+                            <button type="button" class="pure-photo-empty" data-gal-pick-slot="${escapeHtml(slot.key)}">
+                              <span class="plus-icon">+</span>
+                              <span>Slot ${escapeHtml(shortLetter)}</span>
+                            </button>
                           `}
                         </div>
-
-                        <div class="slot-card-body">
-                          <div class="slot-placement">${escapeHtml(slot.placement)}</div>
-                          <div class="row-title">${escapeHtml(linked?.label || slot.label)}</div>
-                          <div class="row-sub tabular">${escapeHtml(slot.key)}</div>
-                          ${linked ? `<div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(linked.url)}</div>` : ""}
-
-                          <div class="slot-card-actions">
+                      `;
+                    }).join("")}
+                  </div>
+                ` : `
+                  <div class="slot-cards-grid">
+                    ${slots.map((slot) => {
+                      const linked = assignedByKey.get(slot.key);
+                      return `
+                        <article class="slot-card">
+                          <div class="slot-card-thumb">
                             ${linked ? `
-                              <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(linked.id)}">Replace / Edit</button>
-                              <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(linked.id)}">Delete</button>
+                              <img
+                                src="${escapeHtml(linked.url)}"
+                                alt="${escapeHtml(linked.alt || slot.alt)}"
+                                loading="lazy"
+                                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                              />
+                              <div class="slot-placeholder" style="display:none;">
+                                <strong>Preview unavailable</strong>
+                                <span>${escapeHtml(linked.r2Key)}</span>
+                              </div>
+                              <span class="slot-card-badge linked">${escapeHtml(linked.status || "Published")}</span>
                             ` : `
-                              <button type="button" class="btn btn-primary" data-slot-key="${escapeHtml(slot.key)}">Upload to R2</button>
+                              <div class="slot-placeholder">
+                                <strong>No image uploaded yet</strong>
+                                <span>${escapeHtml(slot.placement)}</span>
+                              </div>
+                              <span class="slot-card-badge missing">Awaiting Upload</span>
                             `}
                           </div>
-                        </div>
-                      </article>
-                    `;
-                  }).join("")}
-                </div>
+
+                          <div class="slot-card-body">
+                            <div class="slot-placement">${escapeHtml(slot.placement)}</div>
+                            <div class="row-title">${escapeHtml(linked?.label || slot.label)}</div>
+                            <div class="row-sub tabular">${escapeHtml(slot.key)}</div>
+                            ${linked ? `<div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(linked.url)}</div>` : ""}
+
+                            <div class="slot-card-actions">
+                              ${linked ? `
+                                <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(linked.id)}">Replace / Edit</button>
+                                <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(linked.id)}">Delete</button>
+                              ` : `
+                                <button type="button" class="btn btn-primary" data-slot-key="${escapeHtml(slot.key)}">Upload to R2</button>
+                              `}
+                            </div>
+                          </div>
+                        </article>
+                      `;
+                    }).join("")}
+                  </div>
+                `}
               </section>
             `).join("")}
 
@@ -3232,9 +3636,14 @@
         btn.addEventListener("click", async () => {
           const id = btn.dataset.delR2img;
           const target = state.data.images.find((i) => i.id === id);
+          const slotMeta = target ? SITE_IMAGE_SLOTS.find((s) => s.key === target.key) : null;
           try {
             await deleteDoc(doc(db, "siteImages", id));
             state.data.images = state.data.images.filter((i) => i.id !== id);
+            if (slotMeta?.galleryId) {
+              await deleteDoc(doc(db, "gallery", slotMeta.galleryId)).catch(() => {});
+              state.data.gallery = state.data.gallery.filter((g) => g.id !== slotMeta.galleryId);
+            }
             if (target?.r2Key) {
               await deleteR2Object(target.r2Key).catch(() => {});
             }
@@ -3245,155 +3654,180 @@
           }
         });
       });
-    }
 
-    function openGalleryModal(imgId) {
-      const existing = imgId ? state.data.gallery.find((g) => g.id === imgId) : null;
-      const r2Images = state.data.images.filter((i) => isValidR2ServingUrl(i.url));
-      openDrawer(existing ? `Edit ${existing.slot}` : "Add Gallery Photo (R2)", `
-        <div class="field">
-          <label for="imgSlot">Bento Slot</label>
-          <input id="imgSlot" name="slot" maxlength="30" value="${escapeHtml(existing?.slot || `Slot ${state.data.gallery.length + 1}`)}" required />
-        </div>
-        <div class="field">
-          <label for="imgCaption">Lightbox Caption</label>
-          <input id="imgCaption" name="caption" maxlength="140" value="${escapeHtml(existing?.caption || "")}" required />
-        </div>
-        <div class="field">
-          <label for="imgAlt">Alt Text</label>
-          <input id="imgAlt" name="alt" maxlength="200" value="${escapeHtml(existing?.alt || "")}" required />
-        </div>
-        <div class="field">
-          <label>Upload Photo to Cloudflare R2</label>
-          <div class="r2-dropzone" id="galR2Drop">
-            <strong>Click or drop an image file to upload to R2</strong>
-            <span>Served strictly via /r2/</span>
-          </div>
-          <input type="file" id="galR2File" accept="image/jpeg,image/png,image/webp,image/avif" style="display:none;" />
-          <span class="field-hint" id="galR2Status">${existing?.url ? `Linked: ${escapeHtml(existing.url)}` : "Upload a file or choose an existing R2 image below."}</span>
-        </div>
-        ${r2Images.length ? `
-          <div class="field">
-            <label for="galR2Pick">Or Pick Existing R2 Image</label>
-            <select id="galR2Pick">
-              <option value="">-- Select uploaded R2 image --</option>
-              ${r2Images.map((ri) => `<option value="${escapeHtml(ri.url)}">${escapeHtml(ri.label)} (${escapeHtml(ri.key)})</option>`).join("")}
-            </select>
-          </div>
-        ` : ""}
-        <div class="r2-preview-box" id="galPreviewWrap" style="${existing?.url ? "display:flex;" : "display:none;"}">
-          <img id="galPreviewImg" src="${escapeHtml(existing?.url || "")}" alt="${escapeHtml(existing?.alt || "")}" />
-        </div>
-        <div class="field">
-          <label for="imgUrl">R2 Serving Route</label>
-          <input id="imgUrl" name="url" maxlength="500" value="${escapeHtml(existing?.url || "")}" placeholder="/r2/site/..." readonly required />
-        </div>
-      `, async (fd) => {
-        const docId = existing ? existing.id : `IMG-${String(Date.now()).slice(-6)}`;
-        let payload;
-        try {
-          payload = sanitizeGalleryPayload({
-            code: existing?.code || docId,
-            status: existing?.status || "Published",
-            ...Object.fromEntries(fd.entries())
+      wireBatchDropzone("secGalleryBatchDrop", "secGalleryBatchInput", "secGalleryBatchStatus");
+
+      document.querySelectorAll("[data-gal-pick-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slotKey = btn.dataset.galPickSlot;
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = "image/jpeg,image/png,image/webp,image/avif";
+          input.multiple = true;
+          input.addEventListener("change", () => {
+            if (input.files?.length) {
+              uploadGalleryBatch(input.files, slotKey, document.getElementById("secGalleryBatchStatus"));
+            }
           });
-        } catch (err) {
-          showToast(err.message);
-          return false;
-        }
-        const path = `gallery/${docId}`;
-        try {
-          await setDoc(doc(db, "gallery", docId), payload);
-          upsertLocalItem(state.data.gallery, docId, payload);
-          showToast(existing ? "Gallery item updated" : "Gallery item added");
-          renderInPlace();
-        } catch (err) {
-          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
-          return false;
-        }
-      });
-
-      attachR2UploadWidget({
-        dropId: "galR2Drop",
-        inputId: "galR2File",
-        statusId: "galR2Status",
-        previewWrapId: "galPreviewWrap",
-        previewImgId: "galPreviewImg",
-        urlInputId: "imgUrl",
-        slotSourceId: "imgSlot",
-      });
-
-      const picker = document.getElementById("galR2Pick");
-      if (picker) {
-        picker.addEventListener("change", () => {
-          if (picker.value) {
-            document.getElementById("imgUrl").value = picker.value;
-            document.getElementById("galPreviewImg").src = picker.value;
-            document.getElementById("galPreviewWrap").style.display = "flex";
-            document.getElementById("galR2Status").textContent = `Selected: ${picker.value}`;
-          }
+          input.click();
         });
-      }
+      });
+
+      document.querySelectorAll("[data-gal-replace-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pickAndRunGalleryReplace({ slotKey: btn.dataset.galReplaceSlot });
+        });
+      });
     }
 
     function renderGallery() {
       breadcrumbCurrent.textContent = "Media Gallery";
+      const bentoSlots = SITE_IMAGE_SLOTS.filter((s) => s.section === "Gallery");
+      const assignedByKey = new Map(state.data.images.map((i) => [i.key, i]));
+      const galleryBySlotName = new Map(state.data.gallery.map((g) => [(g.slot || "").trim().toLowerCase(), g]));
+      const bentoIds = new Set(bentoSlots.map((s) => s.galleryId).filter(Boolean));
+      const extraGallery = state.data.gallery.filter((g) => !bentoIds.has(g.id));
+
       viewport.innerHTML = `
         <div class="view-head">
           <div>
             <h1>Media Gallery</h1>
-            <p>Curated 12-tile Bento collection backed by Cloudflare R2 and Firestore.</p>
+            <p>Upload multiple photos at once directly to Cloudflare R2 — pure gallery grid with no titles or descriptions required.</p>
           </div>
-          <button type="button" class="btn btn-primary" id="addMediaBtn">Add R2 Photo</button>
+          <button type="button" class="btn btn-primary" id="addMediaBtn">Upload Multiple Photos</button>
         </div>
 
         <div class="panel">
-          ${state.data.gallery.length ? `
-            <div class="media-grid">
-              ${state.data.gallery.map((item) => `
-                <article class="media-card">
-                  <div class="media-thumb">
+          <div class="batch-dropzone" id="pageGalleryBatchDrop">
+            <strong>Drag &amp; drop multiple photos here or click to select files</strong>
+            <span id="pageGalleryBatchStatus">Select as many photos as you want (JPEG, PNG, WebP, AVIF) · Instant R2 upload</span>
+            <input type="file" id="pageGalleryBatchInput" accept="image/jpeg,image/png,image/webp,image/avif" multiple style="display:none;" />
+          </div>
+
+          <div class="pure-gallery-grid">
+            ${bentoSlots.map((slot) => {
+              const linkedImg = assignedByKey.get(slot.key);
+              const galItem = galleryBySlotName.get((slot.gallerySlot || "").toLowerCase());
+              const url = linkedImg?.url || galItem?.url || "";
+              const shortLetter = (slot.gallerySlot || slot.key).replace(/^Slot\s+/i, "");
+              return `
+                <div class="pure-photo-tile">
+                  ${url ? `
                     <img
-                      src="${escapeHtml(item.url)}"
-                      alt="${escapeHtml(item.alt)}"
+                      src="${escapeHtml(url)}"
+                      alt="Gallery image ${escapeHtml(shortLetter)}"
                       loading="lazy"
-                      onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+                      onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
                     />
-                    <div class="media-fallback" style="display:none;">
-                      <strong>${escapeHtml(item.slot)}</strong><br/>${escapeHtml(item.caption)}
+                    <div class="pure-photo-empty" style="display:none;">
+                      <span>Preview unavailable</span>
                     </div>
-                  </div>
-                  <div class="media-info">
-                    <div class="media-meta">${escapeHtml(item.code || item.id)} · ${escapeHtml(item.slot)}</div>
-                    <div class="row-title">${escapeHtml(item.caption)}</div>
-                    <div class="media-actions">
-                      <button type="button" class="btn btn-ghost" data-edit-img="${escapeHtml(item.id)}">Edit</button>
-                      <button type="button" class="btn btn-danger" data-del-img="${escapeHtml(item.id)}">Remove</button>
+                    <span class="pure-tile-badge">${escapeHtml(shortLetter)}</span>
+                    <div class="pure-tile-actions">
+                      <button type="button" class="pure-tile-btn" data-gal-replace-slot="${escapeHtml(slot.key)}">Replace</button>
+                      <button type="button" class="pure-tile-btn del" data-gal-del-slot="${escapeHtml(slot.key)}" aria-label="Remove photo">✕</button>
                     </div>
-                  </div>
-                </article>
-              `).join("")}
-            </div>
-          ` : `
-            <div class="empty-state">
-              <h3>No gallery items</h3>
-              <p>Upload photos directly to Cloudflare R2 to populate the Bento gallery.</p>
-            </div>
-          `}
+                  ` : `
+                    <button type="button" class="pure-photo-empty" data-gal-pick-slot="${escapeHtml(slot.key)}">
+                      <span class="plus-icon">+</span>
+                      <span>Slot ${escapeHtml(shortLetter)}</span>
+                    </button>
+                  `}
+                </div>
+              `;
+            }).join("")}
+
+            ${extraGallery.map((item) => `
+              <div class="pure-photo-tile">
+                <img
+                  src="${escapeHtml(item.url)}"
+                  alt="Gallery photo"
+                  loading="lazy"
+                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                />
+                <div class="pure-photo-empty" style="display:none;">
+                  <span>Preview unavailable</span>
+                </div>
+                <div class="pure-tile-actions">
+                  <button type="button" class="pure-tile-btn" data-gal-replace-id="${escapeHtml(item.id)}">Replace</button>
+                  <button type="button" class="pure-tile-btn del" data-del-img="${escapeHtml(item.id)}" aria-label="Remove photo">✕</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
         </div>
       `;
 
-      document.getElementById("addMediaBtn").addEventListener("click", () => openGalleryModal(null));
-      document.querySelectorAll("[data-edit-img]").forEach((btn) => {
-        btn.addEventListener("click", () => openGalleryModal(btn.dataset.editImg));
+      wireBatchDropzone("pageGalleryBatchDrop", "pageGalleryBatchInput", "pageGalleryBatchStatus");
+
+      document.getElementById("addMediaBtn").addEventListener("click", () => {
+        document.getElementById("pageGalleryBatchInput")?.click();
       });
+
+      document.querySelectorAll("[data-gal-pick-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slotKey = btn.dataset.galPickSlot;
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = "image/jpeg,image/png,image/webp,image/avif";
+          input.multiple = true;
+          input.addEventListener("change", () => {
+            if (input.files?.length) {
+              uploadGalleryBatch(input.files, slotKey, document.getElementById("pageGalleryBatchStatus"));
+            }
+          });
+          input.click();
+        });
+      });
+
+      document.querySelectorAll("[data-gal-replace-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pickAndRunGalleryReplace({ slotKey: btn.dataset.galReplaceSlot });
+        });
+      });
+
+      document.querySelectorAll("[data-gal-replace-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pickAndRunGalleryReplace({ galleryId: btn.dataset.galReplaceId });
+        });
+      });
+
+      document.querySelectorAll("[data-gal-del-slot]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const slotKey = btn.dataset.galDelSlot;
+          const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === slotKey);
+          const siteImg = state.data.images.find((i) => i.key === slotKey);
+          const galId = slotMeta?.galleryId;
+          try {
+            if (siteImg) {
+              await deleteDoc(doc(db, "siteImages", siteImg.id));
+              state.data.images = state.data.images.filter((i) => i.id !== siteImg.id);
+              if (siteImg.r2Key) await deleteR2Object(siteImg.r2Key).catch(() => {});
+            }
+            if (galId) {
+              await deleteDoc(doc(db, "gallery", galId)).catch(() => {});
+              state.data.gallery = state.data.gallery.filter((g) => g.id !== galId);
+            }
+            showToast("Gallery photo removed");
+            renderInPlace();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `gallery/${galId || slotKey}`);
+          }
+        });
+      });
+
       document.querySelectorAll("[data-del-img]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.dataset.delImg;
+          const target = state.data.gallery.find((g) => g.id === id);
           try {
             await deleteDoc(doc(db, "gallery", id));
             state.data.gallery = state.data.gallery.filter((g) => g.id !== id);
-            showToast("Gallery item removed");
+            if (target?.url && target.url.startsWith("/r2/")) {
+              const stillUsed = state.data.images.some((i) => i.url === target.url) || state.data.gallery.some((g) => g.url === target.url);
+              if (!stillUsed) await deleteR2Object(target.url.slice(4)).catch(() => {});
+            }
+            showToast("Gallery photo removed");
             renderInPlace();
           } catch (err) {
             handleFirestoreError(err, OperationType.DELETE, `gallery/${id}`);
