@@ -36,4 +36,14 @@ copyFile(
 copyFile("node_modules/lenis/dist/lenis.min.js", "vendor/lenis/lenis.min.js");
 copyFile("node_modules/lenis/dist/lenis.css", "vendor/lenis/lenis.css");
 
+// Static brand logo & favicon assets
+copyFile(
+  "public/assets/aistudio/logo_f1322ed5.png",
+  "assets/aistudio/logo_f1322ed5.png"
+);
+copyFile(
+  "public/assets/aistudio/logo__1__dddeb6ca.png",
+  "assets/aistudio/logo__1__dddeb6ca.png"
+);
+
 console.log("Static deployment bundle written to ./dist");

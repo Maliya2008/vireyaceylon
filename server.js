@@ -43,7 +43,11 @@ const BLOCKED_STATIC = new Set([
 ]);
 
 app.use((req, res, next) => {
-  if (BLOCKED_STATIC.has(req.path) || req.path.startsWith("/dist")) {
+  if (
+    BLOCKED_STATIC.has(req.path) ||
+    req.path.startsWith("/dist") ||
+    req.path.endsWith(".log")
+  ) {
     return res.status(404).end();
   }
   next();
@@ -57,6 +61,7 @@ app.use(
   "/vendor/lenis",
   express.static(path.join(__dirname, "node_modules/lenis/dist"))
 );
+app.use("/assets", express.static(path.join(__dirname, "public/assets")));
 
 app.use("/r2", async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {

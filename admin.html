@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vireya Ceylon — Content Management</title>
+  <link rel="icon" type="image/png" href="/assets/aistudio/logo__1__dddeb6ca.png" />
+  <link rel="shortcut icon" type="image/png" href="/assets/aistudio/logo__1__dddeb6ca.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -78,15 +80,25 @@
     }
 
     .brand {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 4px 10px 20px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 16px;
       font-family: var(--serif);
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 600;
       letter-spacing: 0.01em;
       white-space: nowrap;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
 
     .nav-group-label {
@@ -647,6 +659,199 @@
       background: var(--surface-subtle);
     }
 
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-group-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--olive);
+      margin-bottom: 4px;
+    }
+
+    .section-group-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-group-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .section-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .section-count-pill.complete {
+      border-color: rgba(22, 163, 74, 0.28);
+      color: #166534;
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .slot-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .slot-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+    }
+
+    .slot-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 18px rgba(23, 24, 22, 0.05);
+    }
+
+    .slot-card-thumb {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slot-card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slot-card-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      border: 1px solid rgba(23, 24, 22, 0.08);
+    }
+
+    .slot-card-badge.missing {
+      color: #9a6b2f;
+    }
+
+    .slot-card-badge.linked {
+      color: #166534;
+    }
+
+    .slot-placeholder {
+      padding: 18px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-placeholder strong {
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+
+    .slot-card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .slot-placement {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--olive);
+    }
+
+    .slot-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slot-card-actions .btn {
+      flex: 1;
+    }
+
+    .drawer-target-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(20, 40, 29, 0.16);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .drawer-target-card .target-path {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--olive);
+    }
+
+    .drawer-target-card .target-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .drawer-target-card .target-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
     .slot-chip {
       display: flex;
       align-items: center;
@@ -966,12 +1171,14 @@
         font-size: 16px;
       }
 
-      .media-grid {
+      .media-grid,
+      .slot-cards-grid {
         grid-template-columns: 1fr;
         padding: 14px;
       }
 
-      .media-actions .btn {
+      .media-actions .btn,
+      .slot-card-actions .btn {
         min-height: 44px;
         flex: 1;
       }
@@ -1085,7 +1292,10 @@
   <div class="shell">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="CMS Navigation">
-      <a href="/admin" class="brand">Vireya Ceylon</a>
+      <a href="/admin" class="brand">
+        <img src="/assets/aistudio/logo_f1322ed5.png" alt="Vireya Ceylon logo" class="brand-logo" />
+        <span>Vireya Ceylon</span>
+      </a>
 
       <div class="nav-group-label">Workspace</div>
       <nav class="side-nav" id="sideNav">
@@ -1311,30 +1521,88 @@
 
     const TEXT_SECTIONS = ["Hero", "Strip", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "Map", "Contact", "Footer", "General"];
     const IMAGE_SECTIONS = ["Hero", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "General"];
+    const IMAGE_PAGE_GROUPS = [
+      {
+        page: "Home Page (/)",
+        section: "Hero",
+        anchor: "#home",
+        shortLabel: "1. Hero",
+        title: "1. Hero Banner",
+        subtitle: "Full-screen opening photograph behind the main headline and CTA buttons",
+      },
+      {
+        page: "Home Page (/)",
+        section: "Vision",
+        anchor: "#vision",
+        shortLabel: "2. Vision",
+        title: "2. Our Vision & Purpose",
+        subtitle: "Editorial two-photo collage beside the \"More Than a Journey\" story",
+      },
+      {
+        page: "Home Page (/)",
+        section: "Why",
+        anchor: ".why",
+        shortLabel: "3. Why",
+        title: "3. Why Explore Sri Lanka",
+        subtitle: "Wide feature photograph above the four Vireya Difference pillars",
+      },
+      {
+        page: "Home Page (/)",
+        section: "Signature",
+        anchor: "#packages",
+        shortLabel: "4. Signature",
+        title: "4. Signature Journey (14 Nights / 15 Days)",
+        subtitle: "Flagship tour spotlight photograph for The Grand Sri Lanka",
+      },
+      {
+        page: "Home Page (/)",
+        section: "Experiences",
+        anchor: ".experiences",
+        shortLabel: "5. Experiences",
+        title: "5. More Ways to Experience Ceylon",
+        subtitle: "Three curated travel style cards arranged left to right",
+      },
+      {
+        page: "Home Page (/)",
+        section: "Luxury",
+        anchor: ".luxury",
+        shortLabel: "6. Luxury",
+        title: "6. Extraordinary Luxury Journeys",
+        subtitle: "Three luxury itinerary feature cards arranged left to right",
+      },
+      {
+        page: "Home Page (/)",
+        section: "Gallery",
+        anchor: "#gallery",
+        shortLabel: "7. Gallery",
+        title: "7. The Ceylon Collection (Bento Gallery)",
+        subtitle: "12-tile interactive Bento photo grid and full-screen lightbox (Slots A–L)",
+      },
+    ];
     const SITE_IMAGE_SLOTS = [
-      { key: "hero.bg", section: "Hero", label: "Hero Background Landscape", alt: "Misty mountains and winding roads in central Sri Lanka" },
-      { key: "vision.main", section: "Vision", label: "Vision Main Portrait", alt: "Lush tea plantations in Nuwara Eliya, Sri Lanka" },
-      { key: "vision.accent", section: "Vision", label: "Vision Accent Portrait", alt: "Traditional Sri Lankan cultural performance" },
-      { key: "why.main", section: "Why", label: "Why Explore Sunset Feature", alt: "Tropical beach sunset in Sri Lanka" },
-      { key: "signature.main", section: "Signature", label: "Signature Grand Sri Lanka Feature", alt: "Aerial view of Sigiriya Rock Fortress, Sri Lanka" },
-      { key: "exp.01", section: "Experiences", label: "Experience 1 — Hill Country Rail", alt: "Blue train travelling through the tea country of Sri Lanka" },
-      { key: "exp.02", section: "Experiences", label: "Experience 2 — Sacred Heritage", alt: "Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" },
-      { key: "exp.03", section: "Experiences", label: "Experience 3 — Wild Sanctuaries", alt: "Wild Sri Lankan elephant in its natural habitat" },
-      { key: "luxury.01", section: "Luxury", label: "Luxury 1 — Tropical Island Escape", alt: "Palm-fringed tropical beach in Mirissa, Sri Lanka" },
-      { key: "luxury.02", section: "Luxury", label: "Luxury 2 — Cultural Heritage Tour", alt: "Ancient Buddhist cave temple in Dambulla, Sri Lanka" },
-      { key: "luxury.03", section: "Luxury", label: "Luxury 3 — Adventure Expedition", alt: "Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka" },
-      { key: "gallery.a", section: "Gallery", label: "Sigiriya Rock Fortress", alt: "Sigiriya Rock Fortress rising above the jungle", gallerySlot: "Slot A", galleryId: "IMG-01" },
-      { key: "gallery.b", section: "Gallery", label: "Tea Plantations of Nuwara Eliya", alt: "Rolling tea plantations in the Sri Lankan highlands", gallerySlot: "Slot B", galleryId: "IMG-02" },
-      { key: "gallery.c", section: "Gallery", label: "Nine Arches Bridge, Ella", alt: "Train crossing the Nine Arches Bridge in Ella", gallerySlot: "Slot C", galleryId: "IMG-03" },
-      { key: "gallery.d", section: "Gallery", label: "Wild Elephants of Sri Lanka", alt: "Sri Lankan elephant in the wild", gallerySlot: "Slot D", galleryId: "IMG-04" },
-      { key: "gallery.e", section: "Gallery", label: "Southern Beaches, Mirissa", alt: "Tropical beach with palm trees in Mirissa", gallerySlot: "Slot E", galleryId: "IMG-05" },
-      { key: "gallery.f", section: "Gallery", label: "Traditional Sri Lankan Culture", alt: "Traditional Sri Lankan dancer silhouetted at sunset", gallerySlot: "Slot F", galleryId: "IMG-06" },
-      { key: "gallery.g", section: "Gallery", label: "Galle Fort", alt: "White colonial building with tiled roof in Galle Fort", gallerySlot: "Slot G", galleryId: "IMG-07" },
-      { key: "gallery.h", section: "Gallery", label: "Misty Mountains of Ceylon", alt: "Misty mountain landscape in central Sri Lanka", gallerySlot: "Slot H", galleryId: "IMG-08" },
-      { key: "gallery.i", section: "Gallery", label: "Temple of the Sacred Tooth Relic, Kandy", alt: "Temple of the Sacred Tooth Relic in Kandy", gallerySlot: "Slot I", galleryId: "IMG-09" },
-      { key: "gallery.j", section: "Gallery", label: "Golden Beach Sunsets", alt: "Golden sunset over a tropical Sri Lankan beach", gallerySlot: "Slot J", galleryId: "IMG-10" },
-      { key: "gallery.k", section: "Gallery", label: "Dambulla Cave Temple", alt: "Ancient Buddhist cave temple in Dambulla", gallerySlot: "Slot K", galleryId: "IMG-11" },
-      { key: "gallery.l", section: "Gallery", label: "Hill Country Railway", alt: "Blue train travelling through the tea country", gallerySlot: "Slot L", galleryId: "IMG-12" }
+      { key: "hero.bg", page: "Home Page (/)", section: "Hero", placement: "Opening full-screen hero backdrop", label: "Hero Background Landscape", alt: "Misty mountains and winding roads in central Sri Lanka" },
+      { key: "vision.main", page: "Home Page (/)", section: "Vision", placement: "Left large editorial portrait", label: "Vision Main Portrait", alt: "Lush tea plantations in Nuwara Eliya, Sri Lanka" },
+      { key: "vision.accent", page: "Home Page (/)", section: "Vision", placement: "Bottom-right overlapping inset card", label: "Vision Accent Portrait", alt: "Traditional Sri Lankan cultural performance" },
+      { key: "why.main", page: "Home Page (/)", section: "Why", placement: "Wide horizontal feature banner", label: "Why Explore Sunset Feature", alt: "Tropical beach sunset in Sri Lanka" },
+      { key: "signature.main", page: "Home Page (/)", section: "Signature", placement: "Left spotlight photo beside tour itinerary", label: "Signature Grand Sri Lanka Feature", alt: "Aerial view of Sigiriya Rock Fortress, Sri Lanka" },
+      { key: "exp.01", page: "Home Page (/)", section: "Experiences", placement: "Card 1 (Left) — Experience Card", label: "Experience 1 — Hill Country Rail", alt: "Blue train travelling through the tea country of Sri Lanka" },
+      { key: "exp.02", page: "Home Page (/)", section: "Experiences", placement: "Card 2 (Center) — Experience Card", label: "Experience 2 — Sacred Heritage", alt: "Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" },
+      { key: "exp.03", page: "Home Page (/)", section: "Experiences", placement: "Card 3 (Right) — Experience Card", label: "Experience 3 — Wild Sanctuaries", alt: "Wild Sri Lankan elephant in its natural habitat" },
+      { key: "luxury.01", page: "Home Page (/)", section: "Luxury", placement: "Card 1 (Left) — Luxury Journey", label: "Luxury 1 — Tropical Island Escape", alt: "Palm-fringed tropical beach in Mirissa, Sri Lanka" },
+      { key: "luxury.02", page: "Home Page (/)", section: "Luxury", placement: "Card 2 (Center) — Luxury Journey", label: "Luxury 2 — Cultural Heritage Tour", alt: "Ancient Buddhist cave temple in Dambulla, Sri Lanka" },
+      { key: "luxury.03", page: "Home Page (/)", section: "Luxury", placement: "Card 3 (Right) — Luxury Journey", label: "Luxury 3 — Adventure Expedition", alt: "Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka" },
+      { key: "gallery.a", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot A (Top-Left Feature)", label: "Sigiriya Rock Fortress", alt: "Sigiriya Rock Fortress rising above the jungle", gallerySlot: "Slot A", galleryId: "IMG-01" },
+      { key: "gallery.b", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot B", label: "Tea Plantations of Nuwara Eliya", alt: "Rolling tea plantations in the Sri Lankan highlands", gallerySlot: "Slot B", galleryId: "IMG-02" },
+      { key: "gallery.c", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot C", label: "Nine Arches Bridge, Ella", alt: "Train crossing the Nine Arches Bridge in Ella", gallerySlot: "Slot C", galleryId: "IMG-03" },
+      { key: "gallery.d", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot D", label: "Wild Elephants of Sri Lanka", alt: "Sri Lankan elephant in the wild", gallerySlot: "Slot D", galleryId: "IMG-04" },
+      { key: "gallery.e", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot E", label: "Southern Beaches, Mirissa", alt: "Tropical beach with palm trees in Mirissa", gallerySlot: "Slot E", galleryId: "IMG-05" },
+      { key: "gallery.f", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot F", label: "Traditional Sri Lankan Culture", alt: "Traditional Sri Lankan dancer silhouetted at sunset", gallerySlot: "Slot F", galleryId: "IMG-06" },
+      { key: "gallery.g", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot G", label: "Galle Fort", alt: "White colonial building with tiled roof in Galle Fort", gallerySlot: "Slot G", galleryId: "IMG-07" },
+      { key: "gallery.h", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot H", label: "Misty Mountains of Ceylon", alt: "Misty mountain landscape in central Sri Lanka", gallerySlot: "Slot H", galleryId: "IMG-08" },
+      { key: "gallery.i", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot I", label: "Temple of the Sacred Tooth Relic, Kandy", alt: "Temple of the Sacred Tooth Relic in Kandy", gallerySlot: "Slot I", galleryId: "IMG-09" },
+      { key: "gallery.j", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot J", label: "Golden Beach Sunsets", alt: "Golden sunset over a tropical Sri Lankan beach", gallerySlot: "Slot J", galleryId: "IMG-10" },
+      { key: "gallery.k", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot K", label: "Dambulla Cave Temple", alt: "Ancient Buddhist cave temple in Dambulla", gallerySlot: "Slot K", galleryId: "IMG-11" },
+      { key: "gallery.l", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot L", label: "Hill Country Railway", alt: "Blue train travelling through the tea country", gallerySlot: "Slot L", galleryId: "IMG-12" }
     ];
 
     const state = {
@@ -1347,6 +1615,7 @@
       textFilter: "All",
       textSearch: "",
       imgFilter: "All",
+      imgStatusFilter: "All",
       imgSearch: "",
       pkgFilter: "All",
       pkgSearch: "",
@@ -2501,21 +2770,50 @@
       const existing = imageId ? state.data.images.find((i) => i.id === imageId) : null;
       const preset = !existing && presetSlotKey ? SITE_IMAGE_SLOTS.find((s) => s.key === presetSlotKey) : null;
       const initKey = existing?.key || preset?.key || "";
+      const matchedSlot = SITE_IMAGE_SLOTS.find((s) => s.key === initKey) || null;
+      const matchedGroup = matchedSlot ? IMAGE_PAGE_GROUPS.find((g) => g.section === matchedSlot.section) : null;
+      const isCustomKey = Boolean(initKey && !matchedSlot);
       const initSection = existing?.section || preset?.section || "Hero";
       const initLabel = existing?.label || preset?.label || "";
       const initAlt = existing?.alt || preset?.alt || "";
 
-      openDrawer(existing ? `Edit R2 Image: ${existing.label}` : "Upload Image to Cloudflare R2", `
+      const groupedOptionsHtml = IMAGE_PAGE_GROUPS.map((group) => {
+        const slots = SITE_IMAGE_SLOTS.filter((s) => s.section === group.section);
+        return `
+          <optgroup label="${escapeHtml(group.page)} › ${escapeHtml(group.title)}">
+            ${slots.map((s) => `
+              <option value="${escapeHtml(s.key)}" ${initKey === s.key ? "selected" : ""}>
+                ${escapeHtml(s.label)} — ${escapeHtml(s.placement)} (${escapeHtml(s.key)})
+              </option>
+            `).join("")}
+          </optgroup>
+        `;
+      }).join("");
+
+      openDrawer(existing ? `Replace / Edit Image` : "Upload Image to Cloudflare R2", `
+        <div class="drawer-target-card" id="r2TargetBanner">
+          <span class="target-path" id="r2TargetPath">${escapeHtml(matchedGroup ? `${matchedGroup.page} › ${matchedGroup.title}` : "Select Website Page & Section")}</span>
+          <span class="target-title" id="r2TargetTitle">${escapeHtml(matchedSlot ? matchedSlot.label : (initLabel || "Choose where this photo appears"))}</span>
+          <span class="target-desc" id="r2TargetDesc">${escapeHtml(matchedSlot ? `Placement: ${matchedSlot.placement} (Slot key: ${matchedSlot.key})` : "Pick a section placement below or enter a custom key.")}</span>
+        </div>
+
         <div class="field">
-          <label for="r2ImgKey">Website UI Slot Key</label>
-          <input id="r2ImgKey" name="key" maxlength="80" list="siteImageSlotSuggestions" value="${escapeHtml(initKey)}" placeholder="e.g. hero.bg or gallery.a" required />
-          <datalist id="siteImageSlotSuggestions">
-            ${SITE_IMAGE_SLOTS.map((s) => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.label)} (${escapeHtml(s.section)})</option>`).join("")}
-          </datalist>
+          <label for="r2SlotPicker">Page &amp; Section Placement</label>
+          <select id="r2SlotPicker">
+            <option value="" ${!initKey ? "selected" : ""}>-- Select Page › Section › Image Position --</option>
+            ${groupedOptionsHtml}
+            <option value="__custom__" ${isCustomKey ? "selected" : ""}>Custom / Other Slot Key...</option>
+          </select>
+        </div>
+
+        <div class="field" id="r2CustomKeyWrap" style="${isCustomKey ? "" : "display:none;"}">
+          <label for="r2ImgKey">Slot Key (data-image-key)</label>
+          <input id="r2ImgKey" name="key" maxlength="80" value="${escapeHtml(initKey)}" placeholder="e.g. hero.bg or custom.banner" required />
           <span class="field-hint">Links this Cloudflare R2 image to matching data-image-key elements on the site.</span>
         </div>
+
         <div class="field">
-          <label for="r2ImgSection">Section</label>
+          <label for="r2ImgSection">Website Section</label>
           <select id="r2ImgSection" name="section">
             ${IMAGE_SECTIONS.map((s) => `<option value="${s}" ${initSection === s ? "selected" : ""}>${s}</option>`).join("")}
           </select>
@@ -2556,6 +2854,10 @@
         </div>
       `, async (fd) => {
         const entries = Object.fromEntries(fd.entries());
+        if (!entries.key) {
+          showToast("Please select a website Page & Section placement");
+          return;
+        }
         if (!entries.r2Key || !entries.url) {
           showToast("Please upload an image to Cloudflare R2 first");
           return;
@@ -2598,13 +2900,41 @@
         }
       });
 
+      const pickerEl = document.getElementById("r2SlotPicker");
       const keyEl = document.getElementById("r2ImgKey");
-      keyEl.addEventListener("change", () => {
-        const match = SITE_IMAGE_SLOTS.find((s) => s.key === keyEl.value.trim());
+      const customWrap = document.getElementById("r2CustomKeyWrap");
+      const targetPathEl = document.getElementById("r2TargetPath");
+      const targetTitleEl = document.getElementById("r2TargetTitle");
+      const targetDescEl = document.getElementById("r2TargetDesc");
+
+      pickerEl.addEventListener("change", () => {
+        const val = pickerEl.value;
+        if (val === "__custom__") {
+          customWrap.style.display = "";
+          if (SITE_IMAGE_SLOTS.some((s) => s.key === keyEl.value)) {
+            keyEl.value = "";
+          }
+          document.getElementById("r2ImgSection").value = "General";
+          targetPathEl.textContent = "Custom Slot Mapping";
+          targetTitleEl.textContent = "Custom data-image-key";
+          targetDescEl.textContent = "Enter a custom key to match a custom image element.";
+          return;
+        }
+        customWrap.style.display = "none";
+        keyEl.value = val;
+        const match = SITE_IMAGE_SLOTS.find((s) => s.key === val);
         if (match) {
+          const grp = IMAGE_PAGE_GROUPS.find((g) => g.section === match.section);
           document.getElementById("r2ImgSection").value = match.section;
-          if (!document.getElementById("r2ImgLabel").value) document.getElementById("r2ImgLabel").value = match.label;
-          if (!document.getElementById("r2ImgAlt").value) document.getElementById("r2ImgAlt").value = match.alt;
+          document.getElementById("r2ImgLabel").value = match.label;
+          document.getElementById("r2ImgAlt").value = match.alt;
+          targetPathEl.textContent = grp ? `${grp.page} › ${grp.title}` : match.section;
+          targetTitleEl.textContent = match.label;
+          targetDescEl.textContent = `Placement: ${match.placement} (Slot key: ${match.key})`;
+        } else {
+          targetPathEl.textContent = "Select Website Page & Section";
+          targetTitleEl.textContent = "Choose where this photo appears";
+          targetDescEl.textContent = "Pick a section placement above or enter a custom key.";
         }
       });
 
@@ -2625,21 +2955,54 @@
     function renderSiteImages() {
       breadcrumbCurrent.textContent = "Site Images (R2)";
       const q = state.imgSearch.toLowerCase();
-      const rows = state.data.images.filter((img) => {
-        const matchSec = state.imgFilter === "All" || img.section === state.imgFilter;
-        const matchSearch = !q ||
-          (img.key || "").toLowerCase().includes(q) ||
-          (img.label || "").toLowerCase().includes(q) ||
-          (img.r2Key || "").toLowerCase().includes(q);
-        return matchSec && matchSearch;
-      });
       const assignedByKey = new Map(state.data.images.map((i) => [i.key, i]));
+      const totalStandard = SITE_IMAGE_SLOTS.length;
+      const linkedStandardCount = SITE_IMAGE_SLOTS.filter((s) => assignedByKey.has(s.key)).length;
+      const knownKeySet = new Set(SITE_IMAGE_SLOTS.map((s) => s.key));
+      const customImages = state.data.images.filter((i) => !knownKeySet.has(i.key));
+
+      const visibleGroups = IMAGE_PAGE_GROUPS.filter((group) => state.imgFilter === "All" || state.imgFilter === group.section)
+        .map((group) => {
+          const allSlotsInSection = SITE_IMAGE_SLOTS.filter((s) => s.section === group.section);
+          const sectionLinkedCount = allSlotsInSection.filter((s) => assignedByKey.has(s.key)).length;
+          const filteredSlots = allSlotsInSection.filter((slot) => {
+            const linked = assignedByKey.get(slot.key);
+            if (state.imgStatusFilter === "Uploaded" && !linked) return false;
+            if (state.imgStatusFilter === "Missing" && linked) return false;
+            if (!q) return true;
+            return (
+              slot.key.toLowerCase().includes(q) ||
+              slot.label.toLowerCase().includes(q) ||
+              slot.placement.toLowerCase().includes(q) ||
+              group.title.toLowerCase().includes(q) ||
+              (linked?.r2Key || "").toLowerCase().includes(q)
+            );
+          });
+          return {
+            group,
+            totalCount: allSlotsInSection.length,
+            linkedCount: sectionLinkedCount,
+            slots: filteredSlots,
+          };
+        })
+        .filter((entry) => entry.slots.length > 0);
+
+      const visibleCustom = (state.imgFilter === "All" || state.imgFilter === "General") && state.imgStatusFilter !== "Missing"
+        ? customImages.filter((item) => {
+            if (!q) return true;
+            return (
+              (item.key || "").toLowerCase().includes(q) ||
+              (item.label || "").toLowerCase().includes(q) ||
+              (item.r2Key || "").toLowerCase().includes(q)
+            );
+          })
+        : [];
 
       viewport.innerHTML = `
         <div class="view-head">
           <div>
-            <h1>Cloudflare R2 Site Images</h1>
-            <p>Upload photos directly to Cloudflare R2 and serve them exclusively via <span class="tabular">/r2/</span> through Firestore.</p>
+            <h1>Site Images by Page &amp; Section</h1>
+            <p>Each slot below shows the exact page and section where your Cloudflare R2 photo appears (<span class="tabular">${linkedStandardCount}/${totalStandard}</span> slots linked).</p>
           </div>
           <button type="button" class="btn btn-primary" id="uploadR2ImageBtn">Upload Image to R2</button>
         </div>
@@ -2650,7 +3013,7 @@
             <div style="color:var(--ink-muted);font-size:12.5px;margin-top:2px;">
               ${state.r2Health.configured
                 ? `Active backend: ${escapeHtml(state.r2Health.mode)} · Serving route: /r2/ (no local storage or project files)`
-                : "Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME or bind MEDIA_BUCKET in Cloudflare Workers."}
+                : "Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME or bind vireyaceylon / MEDIA_BUCKET in Cloudflare Workers."}
             </div>
           </div>
           <span class="status-text ${state.r2Health.configured ? "status-published" : "status-draft"}">
@@ -2659,75 +3022,157 @@
         </div>
 
         <div class="panel" style="margin-bottom:20px;">
-          <div class="panel-header">
-            <span class="panel-title">Website Image Slots (${assignedByKey.size}/${SITE_IMAGE_SLOTS.length} Linked)</span>
-          </div>
-          <div class="slot-grid">
-            ${SITE_IMAGE_SLOTS.map((slot) => {
-              const linked = assignedByKey.get(slot.key);
-              return `
-                <button type="button" class="slot-chip ${linked ? "assigned" : ""}" data-slot-key="${escapeHtml(slot.key)}">
-                  <div style="min-width:0;">
-                    <div style="font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(slot.key)}</div>
-                    <div style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(slot.label)}</div>
-                  </div>
-                  <span class="slot-dot" title="${linked ? "Linked in Firestore" : "Awaiting R2 upload"}"></span>
-                </button>
-              `;
-            }).join("")}
-          </div>
-        </div>
-
-        <div class="panel">
           <div class="toolbar">
-            <div class="segmented" role="tablist" aria-label="Filter images by section" style="overflow-x:auto;max-width:100%;">
-              ${["All", ...IMAGE_SECTIONS].map((sec) => `
-                <button type="button" class="seg-btn ${state.imgFilter === sec ? "active" : ""}" data-img-sec="${sec}">${sec}</button>
+            <div class="segmented" role="tablist" aria-label="Filter by website section" style="overflow-x:auto;max-width:100%;">
+              <button type="button" class="seg-btn ${state.imgFilter === "All" ? "active" : ""}" data-img-sec="All">All Sections</button>
+              ${IMAGE_PAGE_GROUPS.map((g) => `
+                <button type="button" class="seg-btn ${state.imgFilter === g.section ? "active" : ""}" data-img-sec="${g.section}">${escapeHtml(g.shortLabel)}</button>
               `).join("")}
+              ${customImages.length ? `<button type="button" class="seg-btn ${state.imgFilter === "General" ? "active" : ""}" data-img-sec="General">Custom</button>` : ""}
             </div>
-            <input type="search" class="search-input" id="imgSearchInput" placeholder="Search key, label, or R2 object..." value="${escapeHtml(state.imgSearch)}" aria-label="Search R2 images" />
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <div class="segmented" role="tablist" aria-label="Filter by upload status">
+                ${["All", "Uploaded", "Missing"].map((st) => `
+                  <button type="button" class="seg-btn ${state.imgStatusFilter === st ? "active" : ""}" data-img-status="${st}">${st}</button>
+                `).join("")}
+              </div>
+              <input type="search" class="search-input" id="imgSearchInput" placeholder="Search section, position, or key..." value="${escapeHtml(state.imgSearch)}" aria-label="Search R2 image slots" />
+            </div>
           </div>
-
-          ${rows.length ? `
-            <div class="media-grid">
-              ${rows.map((item) => `
-                <article class="media-card">
-                  <div class="media-thumb">
-                    <img
-                      src="${escapeHtml(item.url)}"
-                      alt="${escapeHtml(item.alt)}"
-                      loading="lazy"
-                      onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
-                    />
-                    <div class="media-fallback" style="display:none;">
-                      <strong>${escapeHtml(item.key)}</strong><br/>${escapeHtml(item.r2Key)}
-                    </div>
-                  </div>
-                  <div class="media-info">
-                    <div class="media-meta">${escapeHtml(item.section)} · ${escapeHtml(item.key)} · <span class="status-text ${statusClass(item.status)}">${escapeHtml(item.status)}</span></div>
-                    <div class="row-title">${escapeHtml(item.label)}</div>
-                    <div class="row-sub tabular" style="word-break:break-all;">${escapeHtml(item.url)}</div>
-                    <div class="media-actions">
-                      <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(item.id)}">Edit / Replace</button>
-                      <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(item.id)}">Delete</button>
-                    </div>
-                  </div>
-                </article>
-              `).join("")}
-            </div>
-          ` : `
-            <div class="empty-state">
-              <h3>${state.data.images.length ? "No matching R2 images" : "No R2 images uploaded yet"}</h3>
-              <p>${state.data.images.length ? "Try clearing your search or section filter." : "Click Upload Image to R2 or select any slot above to upload directly into Cloudflare R2 and Firestore."}</p>
-              <button type="button" class="btn btn-primary" id="emptyUploadR2Btn">Upload Image to R2</button>
-            </div>
-          `}
         </div>
+
+        ${(visibleGroups.length || visibleCustom.length) ? `
+          <div class="section-stack">
+            ${visibleGroups.map(({ group, totalCount, linkedCount, slots }) => `
+              <section class="panel" aria-label="${escapeHtml(group.title)}">
+                <div class="section-group-head">
+                  <div>
+                    <div class="section-crumb">${escapeHtml(group.page)} › ${escapeHtml(group.anchor)}</div>
+                    <div class="section-group-title">${escapeHtml(group.title)}</div>
+                    <div class="section-group-sub">${escapeHtml(group.subtitle)}</div>
+                  </div>
+                  <span class="section-count-pill ${linkedCount === totalCount ? "complete" : ""}">
+                    ${linkedCount}/${totalCount} Linked
+                  </span>
+                </div>
+
+                <div class="slot-cards-grid">
+                  ${slots.map((slot) => {
+                    const linked = assignedByKey.get(slot.key);
+                    return `
+                      <article class="slot-card">
+                        <div class="slot-card-thumb">
+                          ${linked ? `
+                            <img
+                              src="${escapeHtml(linked.url)}"
+                              alt="${escapeHtml(linked.alt || slot.alt)}"
+                              loading="lazy"
+                              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                            />
+                            <div class="slot-placeholder" style="display:none;">
+                              <strong>Preview unavailable</strong>
+                              <span>${escapeHtml(linked.r2Key)}</span>
+                            </div>
+                            <span class="slot-card-badge linked">${escapeHtml(linked.status || "Published")}</span>
+                          ` : `
+                            <div class="slot-placeholder">
+                              <strong>No image uploaded yet</strong>
+                              <span>${escapeHtml(slot.placement)}</span>
+                            </div>
+                            <span class="slot-card-badge missing">Awaiting Upload</span>
+                          `}
+                        </div>
+
+                        <div class="slot-card-body">
+                          <div class="slot-placement">${escapeHtml(slot.placement)}</div>
+                          <div class="row-title">${escapeHtml(linked?.label || slot.label)}</div>
+                          <div class="row-sub tabular">${escapeHtml(slot.key)}</div>
+                          ${linked ? `<div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(linked.url)}</div>` : ""}
+
+                          <div class="slot-card-actions">
+                            ${linked ? `
+                              <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(linked.id)}">Replace / Edit</button>
+                              <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(linked.id)}">Delete</button>
+                            ` : `
+                              <button type="button" class="btn btn-primary" data-slot-key="${escapeHtml(slot.key)}">Upload to R2</button>
+                            `}
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  }).join("")}
+                </div>
+              </section>
+            `).join("")}
+
+            ${visibleCustom.length ? `
+              <section class="panel" aria-label="Additional Custom R2 Images">
+                <div class="section-group-head">
+                  <div>
+                    <div class="section-crumb">Custom Placements › General</div>
+                    <div class="section-group-title">Additional Custom R2 Images</div>
+                    <div class="section-group-sub">Images uploaded with custom keys outside the standard Home Page sections</div>
+                  </div>
+                  <span class="section-count-pill">${visibleCustom.length} Linked</span>
+                </div>
+                <div class="slot-cards-grid">
+                  ${visibleCustom.map((item) => `
+                    <article class="slot-card">
+                      <div class="slot-card-thumb">
+                        <img
+                          src="${escapeHtml(item.url)}"
+                          alt="${escapeHtml(item.alt)}"
+                          loading="lazy"
+                          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                        />
+                        <div class="slot-placeholder" style="display:none;">
+                          <strong>Preview unavailable</strong>
+                          <span>${escapeHtml(item.r2Key)}</span>
+                        </div>
+                        <span class="slot-card-badge linked">${escapeHtml(item.status || "Published")}</span>
+                      </div>
+                      <div class="slot-card-body">
+                        <div class="slot-placement">${escapeHtml(item.section || "General")} · Custom Key</div>
+                        <div class="row-title">${escapeHtml(item.label)}</div>
+                        <div class="row-sub tabular">${escapeHtml(item.key)}</div>
+                        <div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(item.url)}</div>
+                        <div class="slot-card-actions">
+                          <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(item.id)}">Replace / Edit</button>
+                          <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(item.id)}">Delete</button>
+                        </div>
+                      </div>
+                    </article>
+                  `).join("")}
+                </div>
+              </section>
+            ` : ""}
+          </div>
+        ` : `
+          <div class="panel">
+            <div class="empty-state">
+              <h3>No matching image slots</h3>
+              <p>Try clearing your section filter, upload status filter, or search query.</p>
+              <button type="button" class="btn btn-ghost" id="resetImgFiltersBtn">Show All Sections</button>
+            </div>
+          </div>
+        `}
       `;
 
-      document.getElementById("uploadR2ImageBtn").addEventListener("click", () => openSiteImageModal(null, null));
-      const emptyBtn = document.getElementById("emptyUploadR2Btn");
-      if (emptyBtn) emptyBtn.addEventListener("click", () => openSiteImageModal(null, null));
+      document.getElementById("uploadR2ImageBtn").addEventListener("click", () => {
+        const firstSectionSlot = state.imgFilter !== "All"
+          ? SITE_IMAGE_SLOTS.find((s) => s.section === state.imgFilter)?.key || null
+          : null;
+        openSiteImageModal(null, firstSectionSlot);
+      });
+      const resetBtn = document.getElementById("resetImgFiltersBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.imgFilter = "All";
+          state.imgStatusFilter = "All";
+          state.imgSearch = "";
+          render();
+        });
+      }
 
       document.querySelectorAll("[data-slot-key]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2738,6 +3183,9 @@
       });
       document.querySelectorAll(".seg-btn[data-img-sec]").forEach((btn) => {
         btn.addEventListener("click", () => { state.imgFilter = btn.dataset.imgSec; render(); });
+      });
+      document.querySelectorAll(".seg-btn[data-img-status]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.imgStatusFilter = btn.dataset.imgStatus; render(); });
       });
       document.getElementById("imgSearchInput").addEventListener("input", (e) => {
         state.imgSearch = e.target.value;
