@@ -1610,6 +1610,7 @@
       user: null,
       isAdmin: false,
       loading: true,
+      hasLoadedOnce: false,
       view: "overview",
       r2Health: { checked: false, configured: false, mode: "checking", servingRoute: "/r2/" },
       textFilter: "All",
@@ -1847,10 +1848,30 @@
       }
     }
 
-    async function loadFirestoreData() {
-      if (!state.isAdmin) return;
-      state.loading = true;
+    function renderInPlace() {
+      const keepX = window.scrollX;
+      const keepY = window.scrollY;
+      updateCounts();
       render();
+      window.scrollTo(keepX, keepY);
+    }
+
+    function upsertLocalItem(list, docId, payload) {
+      const idx = list.findIndex((item) => item.id === docId);
+      const next = { id: docId, ...payload };
+      if (idx >= 0) {
+        list[idx] = next;
+      } else {
+        list.unshift(next);
+      }
+    }
+
+    async function loadFirestoreData({ silent = state.hasLoadedOnce } = {}) {
+      if (!state.isAdmin) return;
+      if (!silent) {
+        state.loading = true;
+        render();
+      }
       await checkR2Health();
 
       try {
@@ -1905,9 +1926,14 @@
       }
 
       state.data.lastSaved = new Date().toISOString().slice(0, 16).replace("T", " ");
+      state.hasLoadedOnce = true;
       state.loading = false;
-      updateCounts();
-      render();
+      if (silent) {
+        renderInPlace();
+      } else {
+        updateCounts();
+        render();
+      }
     }
 
     async function seedDefaultSiteTexts() {
@@ -1972,7 +1998,8 @@
     drawerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (drawerSubmitHandler) {
-        await drawerSubmitHandler(new FormData(drawerForm));
+        const result = await drawerSubmitHandler(new FormData(drawerForm));
+        if (result === false) return;
       }
       closeDrawer();
     });
@@ -2738,6 +2765,7 @@
           if (keyInput) keyInput.value = res.r2Key;
           if (ctInput) ctInput.value = res.contentType;
           if (sizeInput) sizeInput.value = String(res.sizeBytes);
+          previewImg.style.display = "block";
           previewImg.src = res.url;
           previewWrap.style.display = "flex";
           statusEl.textContent = `Uploaded to R2 (${res.r2Key} · ${(res.sizeBytes / 1024).toFixed(1)} KB)`;
@@ -2808,7 +2836,7 @@
 
         <div class="field" id="r2CustomKeyWrap" style="${isCustomKey ? "" : "display:none;"}">
           <label for="r2ImgKey">Slot Key (data-image-key)</label>
-          <input id="r2ImgKey" name="key" maxlength="80" value="${escapeHtml(initKey)}" placeholder="e.g. hero.bg or custom.banner" required />
+          <input id="r2ImgKey" name="key" maxlength="80" value="${escapeHtml(initKey)}" placeholder="e.g. hero.bg or custom.banner" />
           <span class="field-hint">Links this Cloudflare R2 image to matching data-image-key elements on the site.</span>
         </div>
 
@@ -2856,11 +2884,11 @@
         const entries = Object.fromEntries(fd.entries());
         if (!entries.key) {
           showToast("Please select a website Page & Section placement");
-          return;
+          return false;
         }
         if (!entries.r2Key || !entries.url) {
           showToast("Please upload an image to Cloudflare R2 first");
-          return;
+          return false;
         }
         const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === entries.key);
         const keySlug = String(entries.key || "image").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -2873,12 +2901,13 @@
           });
         } catch (err) {
           showToast(err.message);
-          return;
+          return false;
         }
 
         const oldR2Key = existing?.r2Key && existing.r2Key !== payload.r2Key ? existing.r2Key : null;
         try {
           await setDoc(doc(db, "siteImages", docId), payload);
+          upsertLocalItem(state.data.images, docId, payload);
           if (slotMeta && slotMeta.galleryId) {
             const galPayload = sanitizeGalleryPayload({
               code: slotMeta.galleryId,
@@ -2889,14 +2918,16 @@
               status: payload.status,
             });
             await setDoc(doc(db, "gallery", slotMeta.galleryId), galPayload);
+            upsertLocalItem(state.data.gallery, slotMeta.galleryId, galPayload);
           }
           if (oldR2Key) {
             await deleteR2Object(oldR2Key).catch(() => {});
           }
           showToast(existing ? "R2 image updated in Firestore" : "R2 image linked in Firestore");
-          await loadFirestoreData();
+          renderInPlace();
         } catch (err) {
           handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, `siteImages/${docId}`);
+          return false;
         }
       });
 
@@ -3203,11 +3234,12 @@
           const target = state.data.images.find((i) => i.id === id);
           try {
             await deleteDoc(doc(db, "siteImages", id));
+            state.data.images = state.data.images.filter((i) => i.id !== id);
             if (target?.r2Key) {
               await deleteR2Object(target.r2Key).catch(() => {});
             }
             showToast("Removed from Firestore and Cloudflare R2");
-            await loadFirestoreData();
+            renderInPlace();
           } catch (err) {
             handleFirestoreError(err, OperationType.DELETE, `siteImages/${id}`);
           }
@@ -3267,15 +3299,17 @@
           });
         } catch (err) {
           showToast(err.message);
-          return;
+          return false;
         }
         const path = `gallery/${docId}`;
         try {
           await setDoc(doc(db, "gallery", docId), payload);
+          upsertLocalItem(state.data.gallery, docId, payload);
           showToast(existing ? "Gallery item updated" : "Gallery item added");
-          await loadFirestoreData();
+          renderInPlace();
         } catch (err) {
           handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
+          return false;
         }
       });
 
@@ -3358,8 +3392,9 @@
           const id = btn.dataset.delImg;
           try {
             await deleteDoc(doc(db, "gallery", id));
+            state.data.gallery = state.data.gallery.filter((g) => g.id !== id);
             showToast("Gallery item removed");
-            await loadFirestoreData();
+            renderInPlace();
           } catch (err) {
             handleFirestoreError(err, OperationType.DELETE, `gallery/${id}`);
           }
