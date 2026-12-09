@@ -1,0 +1,23 @@
+# Vireya Ceylon Firestore Security Specification
+
+## 1. Data Invariants
+1. Only verified administrators (`admins/{uid}` or verified bootstrap email `mchethiyabandara@gmail.com`) may create, update, or delete `siteSettings`, `packages`, `destinations`, or `gallery`.
+2. Public visitors may only read `Published` documents in `packages`, `destinations`, and `gallery`, plus `siteSettings/hero` via single-document `get`.
+3. `inquiries` contain PII (`fullName`, `email`, `country`) and may ONLY be read by an administrator or the verified creator (`ownerId == request.auth.uid`).
+4. Inquiry creation requires authenticated verified users (`request.auth.token.email_verified == true`), `ownerId == request.auth.uid`, initial `stage == 'New'`, and server timestamps (`createdAt == request.time`, `updatedAt == request.time`).
+5. Once an inquiry reaches terminal `stage == 'Archived'`, non-admin updates are blocked.
+6. All document IDs must match `^[a-zA-Z0-9_-]+$` and be at most 128 characters.
+
+## 2. Dirty Dozen Adversarial Payloads
+1. **Unverified Admin Email Spoof**: Auth token with `email == 'mchethiyabandara@gmail.com'` and `email_verified == false` attempting `write` to `/packages/pkg1` -> `PERMISSION_DENIED`.
+2. **Shadow Field Injection on Package**: Admin/user writing `isFeatured: true` ghost key to `/packages/pkg1` -> `PERMISSION_DENIED`.
+3. **Oversized ID Poisoning**: Attempting `create` at `/packages/` + 200-char string -> `PERMISSION_DENIED`.
+4. **Draft Package Leak via List**: Unauthenticated `list` on `/packages` without `where('status', '==', 'Published')` -> `PERMISSION_DENIED`.
+5. **PII Blanket Read**: Non-admin user reading `/inquiries/inq1` owned by another UID -> `PERMISSION_DENIED`.
+6. **PII List Scrape**: Non-admin user listing `/inquiries` without `where('ownerId', '==', uid)` -> `PERMISSION_DENIED`.
+7. **Inquiry Owner Spoofing**: Signed-in user creating `/inquiries/inq1` with `ownerId: 'other-uid'` -> `PERMISSION_DENIED`.
+8. **Inquiry Stage Skipping on Create**: User creating `/inquiries/inq1` with `stage: 'Replied'` -> `PERMISSION_DENIED`.
+9. **Client Timestamp Forgery**: Creating `/inquiries/inq1` with backdated `createdAt` instead of `request.time` -> `PERMISSION_DENIED`.
+10. **Immutable Field Mutation**: Updating `/inquiries/inq1` attempting to change `createdAt` or `ownerId` -> `PERMISSION_DENIED`.
+11. **Terminal State Bypass**: Non-admin updating `/inquiries/inq1` when `existing().stage == 'Archived'` -> `PERMISSION_DENIED`.
+12. **URL Scheme Injection in Gallery**: Writing `javascript:alert(1)` into `gallery/{id}.url` -> `PERMISSION_DENIED`.

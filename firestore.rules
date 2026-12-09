@@ -1,0 +1,177 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mchethiyabandara@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.role == 'admin'
+        && data.createdAt == request.time;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['label', 'headline', 'subheadline', 'primaryCta', 'secondaryCta', 'vision', 'mission', 'updatedAt'])
+        && data.keys().hasOnly(['label', 'headline', 'subheadline', 'primaryCta', 'secondaryCta', 'vision', 'mission', 'updatedAt'])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 160
+        && data.subheadline is string && data.subheadline.size() >= 1 && data.subheadline.size() <= 400
+        && data.primaryCta is string && data.primaryCta.size() >= 1 && data.primaryCta.size() <= 60
+        && data.secondaryCta is string && data.secondaryCta.size() >= 1 && data.secondaryCta.size() <= 60
+        && data.vision is string && data.vision.size() >= 1 && data.vision.size() <= 800
+        && data.mission is string && data.mission.size() >= 1 && data.mission.size() <= 800
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['code', 'name', 'category', 'duration', 'highlights', 'quoteLabel', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'name', 'category', 'duration', 'highlights', 'quoteLabel', 'status', 'updatedAt'])
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 20 && data.code.matches('^[A-Z0-9-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category in ['Signature', 'Escape', 'Luxury']
+        && data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 80
+        && data.highlights is string && data.highlights.size() >= 1 && data.highlights.size() <= 400
+        && data.quoteLabel is string && data.quoteLabel.size() >= 1 && data.quoteLabel.size() <= 80
+        && data.status in ['Published', 'Draft']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDestination(data) {
+      return data.keys().hasAll(['code', 'name', 'region', 'lat', 'lng', 'desc', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'name', 'region', 'lat', 'lng', 'desc', 'status', 'updatedAt'])
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 20 && data.code.matches('^[A-Z0-9-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.region is string && data.region.size() >= 1 && data.region.size() <= 80
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.desc is string && data.desc.size() >= 1 && data.desc.size() <= 400
+        && data.status in ['Published', 'Draft']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['code', 'slot', 'caption', 'alt', 'url', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'slot', 'caption', 'alt', 'url', 'status', 'updatedAt'])
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 20 && data.code.matches('^[A-Z0-9-]+$')
+        && data.slot is string && data.slot.size() >= 1 && data.slot.size() <= 30
+        && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 140
+        && data.alt is string && data.alt.size() >= 1 && data.alt.size() <= 200
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 500 && data.url.matches('^https://.*')
+        && data.status in ['Published', 'Draft']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['code', 'fullName', 'email', 'country', 'travelDate', 'travellers', 'pkg', 'message', 'stage', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'fullName', 'email', 'country', 'travelDate', 'travellers', 'pkg', 'message', 'stage', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 20 && data.code.matches('^[A-Z0-9-]+$')
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.country is string && data.country.size() <= 80
+        && data.travelDate is string && data.travelDate.size() <= 20
+        && data.travellers is number && data.travellers >= 1 && data.travellers <= 50
+        && data.pkg is string && data.pkg.size() <= 120
+        && data.message is string && data.message.size() <= 1500
+        && data.stage in ['New', 'Replied', 'Archived']
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming());
+      allow update: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow create: if isValidId(settingId) && isAdmin() && isValidSiteSettings(incoming());
+      allow update: if isValidId(settingId) && isAdmin() && isValidSiteSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'headline', 'subheadline', 'primaryCta', 'secondaryCta', 'vision', 'mission', 'updatedAt']);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId) && (existing().status == 'Published' || isAdmin());
+      allow list: if resource.data.status == 'Published' || isAdmin();
+      allow create: if isValidId(packageId) && isAdmin() && isValidPackage(incoming());
+      allow update: if isValidId(packageId) && isAdmin() && isValidPackage(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'category', 'duration', 'highlights', 'quoteLabel', 'status', 'updatedAt']);
+      allow delete: if isValidId(packageId) && isAdmin();
+    }
+
+    match /destinations/{destinationId} {
+      allow get: if isValidId(destinationId) && (existing().status == 'Published' || isAdmin());
+      allow list: if resource.data.status == 'Published' || isAdmin();
+      allow create: if isValidId(destinationId) && isAdmin() && isValidDestination(incoming());
+      allow update: if isValidId(destinationId) && isAdmin() && isValidDestination(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'region', 'lat', 'lng', 'desc', 'status', 'updatedAt']);
+      allow delete: if isValidId(destinationId) && isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId) && (existing().status == 'Published' || isAdmin());
+      allow list: if resource.data.status == 'Published' || isAdmin();
+      allow create: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming());
+      allow update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'slot', 'caption', 'alt', 'url', 'status', 'updatedAt']);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidInquiry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().stage == 'New'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidInquiry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt'])) ||
+          (existing().ownerId == request.auth.uid && existing().stage != 'Archived' && incoming().stage == existing().stage && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'travelDate', 'travellers', 'updatedAt']))
+        );
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+  }
+}

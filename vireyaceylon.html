@@ -183,33 +183,41 @@
     }
 
     /* ============================================================
-       NAVIGATION — FLOATING PILL
+       NAVIGATION — FULL WIDTH BAR
        ============================================================ */
     .nav {
       position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(1280px, calc(100% - 32px));
+      top: 0;
+      left: 0;
+      transform: translateY(0);
+      width: 100%;
       z-index: 1000;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px 12px 26px;
+      padding: 14px var(--pad);
       color: var(--ivory);
-      border-radius: var(--pill);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 0;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      transition: background 0.45s ease, color 0.45s ease,
+      transition: transform 0.38s var(--ease), opacity 0.32s ease,
+        background 0.45s ease, color 0.45s ease,
         box-shadow 0.45s ease, border-color 0.45s ease;
     }
 
+    .nav.nav-hidden {
+      transform: translateY(-105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .nav.scrolled {
-      background: rgba(248, 246, 240, 0.9);
+      background: rgba(248, 246, 240, 0.94);
       color: var(--charcoal);
-      border-color: rgba(23, 24, 22, 0.06);
+      border-bottom-color: rgba(23, 24, 22, 0.08);
       box-shadow: var(--shadow-md);
     }
 
@@ -1808,136 +1816,439 @@
       }
     }
 
-    @media (max-width: 600px) {
-      .nav {
-        padding: 10px 10px 10px 22px;
+    /* Mobile bottom thumb bar (hidden on desktop) */
+    .mobile-bottom-bar {
+      display: none;
+    }
+
+    .bento-caption-mobile {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
       }
 
+      body {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Compact Full-Width Mobile Top App Bar */
+      .nav {
+        top: 0;
+        left: 0;
+        width: 100%;
+        border-radius: 0;
+        padding: 8px 16px;
+        min-height: 52px;
+      }
+
+      .nav-logo {
+        font-size: 15px;
+      }
+
+      .nav-toggle {
+        width: 44px;
+        height: 44px;
+      }
+
+      /* Distinct Fixed Bottom Thumb Navigation Bar */
+      .mobile-bottom-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 950;
+        background: rgba(248, 246, 240, 0.94);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid rgba(23, 24, 22, 0.09);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .mobile-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 44px;
+        color: var(--grey);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        transition: color 0.18s ease;
+        position: relative;
+      }
+
+      .mobile-tab svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .mobile-tab.active {
+        color: var(--forest);
+      }
+
+      .mobile-tab.active::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        width: 22px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--olive);
+      }
+
+      /* Mobile Hero Framing */
       .hero {
-        padding-bottom: 15vh;
+        min-height: 84svh;
+        padding: 90px 20px 72px;
+      }
+
+      .hero-label {
+        font-size: 10.5px;
+        padding: 8px 14px;
       }
 
       .hero h1 {
-        font-size: clamp(40px, 12vw, 60px);
+        font-size: clamp(34px, 9.5vw, 48px);
+        margin: 16px 0 14px;
       }
 
       .hero p {
         font-size: 15px;
+        line-height: 1.6;
       }
 
       .hero-actions {
         flex-direction: column;
         align-items: stretch;
+        gap: 10px;
+        margin-top: 24px;
       }
 
       .hero-actions .btn {
         width: 100%;
+        min-height: 48px;
+        padding: 14px 22px;
       }
 
       .scroll-chip {
         display: none;
       }
 
-      .strip-item {
-        padding: 32px 28px;
+      /* Inset Mobile Floating Strip */
+      .floating-strip {
+        grid-template-columns: 1fr;
+        margin: -34px 16px 0;
+        border-radius: 20px;
       }
 
+      .strip-item {
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        grid-template-rows: auto auto;
+        column-gap: 14px;
+        align-items: center;
+        padding: 20px 18px;
+      }
+
+      .strip-number {
+        grid-row: 1 / 3;
+        width: 40px;
+        height: 40px;
+        margin-bottom: 0;
+        font-size: 13px;
+      }
+
+      .strip-item h3 {
+        font-size: 15px;
+        margin-bottom: 2px;
+      }
+
+      .strip-item p {
+        font-size: 13px;
+      }
+
+      /* Vision Section: Clean Side-by-Side Photo Pair (No Clipping) */
       .vision {
-        padding: 110px 0 80px;
+        padding: 64px 0 56px;
       }
 
       .vision-images {
-        min-height: 400px;
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 10px;
+        min-height: auto;
       }
 
       .vision-img-main {
-        height: 320px;
+        width: 100%;
+        height: 220px;
+        border-radius: 16px;
       }
 
       .vision-img-accent {
-        height: 190px;
-        bottom: -16px;
+        position: static;
+        width: 100%;
+        height: 220px;
+        border: none;
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
       }
 
       .vision-badge {
         display: none;
       }
 
-      .why,
-      .experiences,
-      .gallery,
-      .contact {
-        padding: 80px 0;
+      .vision-content h2 {
+        margin: 16px 0 24px;
       }
 
+      .vision-block {
+        padding: 20px;
+        margin-bottom: 12px;
+        border-radius: 16px;
+      }
+
+      /* Why Section */
+      .why {
+        padding: 64px 0;
+      }
+
+      .why-image img {
+        height: 280px;
+        border-radius: 20px;
+      }
+
+      .feature {
+        padding: 18px;
+        gap: 14px;
+        border-radius: 16px;
+      }
+
+      .feature-num {
+        width: 38px;
+        height: 38px;
+        font-size: 13px;
+      }
+
+      /* Signature Section */
       .signature {
-        padding: 80px 0;
+        padding: 64px 0;
       }
 
-      .signature-content {
-        padding: 32px 24px;
+      .section-head {
+        margin-bottom: 28px;
+      }
+
+      .signature-wide {
+        margin: 0 16px;
+        padding: 0;
+        border-radius: 22px;
       }
 
       .signature-image {
-        min-height: 300px;
+        min-height: 240px;
+        height: 240px;
+      }
+
+      .signature-content {
+        padding: 24px 20px;
       }
 
       .inclusions-list {
         grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 22px;
       }
 
       .price-area {
+        padding: 18px;
+        border-radius: 16px;
+      }
+
+      .price-area .btn,
+      .accordion-header {
+        min-height: 46px;
+      }
+
+      /* Distinct Mobile Horizontal Snap Carousel for Experiences */
+      .experiences {
+        padding: 64px 0;
+      }
+
+      .experience-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 14px;
+        padding: 4px 20px 16px;
+        scrollbar-width: none;
+      }
+
+      .experience-grid::-webkit-scrollbar {
+        display: none;
+      }
+
+      .exp-card {
+        flex: 0 0 82vw;
+        scroll-snap-align: center;
+        border-radius: 20px;
+      }
+
+      .exp-card-img {
+        height: 200px;
+      }
+
+      .exp-card-body {
         padding: 20px;
       }
 
+      .exp-card .btn {
+        min-height: 46px;
+      }
+
+      /* Luxury Rows Compact Mobile Cards */
       .luxury {
-        padding: 80px 0;
+        padding: 64px 0;
+      }
+
+      .luxury-rows {
+        gap: 20px;
       }
 
       .luxury-row {
         padding: 14px;
+        gap: 18px;
+        border-radius: 20px;
       }
 
       .luxury-img {
-        height: 280px;
+        height: 220px;
+        border-radius: 14px;
       }
 
-      /* 12-image bento → single column mobile layout */
+      .luxury-actions .btn {
+        width: 100%;
+        min-height: 46px;
+      }
+
+      /* Distinct Mobile Horizontal Snap Carousel for Gallery */
+      .gallery {
+        padding: 64px 0;
+      }
+
       .bento {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(12, 180px);
-        grid-template-areas:
-          "a"
-          "b"
-          "c"
-          "d"
-          "e"
-          "f"
-          "g"
-          "h"
-          "i"
-          "j"
-          "k"
-          "l";
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 12px;
+        padding: 4px 20px 12px;
+        grid-template-rows: none;
+        scrollbar-width: none;
+      }
+
+      .bento::-webkit-scrollbar {
+        display: none;
+      }
+
+      .bento-item {
+        flex: 0 0 76vw;
+        height: 260px;
+        scroll-snap-align: center;
+        border-radius: 18px;
+      }
+
+      .bento-caption-mobile {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 28px 14px 12px;
+        background: linear-gradient(to top, rgba(12, 18, 14, 0.82), transparent);
+        color: var(--ivory);
+        font-size: 13px;
+        font-weight: 600;
+        pointer-events: none;
+      }
+
+      /* Map & Contact Mobile Sizing */
+      .map-section {
+        padding: 64px 0;
+      }
+
+      .map-wrap {
+        padding: 0 16px;
+      }
+
+      #map {
+        height: 360px;
+        border-radius: 20px;
+      }
+
+      .contact {
+        padding: 64px 0;
       }
 
       .form-card {
-        padding: 24px 20px;
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        min-height: 46px;
+        font-size: 16px;
+      }
+
+      .form .btn {
+        min-height: 48px;
+      }
+
+      .footer {
+        padding: 56px 20px calc(84px + env(safe-area-inset-bottom, 0px));
+        border-radius: 22px 22px 0 0;
+      }
+
+      .footer-bottom {
+        margin-top: 36px;
+      }
+
+      .footer-bottom a {
+        margin-left: 0;
+        margin-right: 16px;
       }
 
       .footer-brand-large {
-        font-size: 56px;
+        font-size: clamp(32px, 11vw, 54px);
+        margin-top: 28px;
       }
 
       .lightbox-prev,
       .lightbox-next {
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
       }
 
       .lightbox-prev { left: 12px; }
       .lightbox-next { right: 12px; }
-      .lightbox-close { top: 16px; right: 16px; }
+      .lightbox-close { top: 16px; right: 16px; width: 44px; height: 44px; }
     }
 
     /* Reduced motion */
@@ -2669,6 +2980,28 @@
   </footer>
 
   <!-- ============================================================
+       MOBILE BOTTOM THUMB NAVIGATION
+       ============================================================ -->
+  <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="Mobile quick navigation">
+    <a href="#home" class="mobile-tab active" data-section="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#packages" class="mobile-tab" data-section="packages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Journeys</span>
+    </a>
+    <a href="#map-section" class="mobile-tab" data-section="map-section">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span>Map</span>
+    </a>
+    <a href="#contact" class="mobile-tab" data-section="contact">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+      <span>Inquire</span>
+    </a>
+  </nav>
+
+  <!-- ============================================================
        LIGHTBOX
        ============================================================ -->
   <div class="lightbox" id="lightbox">
@@ -2694,12 +3027,30 @@
          NAVIGATION SCROLL STATE
          ---------------------------------------------------------- */
       const nav = document.getElementById("nav");
+      const heroSection = document.getElementById("home");
+      let lastScrollY = window.scrollY;
+
       function handleNavScroll() {
-        if (window.scrollY > 60) {
+        const currentScrollY = Math.max(0, window.scrollY);
+        const heroThreshold = heroSection
+          ? Math.max(heroSection.offsetHeight - nav.offsetHeight, 120)
+          : Math.max(window.innerHeight * 0.85, 120);
+
+        if (currentScrollY > 60) {
           nav.classList.add("scrolled");
         } else {
           nav.classList.remove("scrolled");
         }
+
+        if (currentScrollY <= heroThreshold) {
+          nav.classList.remove("nav-hidden");
+        } else if (currentScrollY > lastScrollY + 4) {
+          nav.classList.add("nav-hidden");
+        } else if (currentScrollY < lastScrollY - 4) {
+          nav.classList.remove("nav-hidden");
+        }
+
+        lastScrollY = currentScrollY;
       }
       window.addEventListener("scroll", handleNavScroll, { passive: true });
       handleNavScroll();
@@ -2712,6 +3063,7 @@
       const mobileMenuClose = document.getElementById("mobileMenuClose");
 
       navToggle.addEventListener("click", function () {
+        nav.classList.remove("nav-hidden");
         mobileMenu.classList.add("open");
         document.body.style.overflow = "hidden";
       });
@@ -2919,7 +3271,7 @@
       initMap();
 
       /* ----------------------------------------------------------
-         ENTRANCE & REVEAL ANIMATIONS
+         SITE-WIDE GSAP ANIMATIONS
          ---------------------------------------------------------- */
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -2930,28 +3282,500 @@
           gsap.registerPlugin(ScrollTrigger);
         }
 
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from(".hero-label", { y: 24, opacity: 0, duration: 0.8, delay: 0.2 })
-          .from(".hero h1", { y: 50, opacity: 0, duration: 1.1 }, "-=0.5")
-          .from(".hero p", { y: 30, opacity: 0, duration: 0.9 }, "-=0.7")
-          .from(".hero-actions", { y: 30, opacity: 0, duration: 0.9 }, "-=0.6")
-          .from(".scroll-chip", { opacity: 0, duration: 0.8 }, "-=0.4");
+        const isDesktop = window.matchMedia("(min-width: 769px)").matches;
 
-        document.querySelectorAll("[data-reveal]").forEach(function (element) {
-          gsap.from(element, {
-            y: 44,
+        // 1. Hero Entrance & Subtle Parallax
+        const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        heroTl
+          .from(".nav-logo, .nav-links a", {
+            y: -14,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.05,
+            clearProps: "transform",
+          })
+          .from(".hero-label", { y: 24, opacity: 0, duration: 0.8 }, "-=0.45")
+          .from(".hero h1", { y: 48, opacity: 0, duration: 1.05 }, "-=0.55")
+          .from(".hero p", { y: 28, opacity: 0, duration: 0.85 }, "-=0.7")
+          .from(
+            ".hero-actions .btn",
+            { y: 24, opacity: 0, duration: 0.75, stagger: 0.12, clearProps: "transform" },
+            "-=0.6"
+          )
+          .from(".scroll-chip", { y: 14, opacity: 0, duration: 0.75 }, "-=0.4");
+
+        gsap.to(".scroll-chip .dot", {
+          y: 4,
+          duration: 1.5,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+
+        if (typeof ScrollTrigger !== "undefined") {
+          gsap.to(".hero-bg img", {
+            yPercent: 12,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".hero",
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+
+          // 2. Floating Strip
+          gsap.from(".floating-strip", {
+            y: 36,
+            opacity: 0,
+            duration: 0.85,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".floating-strip",
+              start: "top 92%",
+              once: true,
+            },
+          });
+          gsap.from(".floating-strip .strip-item", {
+            y: 24,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.14,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".floating-strip",
+              start: "top 90%",
+              once: true,
+            },
+          });
+
+          // 3. Vision & Mission
+          gsap
+            .timeline({
+              defaults: { ease: "power3.out" },
+              scrollTrigger: {
+                trigger: ".vision-images",
+                start: "top 86%",
+                once: true,
+              },
+            })
+            .from(".vision-img-main", {
+              y: 36,
+              scale: 0.96,
+              opacity: 0,
+              duration: 0.9,
+              clearProps: "transform",
+            })
+            .from(
+              ".vision-img-accent",
+              { y: 42, scale: 0.95, opacity: 0, duration: 0.85, clearProps: "transform" },
+              "-=0.65"
+            )
+            .from(
+              ".vision-badge",
+              { y: 20, scale: 0.92, opacity: 0, duration: 0.7, clearProps: "transform" },
+              "-=0.55"
+            );
+
+          gsap.from(
+            ".vision-content > .eyebrow, .vision-content > h2, .vision-block",
+            {
+              y: 30,
+              opacity: 0,
+              duration: 0.85,
+              stagger: 0.14,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: ".vision-content",
+                start: "top 86%",
+                once: true,
+              },
+            }
+          );
+
+          // 4. Why Explore
+          gsap.from(".why-image", {
+            y: 40,
+            scale: 0.97,
+            opacity: 0,
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".why-image",
+              start: "top 86%",
+              once: true,
+            },
+          });
+
+          gsap.from(
+            ".why .grid-2 > div:last-child .eyebrow, .why .grid-2 > div:last-child h2, .why-features .feature",
+            {
+              y: 28,
+              opacity: 0,
+              duration: 0.8,
+              stagger: 0.11,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: ".why .grid-2 > div:last-child",
+                start: "top 86%",
+                once: true,
+              },
+            }
+          );
+
+          // 5. Signature Package
+          gsap.from("#packages .section-head > *", {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: "#packages .section-head",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          gsap
+            .timeline({
+              defaults: { ease: "power3.out" },
+              scrollTrigger: {
+                trigger: ".signature-wide",
+                start: "top 86%",
+                once: true,
+              },
+            })
+            .from(".signature-wide", {
+              y: 36,
+              opacity: 0,
+              duration: 0.85,
+              clearProps: "transform",
+            })
+            .from(
+              ".signature-media img",
+              { scale: 1.08, duration: 1.1, clearProps: "transform" },
+              "-=0.7"
+            )
+            .from(
+              ".signature-content > *",
+              { y: 22, opacity: 0, duration: 0.65, stagger: 0.08, clearProps: "transform" },
+              "-=0.85"
+            );
+
+          // 6. Signature Experiences (container-triggered so mobile swipe cards never stay hidden)
+          gsap.from(".experiences .section-head > *", {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".experiences .section-head",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          gsap.from(".experience-grid .exp-card", {
+            y: 38,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.15,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".experience-grid",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          // 7. Luxury Travel Alternating Rows
+          gsap.from(".luxury .section-head > *", {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".luxury .section-head",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          document.querySelectorAll(".luxury-row").forEach(function (row, idx) {
+            const media = row.querySelector(".luxury-media");
+            const bodyItems = row.querySelectorAll(".luxury-body > *");
+            const xOffset = isDesktop ? (idx % 2 === 0 ? -32 : 32) : 0;
+
+            const rowTl = gsap.timeline({
+              defaults: { ease: "power3.out" },
+              scrollTrigger: {
+                trigger: row,
+                start: "top 86%",
+                once: true,
+              },
+            });
+
+            if (media) {
+              rowTl.from(media, {
+                x: xOffset,
+                y: 28,
+                opacity: 0,
+                duration: 0.9,
+                clearProps: "transform",
+              });
+            }
+            if (bodyItems.length) {
+              rowTl.from(
+                bodyItems,
+                {
+                  y: 24,
+                  opacity: 0,
+                  duration: 0.75,
+                  stagger: 0.1,
+                  clearProps: "transform",
+                },
+                "-=0.6"
+              );
+            }
+          });
+
+          // 8. Gallery Bento (container-triggered so mobile horizontal cards stay visible)
+          gsap.from(".gallery .section-head > *", {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".gallery .section-head",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          gsap.from(".bento .bento-item", {
+            y: 28,
+            scale: 0.96,
+            opacity: 0,
+            duration: 0.75,
+            stagger: { amount: 0.65, from: "start" },
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".bento",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          // 9. Interactive Map Section
+          gsap.from(".map-header > *", {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".map-header",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          gsap.from(".map-wrap", {
+            y: 34,
             opacity: 0,
             duration: 0.9,
             ease: "power3.out",
+            clearProps: "transform",
             scrollTrigger: {
-              trigger: element,
+              trigger: ".map-wrap",
               start: "top 88%",
-              toggleActions: "play none none none",
+              once: true,
             },
           });
+
+          // 10. Contact Section
+          gsap.from(
+            ".contact-info > .eyebrow, .contact-info > h2, .contact-info > p, .contact-detail",
+            {
+              y: 26,
+              opacity: 0,
+              duration: 0.8,
+              stagger: 0.1,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: ".contact-info",
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+
+          gsap.from(".form-card", {
+            y: 36,
+            opacity: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".form-card",
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          // 11. Footer
+          gsap.from(".footer-top > *", {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".footer",
+              start: "top 92%",
+              once: true,
+            },
+          });
+
+          gsap.from(".footer-brand-large", {
+            y: 32,
+            opacity: 0,
+            duration: 1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".footer-brand-large",
+              start: "top 96%",
+              once: true,
+            },
+          });
+
+          window.addEventListener("load", function () {
+            ScrollTrigger.refresh();
+          });
+        }
+      }
+
+      /* ----------------------------------------------------------
+         MOBILE GALLERY CAPTIONS & BOTTOM BAR ACTIVE TAB
+         ---------------------------------------------------------- */
+      document.querySelectorAll(".bento-item").forEach(function (item) {
+        const cap = item.getAttribute("data-caption");
+        if (cap) {
+          const overlay = document.createElement("span");
+          overlay.className = "bento-caption-mobile";
+          overlay.textContent = cap;
+          item.appendChild(overlay);
+        }
+      });
+
+      const mobileTabs = Array.from(document.querySelectorAll(".mobile-tab"));
+      const trackedIds = ["home", "packages", "map-section", "contact"];
+      function updateActiveMobileTab() {
+        const scrollMid = window.scrollY + window.innerHeight * 0.45;
+        let currentId = "home";
+        trackedIds.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= scrollMid) {
+            currentId = id;
+          }
+        });
+        mobileTabs.forEach(function (tab) {
+          tab.classList.toggle("active", tab.getAttribute("data-section") === currentId);
         });
       }
+      window.addEventListener("scroll", updateActiveMobileTab, { passive: true });
+      mobileTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          mobileTabs.forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+        });
+      });
     })();
+  </script>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      OperationType,
+      handleFirestoreError,
+      doc,
+      collection,
+      getDoc,
+      addDoc,
+      serverTimestamp,
+    } from "/firebase-client.js";
+
+    async function hydrateHeroFromFirestore() {
+      try {
+        const snap = await getDoc(doc(db, "siteSettings", "hero"));
+        if (!snap.exists()) return;
+        const h = snap.data();
+        const labelEl = document.querySelector(".hero-label");
+        const headlineEl = document.querySelector(".hero h1");
+        const descEl = document.querySelector(".hero p");
+        const cta1 = document.querySelector(".hero-actions .btn-primary span");
+        const cta2 = document.querySelector(".hero-actions .btn-outline span");
+        const visionBlocks = document.querySelectorAll(".vision-block p");
+        if (labelEl && h.label) labelEl.textContent = h.label;
+        if (headlineEl && h.headline) headlineEl.textContent = h.headline;
+        if (descEl && h.subheadline) descEl.textContent = h.subheadline;
+        if (cta1 && h.primaryCta) cta1.textContent = h.primaryCta;
+        if (cta2 && h.secondaryCta) cta2.textContent = h.secondaryCta;
+        if (visionBlocks[0] && h.vision) visionBlocks[0].textContent = h.vision;
+        if (visionBlocks[1] && h.mission) visionBlocks[1].textContent = h.mission;
+      } catch (err) {
+        if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
+          handleFirestoreError(err, OperationType.GET, "siteSettings/hero");
+        }
+      }
+    }
+
+    hydrateHeroFromFirestore();
+
+    const inquiryForm = document.getElementById("inquiryForm");
+    if (inquiryForm) {
+      inquiryForm.addEventListener("submit", async () => {
+        const fullName = document.getElementById("fullName")?.value.trim() || "";
+        const email = document.getElementById("email")?.value.trim() || "";
+        if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+        const user = auth.currentUser;
+        if (!user || !user.emailVerified) return;
+
+        const payload = {
+          code: `INQ-${String(Date.now()).slice(-6)}`,
+          fullName: fullName.slice(0, 120),
+          email: email.slice(0, 160),
+          country: (document.getElementById("country")?.value.trim() || "").slice(0, 80),
+          travelDate: (document.getElementById("travelDate")?.value || "").slice(0, 20),
+          travellers: Math.max(1, Math.min(50, Number(document.getElementById("travellers")?.value) || 2)),
+          pkg: (document.getElementById("package")?.value || "Custom Journey").slice(0, 120),
+          message: (document.getElementById("message")?.value.trim() || "").slice(0, 1500),
+          stage: "New",
+          ownerId: user.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+
+        try {
+          await addDoc(collection(db, "inquiries"), payload);
+        } catch (err) {
+          handleFirestoreError(err, OperationType.CREATE, "inquiries");
+        }
+      }, true);
+    }
   </script>
 </body>
 </html>

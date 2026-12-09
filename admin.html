@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vireya Ceylon — Content Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --canvas: #f8f6f0;
+      --surface: #ffffff;
+      --surface-subtle: #f2efe7;
+      --ink: #171816;
+      --ink-muted: #6e6d66;
+      --accent: #20251f;
+      --olive: #6f7056;
+      --border: rgba(23, 24, 22, 0.1);
+      --border-strong: rgba(23, 24, 22, 0.18);
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+    /* Shell Layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: block;
+      padding: 4px 10px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 12px 10px 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-align: left;
+      white-space: nowrap;
+      transition: background 0.15s var(--ease), color 0.15s var(--ease);
+      min-height: 40px;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #f8f6f0;
+      font-weight: 600;
+    }
+
+    .nav-count {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.75;
+    }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .user-line {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-line strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Main Area */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumbs .current {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #f8f6f0;
+    }
+
+    .btn-primary:hover { background: #2f362d; }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover { background: var(--surface-subtle); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 7px 10px;
+      min-height: 36px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      padding: 7px 10px;
+      min-height: 36px;
+    }
+
+    .btn-danger:hover { background: rgba(220, 38, 38, 0.08); }
+
+    /* Content Viewport */
+    .viewport {
+      padding: 28px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .view-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .view-head h1 {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+
+    .view-head p {
+      color: var(--ink-muted);
+      margin-top: 4px;
+      font-size: 13.5px;
+    }
+
+    /* Metric Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 20px 22px;
+      border-right: 1px solid var(--border);
+    }
+
+    .kpi-cell:last-child { border-right: none; }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Flat Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .panel-body { padding: 20px; }
+
+    /* Toolbar & Segmented Controls */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      min-height: 32px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s var(--ease), color 0.15s var(--ease);
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(23, 24, 22, 0.08);
+    }
+
+    .search-input {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 13px;
+      min-width: 220px;
+    }
+
+    /* Data Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--canvas);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      vertical-align: middle;
+      height: 44px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tbody tr:hover { background: #fbfaf6; }
+
+    .num-col { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .row-title { font-weight: 600; color: var(--ink); }
+    .row-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Unboxed Status Text */
+    .status-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .status-published { color: var(--green); }
+    .status-draft { color: var(--amber); }
+    .status-archived { color: var(--ink-muted); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 13.5px;
+    }
+
+    .field textarea { min-height: 92px; resize: vertical; }
+
+    .field-hint { font-size: 12px; color: var(--ink-muted); }
+
+    /* Media Grid */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .media-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-thumb {
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(135deg, #ebe6d9, #ded7c6);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-fallback {
+      padding: 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .media-info {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .media-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .media-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Empty & Skeleton States */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--ink);
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p { margin-bottom: 16px; font-size: 13.5px; }
+
+    .skeleton-row {
+      height: 44px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+    }
+
+    .skeleton-bar {
+      height: 12px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      width: 100%;
+    }
+
+    /* Slide-over Editor Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 24, 22, 0.35);
+      display: none;
+      justify-content: flex-end;
+      z-index: 60;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(500px, 100vw);
+      background: var(--surface);
+      height: 100%;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-head h2 { font-size: 16px; font-weight: 600; }
+
+    .drawer-body {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-foot {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--accent);
+      color: #f8f6f0;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+      z-index: 80;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Overview Split */
+    .overview-split {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .activity-list li {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .activity-list li:last-child { border-bottom: none; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 50;
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform 0.2s var(--ease);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-cell:nth-child(2) { border-right: none; }
+      .kpi-cell:nth-child(1), .kpi-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .overview-split { grid-template-columns: 1fr; }
+      .media-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .admin-bottom-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .topbar {
+        padding: 6px 14px;
+        min-height: 52px;
+        gap: 12px;
+      }
+
+      .menu-toggle {
+        width: 44px;
+        height: 44px;
+      }
+
+      .crumb-prefix {
+        display: none;
+      }
+
+      .breadcrumbs {
+        font-size: 15px;
+      }
+
+      .topbar-actions .btn-secondary {
+        display: none;
+      }
+
+      .topbar-actions .btn-primary {
+        padding: 8px 14px;
+        min-height: 40px;
+        font-size: 12.5px;
+      }
+
+      .viewport {
+        padding: 18px 14px;
+      }
+
+      .view-head {
+        margin-bottom: 18px;
+      }
+
+      .view-head h1 {
+        font-size: 24px;
+      }
+
+      .view-head > .btn,
+      .view-head > div > .btn {
+        min-height: 44px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .kpi-cell {
+        padding: 14px 16px;
+      }
+
+      .kpi-cell:nth-child(2) { border-right: none; }
+      .kpi-cell:nth-child(1), .kpi-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+
+      .toolbar {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .segmented {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .seg-btn {
+        min-height: 40px;
+        flex: 1;
+      }
+
+      .search-input {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        font-size: 16px;
+      }
+
+      /* Mobile Card-List Transformation for Data Tables */
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      td {
+        padding: 0;
+        border: none;
+        height: auto;
+        text-align: left !important;
+      }
+
+      td.num-col {
+        text-align: left !important;
+      }
+
+      td:last-child {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 8px;
+        margin-top: 4px;
+        border-top: 1px solid var(--border);
+      }
+
+      td:last-child .btn,
+      td:last-child select {
+        min-height: 44px;
+        flex: 1;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        min-height: 46px;
+        font-size: 16px;
+      }
+
+      .media-grid {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+
+      .media-actions .btn {
+        min-height: 44px;
+        flex: 1;
+      }
+
+      /* Mobile Bottom Sheet Editor Drawer */
+      .drawer-backdrop {
+        align-items: flex-end;
+      }
+
+      .drawer {
+        width: 100%;
+        height: auto;
+        max-height: 88svh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-radius: 22px 22px 0 0;
+      }
+
+      .drawer-head {
+        position: relative;
+        padding-top: 24px;
+      }
+
+      .drawer-head::before {
+        content: "";
+        position: absolute;
+        top: 9px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 38px;
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(23, 24, 22, 0.2);
+      }
+
+      .drawer-foot .btn {
+        min-height: 46px;
+        flex: 1;
+      }
+
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        text-align: center;
+      }
+
+      /* Distinct Fixed Bottom Thumb Tab Bar */
+      .admin-bottom-bar {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .admin-tab {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 44px;
+        color: var(--ink-muted);
+        font-size: 10.5px;
+        font-weight: 600;
+        position: relative;
+      }
+
+      .admin-tab svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .admin-tab.active {
+        color: var(--accent);
+      }
+
+      .admin-tab.active::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        width: 22px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="CMS Navigation">
+      <a href="/admin" class="brand">Vireya Ceylon</a>
+
+      <div class="nav-group-label">Workspace</div>
+      <nav class="side-nav" id="sideNav">
+        <button class="nav-btn active" data-view="overview">
+          <span>Overview</span>
+        </button>
+        <button class="nav-btn" data-view="content">
+          <span>Hero &amp; Brand Copy</span>
+        </button>
+        <button class="nav-btn" data-view="packages">
+          <span>Tour Packages</span>
+          <span class="nav-count" id="countPackages">7</span>
+        </button>
+        <button class="nav-btn" data-view="destinations">
+          <span>Destinations</span>
+          <span class="nav-count" id="countDestinations">13</span>
+        </button>
+        <button class="nav-btn" data-view="gallery">
+          <span>Media Gallery</span>
+          <span class="nav-count" id="countGallery">12</span>
+        </button>
+        <button class="nav-btn" data-view="inquiries">
+          <span>Inquiries</span>
+          <span class="nav-count" id="countInquiries">4</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-line" id="sidebarUserInfo">
+          <strong>Editorial Desk</strong>
+          Not signed in
+        </div>
+        <button type="button" class="nav-btn" id="signOutBtn" style="display:none;">
+          <span>Sign Out</span>
+        </button>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="nav-btn">
+          <span>Open Public Site</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+          <div class="breadcrumbs" aria-label="Breadcrumb">
+            <span class="crumb-prefix">Vireya Ceylon</span>
+            <span class="crumb-prefix" aria-hidden="true">/</span>
+            <span class="crumb-prefix">CMS</span>
+            <span class="crumb-prefix" aria-hidden="true">/</span>
+            <span class="current" id="breadcrumbCurrent">Overview</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Preview Site</a>
+          <button type="button" class="btn btn-primary" id="publishAllBtn" disabled>Sync Firestore</button>
+        </div>
+      </header>
+
+      <main class="viewport" id="viewport">
+        <!-- Populated by script -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Thumb Bar -->
+  <nav class="admin-bottom-bar" id="adminBottomBar" aria-label="Mobile CMS navigation">
+    <button type="button" class="admin-tab active" data-view="overview">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="admin-tab" data-view="packages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+      <span>Packages</span>
+    </button>
+    <button type="button" class="admin-tab" data-view="destinations">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span>Places</span>
+    </button>
+    <button type="button" class="admin-tab" data-view="inquiries">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+      <span>Inquiries</span>
+    </button>
+    <button type="button" class="admin-tab" id="adminMoreBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- Slide-over Editor Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">Edit Entry</h2>
+        <button type="button" class="btn btn-ghost" id="drawerClose" aria-label="Close editor">✕</button>
+      </div>
+      <form id="drawerForm" class="drawer-body"></form>
+      <div class="drawer-foot">
+        <button type="button" class="btn btn-secondary" id="drawerCancel">Cancel</button>
+        <button type="submit" form="drawerForm" class="btn btn-primary">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      configMeta,
+      OperationType,
+      handleFirestoreError,
+      signInWithGoogle,
+      logOut,
+      onAuthStateChanged,
+      doc,
+      collection,
+      query,
+      limit,
+      getDoc,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp,
+      writeBatch,
+    } from "/firebase-client.js";
+
+    const DEFAULT_DATA = {
+      lastSaved: "Not synced yet",
+      hero: {
+        label: "Discover the Pearl of the Indian Ocean",
+        headline: "Beyond the Ordinary. Into the Heart of Ceylon.",
+        subheadline: "Discover extraordinary journeys through the landscapes, cultures and hidden treasures of Sri Lanka.",
+        primaryCta: "Explore Our Journeys",
+        secondaryCta: "Discover Ceylon",
+        vision: "To become a trusted gateway to Sri Lanka, sharing the island's natural beauty, cultural richness and unforgettable experiences with travellers from around the world.",
+        mission: "To create meaningful, personalized and memorable journeys through authentic experiences, exceptional hospitality and a deep appreciation of Sri Lanka."
+      },
+      packages: [
+        { id: "PKG-01", code: "PKG-01", name: "The Grand Sri Lanka", category: "Signature", duration: "14 Nights / 15 Days", highlights: "Sigiriya, Minneriya, Kandy, Ella, Galle Fort", quoteLabel: "Request a Personalised Quote", status: "Published" },
+        { id: "PKG-02", code: "PKG-02", name: "Short Escape", category: "Escape", duration: "10 Nights / 11 Days", highlights: "Nuwara Eliya, Udawalawe, Sinharaja, Ella", quoteLabel: "Request a Quote", status: "Published" },
+        { id: "PKG-03", code: "PKG-03", name: "Classic Island Escape", category: "Escape", duration: "5 Nights / 6 Days", highlights: "Kandy, Sigiriya, Minneriya, Dambulla Caves", quoteLabel: "Request a Quote", status: "Published" },
+        { id: "PKG-04", code: "PKG-04", name: "Wildlife Adventure", category: "Escape", duration: "6 Days", highlights: "Yala, Udawalawe, Minneriya Jeep Safari", quoteLabel: "Request a Quote", status: "Published" },
+        { id: "PKG-05", code: "PKG-05", name: "Tropical Island Escape", category: "Luxury", duration: "Custom Coastal", highlights: "Beach resorts, coastal excursions, sunsets", quoteLabel: "Request a Quote", status: "Published" },
+        { id: "PKG-06", code: "PKG-06", name: "Cultural Heritage Tour", category: "Luxury", duration: "Custom Cultural", highlights: "Temple visits, ancient cities, UNESCO sites", quoteLabel: "Request a Quote", status: "Published" },
+        { id: "PKG-07", code: "PKG-07", name: "Adventure Expedition", category: "Luxury", duration: "Custom Highland", highlights: "Hiking trails, water rafting, camping", quoteLabel: "Request a Quote", status: "Draft" }
+      ],
+      destinations: [
+        { id: "DST-01", code: "DST-01", name: "Negombo", lat: 7.2083, lng: 79.8358, region: "West Coast", desc: "A relaxed coastal town known for its lagoon, fishing village and golden beaches.", status: "Published" },
+        { id: "DST-02", code: "DST-02", name: "Sigiriya", lat: 7.9570, lng: 80.7603, region: "Cultural Triangle", desc: "The iconic Lion Rock fortress rising dramatically from the jungle plain.", status: "Published" },
+        { id: "DST-03", code: "DST-03", name: "Polonnaruwa", lat: 7.9403, lng: 81.0188, region: "Cultural Triangle", desc: "An ancient royal capital with remarkable ruins, temples and stone sculptures.", status: "Published" },
+        { id: "DST-04", code: "DST-04", name: "Kandy", lat: 7.2906, lng: 80.6337, region: "Central Hills", desc: "The cultural heart of the island, home to the Temple of the Sacred Tooth Relic.", status: "Published" },
+        { id: "DST-05", code: "DST-05", name: "Nuwara Eliya", lat: 6.9497, lng: 80.7891, region: "Tea Country", desc: "A cool hill station surrounded by tea plantations, gardens and misty valleys.", status: "Published" },
+        { id: "DST-06", code: "DST-06", name: "Horton Plains", lat: 6.8096, lng: 80.8008, region: "Highlands", desc: "A dramatic highland plateau with cloud forests and the famous World's End viewpoint.", status: "Published" },
+        { id: "DST-07", code: "DST-07", name: "Ella", lat: 6.8667, lng: 81.0466, region: "Highlands", desc: "A laid-back mountain village famous for the Nine Arches Bridge and scenic trails.", status: "Published" },
+        { id: "DST-08", code: "DST-08", name: "Yala", lat: 6.3728, lng: 81.5167, region: "Southeast", desc: "Sri Lanka's most celebrated national park, known for leopards and diverse wildlife.", status: "Published" },
+        { id: "DST-09", code: "DST-09", name: "Udawalawe", lat: 6.4775, lng: 80.8889, region: "Southern Plains", desc: "A premier elephant sanctuary with open plains and memorable safari experiences.", status: "Published" },
+        { id: "DST-10", code: "DST-10", name: "Mirissa", lat: 5.9483, lng: 80.4589, region: "South Coast", desc: "A tropical beach town celebrated for whale watching, surfing and sunset cafes.", status: "Published" },
+        { id: "DST-11", code: "DST-11", name: "Unawatuna", lat: 6.0100, lng: 80.2490, region: "South Coast", desc: "A sheltered crescent bay with calm turquoise water and a relaxed coastal atmosphere.", status: "Published" },
+        { id: "DST-12", code: "DST-12", name: "Galle", lat: 6.0535, lng: 80.2210, region: "South Coast", desc: "A historic fort city blending Dutch colonial architecture with vibrant local life.", status: "Published" },
+        { id: "DST-13", code: "DST-13", name: "Colombo", lat: 6.9271, lng: 79.8612, region: "West Coast", desc: "The island's bustling capital, where heritage buildings meet contemporary culture.", status: "Published" }
+      ],
+      gallery: [
+        { id: "IMG-01", code: "IMG-01", slot: "Slot A", caption: "Sigiriya Rock Fortress", alt: "Sigiriya Rock Fortress rising above the jungle", url: "https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-02", code: "IMG-02", slot: "Slot B", caption: "Tea Plantations of Nuwara Eliya", alt: "Rolling tea plantations in the Sri Lankan highlands", url: "https://images.unsplash.com/photo-1559038300-07cb5d6c3d27?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-03", code: "IMG-03", slot: "Slot C", caption: "Nine Arches Bridge, Ella", alt: "Train crossing the Nine Arches Bridge in Ella", url: "https://images.unsplash.com/photo-1711524608131-603ed7f0e83e?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-04", code: "IMG-04", slot: "Slot D", caption: "Wild Elephants of Sri Lanka", alt: "Sri Lankan elephant in the wild", url: "https://images.unsplash.com/photo-1678914906944-5c0f58f3ce5c?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-05", code: "IMG-05", slot: "Slot E", caption: "Southern Beaches, Mirissa", alt: "Tropical beach with palm trees in Mirissa", url: "https://images.unsplash.com/photo-1649923113200-732d6fefbb6a?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-06", code: "IMG-06", slot: "Slot F", caption: "Traditional Sri Lankan Culture", alt: "Traditional Sri Lankan dancer silhouetted at sunset", url: "https://images.unsplash.com/photo-1752677528970-04992dafe92b?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-07", code: "IMG-07", slot: "Slot G", caption: "Galle Fort", alt: "White colonial building with tiled roof in Galle Fort", url: "https://images.unsplash.com/photo-1771013100700-8191d32f6f99?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-08", code: "IMG-08", slot: "Slot H", caption: "Misty Mountains of Ceylon", alt: "Misty mountain landscape in central Sri Lanka", url: "https://images.unsplash.com/photo-1731126345014-df50956fa217?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-09", code: "IMG-09", slot: "Slot I", caption: "Temple of the Sacred Tooth Relic, Kandy", alt: "Temple of the Sacred Tooth Relic in Kandy", url: "https://images.unsplash.com/photo-1737008233507-a34618bde18c?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-10", code: "IMG-10", slot: "Slot J", caption: "Golden Beach Sunsets", alt: "Golden sunset over a tropical Sri Lankan beach", url: "https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-11", code: "IMG-11", slot: "Slot K", caption: "Dambulla Cave Temple", alt: "Ancient Buddhist cave temple in Dambulla", url: "https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&w=900&auto=format&fit=crop", status: "Published" },
+        { id: "IMG-12", code: "IMG-12", slot: "Slot L", caption: "Hill Country Railway", alt: "Blue train travelling through the tea country", url: "https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&w=900&auto=format&fit=crop", status: "Published" }
+      ]
+    };
+
+    const state = {
+      authReady: false,
+      user: null,
+      isAdmin: false,
+      loading: true,
+      view: "overview",
+      pkgFilter: "All",
+      pkgSearch: "",
+      destSearch: "",
+      inqFilter: "All",
+      data: {
+        lastSaved: "Connected",
+        hero: structuredClone(DEFAULT_DATA.hero),
+        packages: [],
+        destinations: [],
+        gallery: [],
+        inquiries: []
+      }
+    };
+
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    const viewport = document.getElementById("viewport");
+    const breadcrumbCurrent = document.getElementById("breadcrumbCurrent");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerForm = document.getElementById("drawerForm");
+    const toast = document.getElementById("toast");
+    const publishAllBtn = document.getElementById("publishAllBtn");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const sidebarUserInfo = document.getElementById("sidebarUserInfo");
+
+    let drawerSubmitHandler = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function statusClass(status) {
+      if (status === "Published" || status === "New") return "status-published";
+      if (status === "Draft" || status === "Replied") return "status-draft";
+      return "status-archived";
+    }
+
+    function safeCode(val, fallback) {
+      const cleaned = String(val || fallback || "ITEM-01").toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      return (cleaned || "ITEM-01").slice(0, 20);
+    }
+
+    function sanitizeHeroPayload(raw) {
+      return {
+        label: String(raw.label || "").trim().slice(0, 120) || DEFAULT_DATA.hero.label,
+        headline: String(raw.headline || "").trim().slice(0, 160) || DEFAULT_DATA.hero.headline,
+        subheadline: String(raw.subheadline || "").trim().slice(0, 400) || DEFAULT_DATA.hero.subheadline,
+        primaryCta: String(raw.primaryCta || "").trim().slice(0, 60) || DEFAULT_DATA.hero.primaryCta,
+        secondaryCta: String(raw.secondaryCta || "").trim().slice(0, 60) || DEFAULT_DATA.hero.secondaryCta,
+        vision: String(raw.vision || "").trim().slice(0, 800) || DEFAULT_DATA.hero.vision,
+        mission: String(raw.mission || "").trim().slice(0, 800) || DEFAULT_DATA.hero.mission,
+        updatedAt: serverTimestamp()
+      };
+    }
+
+    function sanitizePackagePayload(raw) {
+      return {
+        code: safeCode(raw.code || raw.id, "PKG-01"),
+        name: String(raw.name || "").trim().slice(0, 120),
+        category: ["Signature", "Escape", "Luxury"].includes(raw.category) ? raw.category : "Escape",
+        duration: String(raw.duration || "").trim().slice(0, 80),
+        highlights: String(raw.highlights || "").trim().slice(0, 400),
+        quoteLabel: String(raw.quoteLabel || "Request a Quote").trim().slice(0, 80),
+        status: raw.status === "Draft" ? "Draft" : "Published",
+        updatedAt: serverTimestamp()
+      };
+    }
+
+    function sanitizeDestinationPayload(raw) {
+      const lat = Math.max(-90, Math.min(90, Number(raw.lat) || 0));
+      const lng = Math.max(-180, Math.min(180, Number(raw.lng) || 0));
+      return {
+        code: safeCode(raw.code || raw.id, "DST-01"),
+        name: String(raw.name || "").trim().slice(0, 80),
+        region: String(raw.region || "").trim().slice(0, 80),
+        lat,
+        lng,
+        desc: String(raw.desc || "").trim().slice(0, 400),
+        status: raw.status === "Draft" ? "Draft" : "Published",
+        updatedAt: serverTimestamp()
+      };
+    }
+
+    function sanitizeGalleryPayload(raw) {
+      let url = String(raw.url || "").trim().slice(0, 500);
+      if (!url.startsWith("https://")) {
+        url = "https://images.unsplash.com/photo-1612862862126-865765df2ded?q=80&w=900&auto=format&fit=crop";
+      }
+      return {
+        code: safeCode(raw.code || raw.id, "IMG-01"),
+        slot: String(raw.slot || "Slot").trim().slice(0, 30),
+        caption: String(raw.caption || "").trim().slice(0, 140),
+        alt: String(raw.alt || "").trim().slice(0, 200),
+        url,
+        status: raw.status === "Draft" ? "Draft" : "Published",
+        updatedAt: serverTimestamp()
+      };
+    }
+
+    function updateCounts() {
+      document.getElementById("countPackages").textContent = state.data.packages.length;
+      document.getElementById("countDestinations").textContent = state.data.destinations.length;
+      document.getElementById("countGallery").textContent = state.data.gallery.length;
+      document.getElementById("countInquiries").textContent = state.data.inquiries.length;
+    }
+
+    async function checkAdminAccess(user) {
+      if (!user || !user.emailVerified) return false;
+      if (user.email === "mchethiyabandara@gmail.com") return true;
+      const adminPath = `admins/${user.uid}`;
+      try {
+        const snap = await getDoc(doc(db, "admins", user.uid));
+        return snap.exists();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.GET, adminPath);
+      }
+    }
+
+    async function loadFirestoreData() {
+      if (!state.isAdmin) return;
+      state.loading = true;
+      render();
+
+      try {
+        const heroSnap = await getDoc(doc(db, "siteSettings", "hero"));
+        if (heroSnap.exists()) {
+          state.data.hero = heroSnap.data();
+        }
+      } catch (err) {
+        handleFirestoreError(err, OperationType.GET, "siteSettings/hero");
+      }
+
+      try {
+        const pkgSnap = await getDocs(query(collection(db, "packages"), limit(50)));
+        state.data.packages = pkgSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "packages");
+      }
+
+      try {
+        const destSnap = await getDocs(query(collection(db, "destinations"), limit(50)));
+        state.data.destinations = destSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "destinations");
+      }
+
+      try {
+        const galSnap = await getDocs(query(collection(db, "gallery"), limit(50)));
+        state.data.gallery = galSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "gallery");
+      }
+
+      try {
+        const inqSnap = await getDocs(query(collection(db, "inquiries"), limit(50)));
+        state.data.inquiries = inqSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "inquiries");
+      }
+
+      state.data.lastSaved = new Date().toISOString().slice(0, 16).replace("T", " ");
+      state.loading = false;
+      updateCounts();
+      render();
+    }
+
+    async function seedInitialCatalog() {
+      if (!state.isAdmin) return;
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, "siteSettings", "hero"), sanitizeHeroPayload(DEFAULT_DATA.hero));
+        DEFAULT_DATA.packages.forEach((p) => {
+          batch.set(doc(db, "packages", p.id), sanitizePackagePayload(p));
+        });
+        await batch.commit();
+
+        const batch2 = writeBatch(db);
+        DEFAULT_DATA.destinations.forEach((d) => {
+          batch2.set(doc(db, "destinations", d.id), sanitizeDestinationPayload(d));
+        });
+        DEFAULT_DATA.gallery.forEach((g) => {
+          batch2.set(doc(db, "gallery", g.id), sanitizeGalleryPayload(g));
+        });
+        await batch2.commit();
+
+        showToast("Initial catalog seeded to Firestore");
+        await loadFirestoreData();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, "siteSettings/packages/destinations/gallery");
+      }
+    }
+
+    function openDrawer(title, fieldsHtml, onSubmit) {
+      drawerTitle.textContent = title;
+      drawerForm.innerHTML = fieldsHtml;
+      drawerSubmitHandler = onSubmit;
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.remove("open");
+      drawerSubmitHandler = null;
+    }
+
+    drawerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (drawerSubmitHandler) {
+        await drawerSubmitHandler(new FormData(drawerForm));
+      }
+      closeDrawer();
+    });
+
+    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+    document.getElementById("drawerCancel").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) closeDrawer();
+    });
+
+    menuToggle.addEventListener("click", () => sidebar.classList.toggle("open"));
+
+    document.getElementById("sideNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-btn[data-view]");
+      if (!btn) return;
+      sidebar.classList.remove("open");
+      switchView(btn.dataset.view);
+    });
+
+    document.getElementById("adminBottomBar").addEventListener("click", (e) => {
+      const moreBtn = e.target.closest("#adminMoreBtn");
+      if (moreBtn) {
+        sidebar.classList.toggle("open");
+        return;
+      }
+      const tab = e.target.closest(".admin-tab[data-view]");
+      if (!tab) return;
+      sidebar.classList.remove("open");
+      switchView(tab.dataset.view);
+    });
+
+    publishAllBtn.addEventListener("click", async () => {
+      await loadFirestoreData();
+      showToast("Synced with Firestore");
+    });
+
+    signOutBtn.addEventListener("click", async () => {
+      await logOut();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      state.authReady = true;
+      state.user = user;
+      if (user) {
+        sidebarUserInfo.innerHTML = `<strong>${escapeHtml(user.displayName || "Admin")}</strong>${escapeHtml(user.email || "")}`;
+        signOutBtn.style.display = "flex";
+        state.isAdmin = await checkAdminAccess(user);
+        publishAllBtn.disabled = !state.isAdmin;
+        if (state.isAdmin) {
+          await loadFirestoreData();
+        } else {
+          state.loading = false;
+          render();
+        }
+      } else {
+        sidebarUserInfo.innerHTML = `<strong>Editorial Desk</strong>Not signed in`;
+        signOutBtn.style.display = "none";
+        publishAllBtn.disabled = true;
+        state.isAdmin = false;
+        state.loading = false;
+        render();
+      }
+    });
+
+    function renderAuthGate() {
+      breadcrumbCurrent.textContent = "Sign In";
+      viewport.innerHTML = `
+        <div class="panel" style="max-width:480px;margin:48px auto;">
+          <div class="panel-header">
+            <span class="panel-title">Vireya Ceylon CMS</span>
+            <span class="row-sub tabular">${escapeHtml(configMeta.projectId)}</span>
+          </div>
+          <div class="panel-body">
+            <p style="color:var(--ink-muted);margin-bottom:18px;">
+              Sign in with your authorized Google account to manage tour packages, destinations, gallery items, and client inquiries in Cloud Firestore.
+            </p>
+            <button type="button" class="btn btn-primary" id="googleSignInBtn" style="width:100%;">Sign in with Google</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+        try {
+          await signInWithGoogle();
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : "Sign-in cancelled");
+        }
+      });
+    }
+
+    function renderRestricted() {
+      breadcrumbCurrent.textContent = "Access Restricted";
+      viewport.innerHTML = `
+        <div class="panel" style="max-width:520px;margin:48px auto;">
+          <div class="panel-header">
+            <span class="panel-title">Administrator Access Required</span>
+          </div>
+          <div class="panel-body">
+            <p style="color:var(--ink-muted);margin-bottom:16px;">
+              Signed in as <strong>${escapeHtml(state.user?.email || "")}</strong>, which does not have CMS administrator permissions.
+            </p>
+            <button type="button" class="btn btn-secondary" id="restrictedSignOutBtn">Sign Out</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("restrictedSignOutBtn").addEventListener("click", () => logOut());
+    }
+
+    function renderSkeleton() {
+      return `
+        <div class="panel">
+          <div class="skeleton-row"><div class="skeleton-bar" style="width:28%"></div><div class="skeleton-bar" style="width:45%"></div></div>
+          <div class="skeleton-row"><div class="skeleton-bar" style="width:32%"></div><div class="skeleton-bar" style="width:38%"></div></div>
+          <div class="skeleton-row"><div class="skeleton-bar" style="width:24%"></div><div class="skeleton-bar" style="width:52%"></div></div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      breadcrumbCurrent.textContent = "Overview";
+      const publishedPkgs = state.data.packages.filter((p) => p.status === "Published").length;
+      const openInq = state.data.inquiries.filter((i) => i.stage !== "Archived").length;
+      const isEmptyCatalog = state.data.packages.length === 0 && state.data.destinations.length === 0;
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Editorial Overview</h1>
+            <p>Connected to Firestore project <span class="tabular">${escapeHtml(configMeta.projectId)}</span>.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            ${isEmptyCatalog ? `<button type="button" class="btn btn-secondary" id="seedCatalogBtn">Seed Initial Catalog</button>` : ""}
+            <button type="button" class="btn btn-primary" id="quickAddPkgBtn">New Tour Package</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-label">Tour Packages</div>
+            <div class="kpi-value tabular">${state.data.packages.length}</div>
+            <div class="kpi-meta">${publishedPkgs} published · ${state.data.packages.length - publishedPkgs} draft</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Map Destinations</div>
+            <div class="kpi-value tabular">${state.data.destinations.length}</div>
+            <div class="kpi-meta">Sri Lanka island pins</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Gallery Collection</div>
+            <div class="kpi-value tabular">${state.data.gallery.length}</div>
+            <div class="kpi-meta">Bento slots A–L</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Active Inquiries</div>
+            <div class="kpi-value tabular">${openInq}</div>
+            <div class="kpi-meta">Synced ${escapeHtml(state.data.lastSaved)}</div>
+          </div>
+        </div>
+
+        <div class="overview-split">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Recent Travel Inquiries</span>
+              <button type="button" class="btn btn-ghost" id="gotoInquiries">View All</button>
+            </div>
+            ${state.data.inquiries.length ? `
+              <ul class="activity-list">
+                ${state.data.inquiries.slice(0, 4).map((inq) => `
+                  <li>
+                    <div>
+                      <div class="row-title">${escapeHtml(inq.fullName)} · ${escapeHtml(inq.pkg)}</div>
+                      <div class="row-sub">${escapeHtml(inq.country)} · ${inq.travellers} travellers · ${escapeHtml(inq.travelDate)}</div>
+                    </div>
+                    <span class="status-text ${statusClass(inq.stage)}">${escapeHtml(inq.stage)}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            ` : `
+              <div class="empty-state">
+                <h3>No inquiries yet</h3>
+                <p>Client travel requests saved to Firestore will appear here.</p>
+              </div>
+            `}
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Active Hero Snapshot</span>
+              <button type="button" class="btn btn-ghost" id="gotoContent">Edit Copy</button>
+            </div>
+            <div class="panel-body">
+              <div class="row-sub">${escapeHtml(state.data.hero.label)}</div>
+              <h3 style="font-family:var(--serif);font-size:22px;margin:8px 0 10px;">${escapeHtml(state.data.hero.headline)}</h3>
+              <p style="color:var(--ink-muted);font-size:13.5px;margin-bottom:14px;">${escapeHtml(state.data.hero.subheadline)}</p>
+              <div class="row-sub">Primary CTA: ${escapeHtml(state.data.hero.primaryCta)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const seedBtn = document.getElementById("seedCatalogBtn");
+      if (seedBtn) seedBtn.addEventListener("click", seedInitialCatalog);
+      document.getElementById("quickAddPkgBtn").addEventListener("click", () => openPackageModal(null));
+      document.getElementById("gotoInquiries").addEventListener("click", () => switchView("inquiries"));
+      document.getElementById("gotoContent").addEventListener("click", () => switchView("content"));
+    }
+
+    function renderContentEditor() {
+      breadcrumbCurrent.textContent = "Hero & Brand Copy";
+      const h = state.data.hero;
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Hero &amp; Brand Copy</h1>
+            <p>Update landing page headlines, calls to action, and editorial purpose statements.</p>
+          </div>
+        </div>
+
+        <form class="panel" id="heroForm">
+          <div class="panel-header">
+            <span class="panel-title">Landing Page Sections</span>
+            <button type="button" class="btn btn-ghost" id="resetCopyBtn">Reset Defaults</button>
+          </div>
+          <div class="panel-body form-grid">
+            <div class="field field-full">
+              <label for="heroLabel">Hero Eyebrow Label</label>
+              <input id="heroLabel" name="label" maxlength="120" value="${escapeHtml(h.label)}" required />
+            </div>
+            <div class="field field-full">
+              <label for="heroHeadline">Hero Headline</label>
+              <input id="heroHeadline" name="headline" maxlength="160" value="${escapeHtml(h.headline)}" required />
+            </div>
+            <div class="field field-full">
+              <label for="heroSubheadline">Hero Description</label>
+              <textarea id="heroSubheadline" name="subheadline" maxlength="400">${escapeHtml(h.subheadline)}</textarea>
+            </div>
+            <div class="field">
+              <label for="primaryCta">Primary Button Label</label>
+              <input id="primaryCta" name="primaryCta" maxlength="60" value="${escapeHtml(h.primaryCta)}" />
+            </div>
+            <div class="field">
+              <label for="secondaryCta">Secondary Button Label</label>
+              <input id="secondaryCta" name="secondaryCta" maxlength="60" value="${escapeHtml(h.secondaryCta)}" />
+            </div>
+            <div class="field field-full">
+              <label for="visionCopy">Vision Statement</label>
+              <textarea id="visionCopy" name="vision" maxlength="800">${escapeHtml(h.vision)}</textarea>
+            </div>
+            <div class="field field-full">
+              <label for="missionCopy">Mission Statement</label>
+              <textarea id="missionCopy" name="mission" maxlength="800">${escapeHtml(h.mission)}</textarea>
+            </div>
+            <div class="field field-full" style="flex-direction:row;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Save Copy Changes</button>
+            </div>
+          </div>
+        </form>
+      `;
+
+      document.getElementById("heroForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = sanitizeHeroPayload(Object.fromEntries(fd.entries()));
+        try {
+          await setDoc(doc(db, "siteSettings", "hero"), payload);
+          state.data.hero = payload;
+          showToast("Hero & brand copy saved to Firestore");
+        } catch (err) {
+          handleFirestoreError(err, OperationType.WRITE, "siteSettings/hero");
+        }
+      });
+
+      document.getElementById("resetCopyBtn").addEventListener("click", async () => {
+        const payload = sanitizeHeroPayload(DEFAULT_DATA.hero);
+        try {
+          await setDoc(doc(db, "siteSettings", "hero"), payload);
+          state.data.hero = payload;
+          showToast("Copy restored to defaults");
+          render();
+        } catch (err) {
+          handleFirestoreError(err, OperationType.WRITE, "siteSettings/hero");
+        }
+      });
+    }
+
+    function openPackageModal(pkgId) {
+      const existing = pkgId ? state.data.packages.find((p) => p.id === pkgId) : null;
+      const title = existing ? `Edit ${existing.name}` : "New Tour Package";
+      openDrawer(title, `
+        <div class="field">
+          <label for="pkgName">Package Title</label>
+          <input id="pkgName" name="name" maxlength="120" value="${escapeHtml(existing?.name || "")}" required />
+        </div>
+        <div class="field">
+          <label for="pkgCategory">Collection Category</label>
+          <select id="pkgCategory" name="category">
+            ${["Signature", "Escape", "Luxury"].map((c) => `<option value="${c}" ${existing?.category === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="pkgDuration">Duration</label>
+          <input id="pkgDuration" name="duration" maxlength="80" value="${escapeHtml(existing?.duration || "")}" placeholder="e.g. 7 Nights / 8 Days" required />
+        </div>
+        <div class="field">
+          <label for="pkgHighlights">Key Highlights</label>
+          <textarea id="pkgHighlights" name="highlights" maxlength="400" required>${escapeHtml(existing?.highlights || "")}</textarea>
+        </div>
+        <div class="field">
+          <label for="pkgQuote">Call to Action Label</label>
+          <input id="pkgQuote" name="quoteLabel" maxlength="80" value="${escapeHtml(existing?.quoteLabel || "Request a Quote")}" required />
+        </div>
+        <div class="field">
+          <label for="pkgStatus">Visibility Status</label>
+          <select id="pkgStatus" name="status">
+            <option value="Published" ${existing?.status === "Published" ? "selected" : ""}>Published</option>
+            <option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft</option>
+          </select>
+        </div>
+      `, async (fd) => {
+        const docId = existing ? existing.id : `PKG-${String(Date.now()).slice(-6)}`;
+        const payload = sanitizePackagePayload({
+          code: existing?.code || docId,
+          ...Object.fromEntries(fd.entries())
+        });
+        const path = `packages/${docId}`;
+        try {
+          await setDoc(doc(db, "packages", docId), payload);
+          showToast(existing ? "Package updated" : "Package created");
+          await loadFirestoreData();
+        } catch (err) {
+          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
+        }
+      });
+    }
+
+    function renderPackages() {
+      breadcrumbCurrent.textContent = "Tour Packages";
+      const q = state.pkgSearch.toLowerCase();
+      const rows = state.data.packages.filter((p) => {
+        const matchFilter = state.pkgFilter === "All" || p.category === state.pkgFilter;
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.highlights.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      });
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Tour Packages</h1>
+            <p>Curated Sri Lankan journeys across Signature, Escape, and Luxury collections.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addPackageBtn">Add Package</button>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter packages by category">
+              ${["All", "Signature", "Escape", "Luxury"].map((cat) => `
+                <button type="button" class="seg-btn ${state.pkgFilter === cat ? "active" : ""}" data-cat="${cat}">${cat}</button>
+              `).join("")}
+            </div>
+            <input type="search" class="search-input" id="pkgSearchInput" placeholder="Search packages..." value="${escapeHtml(state.pkgSearch)}" aria-label="Search packages" />
+          </div>
+
+          ${rows.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Journey</th>
+                    <th>Category</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th class="num-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((p) => `
+                    <tr>
+                      <td class="tabular">${escapeHtml(p.code || p.id)}</td>
+                      <td>
+                        <div class="row-title">${escapeHtml(p.name)}</div>
+                        <div class="row-sub">${escapeHtml(p.highlights)}</div>
+                      </td>
+                      <td>${escapeHtml(p.category)}</td>
+                      <td>${escapeHtml(p.duration)}</td>
+                      <td><span class="status-text ${statusClass(p.status)}">${escapeHtml(p.status)}</span></td>
+                      <td class="num-col">
+                        <button type="button" class="btn btn-ghost" data-edit-pkg="${escapeHtml(p.id)}">Edit</button>
+                        <button type="button" class="btn btn-danger" data-del-pkg="${escapeHtml(p.id)}">Delete</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>No matching packages</h3>
+              <p>Add a new tour package or seed the initial catalog from Overview.</p>
+              <button type="button" class="btn btn-secondary" id="clearPkgFilters">Reset Filters</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("addPackageBtn").addEventListener("click", () => openPackageModal(null));
+      document.querySelectorAll(".seg-btn[data-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.pkgFilter = btn.dataset.cat; render(); });
+      });
+      document.getElementById("pkgSearchInput").addEventListener("input", (e) => {
+        state.pkgSearch = e.target.value;
+        render();
+        const input = document.getElementById("pkgSearchInput");
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      });
+      document.querySelectorAll("[data-edit-pkg]").forEach((btn) => {
+        btn.addEventListener("click", () => openPackageModal(btn.dataset.editPkg));
+      });
+      document.querySelectorAll("[data-del-pkg]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delPkg;
+          try {
+            await deleteDoc(doc(db, "packages", id));
+            showToast("Package deleted");
+            await loadFirestoreData();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `packages/${id}`);
+          }
+        });
+      });
+      const clearBtn = document.getElementById("clearPkgFilters");
+      if (clearBtn) clearBtn.addEventListener("click", () => { state.pkgFilter = "All"; state.pkgSearch = ""; render(); });
+    }
+
+    function openDestinationModal(destId) {
+      const existing = destId ? state.data.destinations.find((d) => d.id === destId) : null;
+      openDrawer(existing ? `Edit ${existing.name}` : "Add Destination Pin", `
+        <div class="field">
+          <label for="destName">Destination Name</label>
+          <input id="destName" name="name" maxlength="80" value="${escapeHtml(existing?.name || "")}" required />
+        </div>
+        <div class="field">
+          <label for="destRegion">Region</label>
+          <input id="destRegion" name="region" maxlength="80" value="${escapeHtml(existing?.region || "")}" required />
+        </div>
+        <div class="field">
+          <label for="destLat">Latitude</label>
+          <input id="destLat" name="lat" type="number" step="0.0001" min="-90" max="90" value="${existing?.lat ?? 7.8731}" required />
+        </div>
+        <div class="field">
+          <label for="destLng">Longitude</label>
+          <input id="destLng" name="lng" type="number" step="0.0001" min="-180" max="180" value="${existing?.lng ?? 80.7718}" required />
+        </div>
+        <div class="field">
+          <label for="destDesc">Popup Description</label>
+          <textarea id="destDesc" name="desc" maxlength="400" required>${escapeHtml(existing?.desc || "")}</textarea>
+        </div>
+        <div class="field">
+          <label for="destStatus">Map Visibility</label>
+          <select id="destStatus" name="status">
+            <option value="Published" ${existing?.status === "Published" ? "selected" : ""}>Published</option>
+            <option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft</option>
+          </select>
+        </div>
+      `, async (fd) => {
+        const docId = existing ? existing.id : `DST-${String(Date.now()).slice(-6)}`;
+        const payload = sanitizeDestinationPayload({
+          code: existing?.code || docId,
+          ...Object.fromEntries(fd.entries())
+        });
+        const path = `destinations/${docId}`;
+        try {
+          await setDoc(doc(db, "destinations", docId), payload);
+          showToast(existing ? "Destination updated" : "Destination added");
+          await loadFirestoreData();
+        } catch (err) {
+          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
+        }
+      });
+    }
+
+    function renderDestinations() {
+      breadcrumbCurrent.textContent = "Destinations";
+      const q = state.destSearch.toLowerCase();
+      const rows = state.data.destinations.filter((d) =>
+        !q || d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q)
+      );
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Map Destinations</h1>
+            <p>Interactive Leaflet markers plotted across Sri Lanka.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addDestBtn">Add Destination</button>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <span class="row-sub">${rows.length} locations shown</span>
+            <input type="search" class="search-input" id="destSearchInput" placeholder="Filter by name or region..." value="${escapeHtml(state.destSearch)}" aria-label="Filter destinations" />
+          </div>
+
+          ${rows.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Destination</th>
+                    <th>Region</th>
+                    <th class="num-col">Coordinates</th>
+                    <th>Status</th>
+                    <th class="num-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((d) => `
+                    <tr>
+                      <td>
+                        <div class="row-title">${escapeHtml(d.name)}</div>
+                        <div class="row-sub">${escapeHtml(d.desc)}</div>
+                      </td>
+                      <td>${escapeHtml(d.region)}</td>
+                      <td class="num-col">${Number(d.lat).toFixed(4)}, ${Number(d.lng).toFixed(4)}</td>
+                      <td><span class="status-text ${statusClass(d.status)}">${escapeHtml(d.status)}</span></td>
+                      <td class="num-col">
+                        <button type="button" class="btn btn-ghost" data-edit-dest="${escapeHtml(d.id)}">Edit</button>
+                        <button type="button" class="btn btn-danger" data-del-dest="${escapeHtml(d.id)}">Remove</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>No destinations found</h3>
+              <p>Try a different search term or add a new map marker.</p>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("addDestBtn").addEventListener("click", () => openDestinationModal(null));
+      document.getElementById("destSearchInput").addEventListener("input", (e) => {
+        state.destSearch = e.target.value;
+        render();
+        const input = document.getElementById("destSearchInput");
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      });
+      document.querySelectorAll("[data-edit-dest]").forEach((btn) => {
+        btn.addEventListener("click", () => openDestinationModal(btn.dataset.editDest));
+      });
+      document.querySelectorAll("[data-del-dest]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delDest;
+          try {
+            await deleteDoc(doc(db, "destinations", id));
+            showToast("Destination removed");
+            await loadFirestoreData();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `destinations/${id}`);
+          }
+        });
+      });
+    }
+
+    function openGalleryModal(imgId) {
+      const existing = imgId ? state.data.gallery.find((g) => g.id === imgId) : null;
+      openDrawer(existing ? `Edit ${existing.slot}` : "Add Gallery Photo", `
+        <div class="field">
+          <label for="imgSlot">Bento Slot</label>
+          <input id="imgSlot" name="slot" maxlength="30" value="${escapeHtml(existing?.slot || `Slot ${state.data.gallery.length + 1}`)}" required />
+        </div>
+        <div class="field">
+          <label for="imgCaption">Lightbox Caption</label>
+          <input id="imgCaption" name="caption" maxlength="140" value="${escapeHtml(existing?.caption || "")}" required />
+        </div>
+        <div class="field">
+          <label for="imgAlt">Alt Text</label>
+          <input id="imgAlt" name="alt" maxlength="200" value="${escapeHtml(existing?.alt || "")}" required />
+        </div>
+        <div class="field">
+          <label for="imgUrl">HTTPS Image URL</label>
+          <input id="imgUrl" name="url" type="url" maxlength="500" value="${escapeHtml(existing?.url || "")}" required />
+        </div>
+      `, async (fd) => {
+        const docId = existing ? existing.id : `IMG-${String(Date.now()).slice(-6)}`;
+        const payload = sanitizeGalleryPayload({
+          code: existing?.code || docId,
+          status: existing?.status || "Published",
+          ...Object.fromEntries(fd.entries())
+        });
+        const path = `gallery/${docId}`;
+        try {
+          await setDoc(doc(db, "gallery", docId), payload);
+          showToast(existing ? "Gallery item updated" : "Gallery item added");
+          await loadFirestoreData();
+        } catch (err) {
+          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
+        }
+      });
+    }
+
+    function renderGallery() {
+      breadcrumbCurrent.textContent = "Media Gallery";
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Media Gallery</h1>
+            <p>Curated 12-tile Bento collection and lightbox captions.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addMediaBtn">Add Photo</button>
+        </div>
+
+        <div class="panel">
+          ${state.data.gallery.length ? `
+            <div class="media-grid">
+              ${state.data.gallery.map((item) => `
+                <article class="media-card">
+                  <div class="media-thumb">
+                    <img
+                      src="${escapeHtml(item.url)}"
+                      alt="${escapeHtml(item.alt)}"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                      onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+                    />
+                    <div class="media-fallback" style="display:none;">
+                      <strong>${escapeHtml(item.slot)}</strong><br/>${escapeHtml(item.caption)}
+                    </div>
+                  </div>
+                  <div class="media-info">
+                    <div class="media-meta">${escapeHtml(item.code || item.id)} · ${escapeHtml(item.slot)}</div>
+                    <div class="row-title">${escapeHtml(item.caption)}</div>
+                    <div class="media-actions">
+                      <button type="button" class="btn btn-ghost" data-edit-img="${escapeHtml(item.id)}">Edit</button>
+                      <button type="button" class="btn btn-danger" data-del-img="${escapeHtml(item.id)}">Remove</button>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>No gallery items</h3>
+              <p>Add photos or seed the initial catalog from Overview.</p>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("addMediaBtn").addEventListener("click", () => openGalleryModal(null));
+      document.querySelectorAll("[data-edit-img]").forEach((btn) => {
+        btn.addEventListener("click", () => openGalleryModal(btn.dataset.editImg));
+      });
+      document.querySelectorAll("[data-del-img]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delImg;
+          try {
+            await deleteDoc(doc(db, "gallery", id));
+            showToast("Gallery item removed");
+            await loadFirestoreData();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `gallery/${id}`);
+          }
+        });
+      });
+    }
+
+    function renderInquiries() {
+      breadcrumbCurrent.textContent = "Inquiries";
+      const rows = state.data.inquiries.filter((i) => state.inqFilter === "All" || i.stage === state.inqFilter);
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Client Inquiries</h1>
+            <p>Track custom Sri Lanka itinerary requests stored in Firestore.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter inquiries">
+              ${["All", "New", "Replied", "Archived"].map((st) => `
+                <button type="button" class="seg-btn ${state.inqFilter === st ? "active" : ""}" data-inq="${st}">${st}</button>
+              `).join("")}
+            </div>
+            <span class="row-sub tabular">${rows.length} inquiries</span>
+          </div>
+
+          ${rows.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Traveller</th>
+                    <th>Package</th>
+                    <th>Travel Date</th>
+                    <th class="num-col">Guests</th>
+                    <th>Stage</th>
+                    <th class="num-col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((inq) => `
+                    <tr>
+                      <td class="tabular">${escapeHtml(inq.code || inq.id)}</td>
+                      <td>
+                        <div class="row-title">${escapeHtml(inq.fullName)}</div>
+                        <div class="row-sub">${escapeHtml(inq.email)} · ${escapeHtml(inq.country)}</div>
+                      </td>
+                      <td>
+                        <div>${escapeHtml(inq.pkg)}</div>
+                        <div class="row-sub">${escapeHtml(inq.message)}</div>
+                      </td>
+                      <td class="tabular">${escapeHtml(inq.travelDate)}</td>
+                      <td class="num-col">${inq.travellers}</td>
+                      <td><span class="status-text ${statusClass(inq.stage)}">${escapeHtml(inq.stage)}</span></td>
+                      <td class="num-col">
+                        <select aria-label="Update inquiry stage" data-stage-id="${escapeHtml(inq.id)}" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);font-size:12.5px;">
+                          ${["New", "Replied", "Archived"].map((s) => `<option value="${s}" ${inq.stage === s ? "selected" : ""}>${s}</option>`).join("")}
+                        </select>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>No inquiries in this view</h3>
+              <p>Switch filter tabs or submit an inquiry from the public site.</p>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.querySelectorAll(".seg-btn[data-inq]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.inqFilter = btn.dataset.inq; render(); });
+      });
+      document.querySelectorAll("[data-stage-id]").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const id = sel.dataset.stageId;
+          const target = state.data.inquiries.find((i) => i.id === id);
+          if (!target) return;
+          const nextStage = sel.value;
+          try {
+            await updateDoc(doc(db, "inquiries", id), {
+              stage: nextStage,
+              updatedAt: serverTimestamp()
+            });
+            target.stage = nextStage;
+            showToast("Inquiry stage updated");
+            render();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, `inquiries/${id}`);
+          }
+        });
+      });
+    }
+
+    function switchView(view) {
+      state.view = view;
+      document.querySelectorAll(".side-nav .nav-btn[data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      document.querySelectorAll(".admin-bottom-bar .admin-tab[data-view]").forEach((t) => {
+        t.classList.toggle("active", t.dataset.view === view);
+      });
+      render();
+    }
+
+    function render() {
+      if (!state.authReady || state.loading) {
+        viewport.innerHTML = renderSkeleton();
+        return;
+      }
+      if (!state.user) {
+        renderAuthGate();
+        return;
+      }
+      if (!state.isAdmin) {
+        renderRestricted();
+        return;
+      }
+      if (state.view === "overview") renderOverview();
+      else if (state.view === "content") renderContentEditor();
+      else if (state.view === "packages") renderPackages();
+      else if (state.view === "destinations") renderDestinations();
+      else if (state.view === "gallery") renderGallery();
+      else if (state.view === "inquiries") renderInquiries();
+    }
+
+    render();
+  </script>
+</body>
+</html>

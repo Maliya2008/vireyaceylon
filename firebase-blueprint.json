@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized CMS administrator document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified administrator email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role assigned to the administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Landing page hero copy, call-to-action labels, and vision/mission statements.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subheadline": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "primaryCta": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "secondaryCta": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "vision": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "mission": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "headline", "subheadline", "primaryCta", "secondaryCta", "vision", "mission", "updatedAt"]
+    },
+    "TourPackage": {
+      "title": "TourPackage",
+      "description": "Curated Sri Lanka travel package displayed on the landing page and CMS.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[A-Z0-9-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Signature", "Escape", "Luxury"] },
+        "duration": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "highlights": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "quoteLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "category", "duration", "highlights", "quoteLabel", "status", "updatedAt"]
+    },
+    "Destination": {
+      "title": "Destination",
+      "description": "Interactive map destination pin across Sri Lanka.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[A-Z0-9-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "desc": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "region", "lat", "lng", "desc", "status", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Bento gallery photo slot and lightbox metadata.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[A-Z0-9-]+$" },
+        "slot": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "alt": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "url": { "type": "string", "minLength": 8, "maxLength": 500, "pattern": "^https://" },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "slot", "caption", "alt", "url", "status", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Client travel inquiry containing PII, restricted to administrators and submitting owner.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[A-Z0-9-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 80 },
+        "travelDate": { "type": "string", "maxLength": 20 },
+        "travellers": { "type": "number" },
+        "pkg": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "stage": { "type": "string", "enum": ["New", "Replied", "Archived"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "fullName", "email", "country", "travelDate", "travellers", "pkg", "message", "stage", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry keyed by Auth UID."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable hero & brand copy editable by admins."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/TourPackage" },
+      "description": "Tour packages; Published packages are public, Draft packages are admin-only."
+    },
+    "/destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/Destination" },
+      "description": "Destination pins; Published destinations are public, Draft are admin-only."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Gallery items; Published items are public, Draft are admin-only."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Client travel inquiries containing PII; readable/writable by owner or admin."
+    }
+  }
+}
