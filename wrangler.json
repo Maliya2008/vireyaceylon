@@ -1,0 +1,12 @@
+{
+  "name": "vireyaceylon",
+  "compatibility_date": "2026-01-01",
+  "build": {
+    "command": "node build.js"
+  },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "single-page-application"
+  }
+}

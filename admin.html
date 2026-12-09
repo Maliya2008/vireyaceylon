@@ -989,6 +989,10 @@
         <button class="nav-btn" data-view="content">
           <span>Hero &amp; Brand Copy</span>
         </button>
+        <button class="nav-btn" data-view="texts">
+          <span>Site Text</span>
+          <span class="nav-count" id="countTexts">0</span>
+        </button>
         <button class="nav-btn" data-view="packages">
           <span>Tour Packages</span>
           <span class="nav-count" id="countPackages">7</span>
@@ -1159,8 +1163,56 @@
         { id: "IMG-10", code: "IMG-10", slot: "Slot J", caption: "Golden Beach Sunsets", alt: "Golden sunset over a tropical Sri Lankan beach", url: "https://images.unsplash.com/photo-1581420455310-e069c4d4529e?q=80&w=900&auto=format&fit=crop", status: "Published" },
         { id: "IMG-11", code: "IMG-11", slot: "Slot K", caption: "Dambulla Cave Temple", alt: "Ancient Buddhist cave temple in Dambulla", url: "https://images.unsplash.com/photo-1730384618957-e8315476d522?q=80&w=900&auto=format&fit=crop", status: "Published" },
         { id: "IMG-12", code: "IMG-12", slot: "Slot L", caption: "Hill Country Railway", alt: "Blue train travelling through the tea country", url: "https://images.unsplash.com/photo-1708174934550-5e95c7bf02d0?q=80&w=900&auto=format&fit=crop", status: "Published" }
+      ],
+      texts: [
+        { id: "txt-nav-logo", code: "TXT-NAV-01", section: "Hero", key: "nav.logo", label: "Navigation Brand Title", content: "VIREYA CEYLON", status: "Published" },
+        { id: "txt-nav-cta", code: "TXT-NAV-02", section: "Hero", key: "nav.cta", label: "Navigation CTA Button", content: "Plan Your Journey", status: "Published" },
+        { id: "txt-hero-label", code: "TXT-HERO-01", section: "Hero", key: "hero.label", label: "Hero Eyebrow Label", content: "Discover the Pearl of the Indian Ocean", status: "Published" },
+        { id: "txt-hero-headline", code: "TXT-HERO-02", section: "Hero", key: "hero.headline", label: "Hero Main Headline", content: "Beyond the Ordinary.\nInto the Heart of Ceylon.", status: "Published" },
+        { id: "txt-hero-sub", code: "TXT-HERO-03", section: "Hero", key: "hero.subheadline", label: "Hero Subheadline", content: "Discover extraordinary journeys through the landscapes, cultures and hidden treasures of Sri Lanka.", status: "Published" },
+        { id: "txt-hero-cta1", code: "TXT-HERO-04", section: "Hero", key: "hero.primaryCta", label: "Hero Primary Button", content: "Explore Our Journeys", status: "Published" },
+        { id: "txt-hero-cta2", code: "TXT-HERO-05", section: "Hero", key: "hero.secondaryCta", label: "Hero Secondary Button", content: "Discover Ceylon", status: "Published" },
+        { id: "txt-strip-01-t", code: "TXT-STR-01", section: "Strip", key: "strip.01.title", label: "Strip 01 Title", content: "Authentic Experiences", status: "Published" },
+        { id: "txt-strip-01-d", code: "TXT-STR-02", section: "Strip", key: "strip.01.desc", label: "Strip 01 Description", content: "Discover the island through meaningful local experiences.", status: "Published" },
+        { id: "txt-strip-02-t", code: "TXT-STR-03", section: "Strip", key: "strip.02.title", label: "Strip 02 Title", content: "Personalised Journeys", status: "Published" },
+        { id: "txt-strip-02-d", code: "TXT-STR-04", section: "Strip", key: "strip.02.desc", label: "Strip 02 Description", content: "Every journey thoughtfully designed around you.", status: "Published" },
+        { id: "txt-strip-03-t", code: "TXT-STR-05", section: "Strip", key: "strip.03.title", label: "Strip 03 Title", content: "The Beauty of Ceylon", status: "Published" },
+        { id: "txt-strip-03-d", code: "TXT-STR-06", section: "Strip", key: "strip.03.desc", label: "Strip 03 Description", content: "From ancient kingdoms to untouched tropical shores.", status: "Published" },
+        { id: "txt-vis-eye", code: "TXT-VIS-01", section: "Vision", key: "vision.eyebrow", label: "Vision Eyebrow", content: "Our Purpose", status: "Published" },
+        { id: "txt-vis-head", code: "TXT-VIS-02", section: "Vision", key: "vision.heading", label: "Vision Heading", content: "More Than a Journey.\nA Connection With Ceylon.", status: "Published" },
+        { id: "txt-vis-num", code: "TXT-VIS-03", section: "Vision", key: "vision.badgeNum", label: "Vision Badge Number", content: "25+", status: "Published" },
+        { id: "txt-vis-lbl", code: "TXT-VIS-04", section: "Vision", key: "vision.badgeLabel", label: "Vision Badge Label", content: "Curated island experiences", status: "Published" },
+        { id: "txt-vis-v", code: "TXT-VIS-05", section: "Vision", key: "vision.visionBody", label: "Vision Statement", content: "To become a trusted gateway to Sri Lanka, sharing the island's natural beauty, cultural richness and unforgettable experiences with travellers from around the world.", status: "Published" },
+        { id: "txt-vis-m", code: "TXT-VIS-06", section: "Vision", key: "vision.missionBody", label: "Mission Statement", content: "To create meaningful, personalized and memorable journeys through authentic experiences, exceptional hospitality and a deep appreciation of Sri Lanka.", status: "Published" },
+        { id: "txt-why-eye", code: "TXT-WHY-01", section: "Why", key: "why.eyebrow", label: "Why Explore Eyebrow", content: "The Vireya Difference", status: "Published" },
+        { id: "txt-why-head", code: "TXT-WHY-02", section: "Why", key: "why.heading", label: "Why Explore Heading", content: "Experience Sri Lanka,\nThe Way It Was Meant to Be.", status: "Published" },
+        { id: "txt-sig-eye", code: "TXT-SIG-01", section: "Signature", key: "signature.eyebrow", label: "Signature Section Eyebrow", content: "Curated Signature Journeys", status: "Published" },
+        { id: "txt-sig-head", code: "TXT-SIG-02", section: "Signature", key: "signature.heading", label: "Signature Section Heading", content: "The Grand Sri Lanka", status: "Published" },
+        { id: "txt-sig-sub", code: "TXT-SIG-03", section: "Signature", key: "signature.subtitle", label: "Signature Section Subtitle", content: "14 Nights / 15 Days — our flagship island journey.", status: "Published" },
+        { id: "txt-sig-desc", code: "TXT-SIG-04", section: "Signature", key: "signature.desc", label: "Signature Description", content: "An extraordinary journey through Sri Lanka's ancient kingdoms, misty highlands, wildlife-rich landscapes and breathtaking southern coastline.", status: "Published" },
+        { id: "txt-exp-eye", code: "TXT-EXP-01", section: "Experiences", key: "experiences.eyebrow", label: "Experiences Eyebrow", content: "Find Your Way", status: "Published" },
+        { id: "txt-exp-head", code: "TXT-EXP-02", section: "Experiences", key: "experiences.heading", label: "Experiences Heading", content: "More Ways to Experience Ceylon.", status: "Published" },
+        { id: "txt-lux-eye", code: "TXT-LUX-01", section: "Luxury", key: "luxury.eyebrow", label: "Luxury Eyebrow", content: "Extraordinary Experiences", status: "Published" },
+        { id: "txt-lux-head", code: "TXT-LUX-02", section: "Luxury", key: "luxury.heading", label: "Luxury Heading", content: "Journeys Beyond Expectations.", status: "Published" },
+        { id: "txt-gal-eye", code: "TXT-GAL-01", section: "Gallery", key: "gallery.eyebrow", label: "Gallery Eyebrow", content: "The Ceylon Collection", status: "Published" },
+        { id: "txt-gal-head", code: "TXT-GAL-02", section: "Gallery", key: "gallery.heading", label: "Gallery Heading", content: "Moments That Stay With You.", status: "Published" },
+        { id: "txt-gal-desc", code: "TXT-GAL-03", section: "Gallery", key: "gallery.desc", label: "Gallery Description", content: "A glimpse into the extraordinary beauty and experiences of Sri Lanka.", status: "Published" },
+        { id: "txt-map-eye", code: "TXT-MAP-01", section: "Map", key: "map.eyebrow", label: "Map Eyebrow", content: "Destination Map", status: "Published" },
+        { id: "txt-map-head", code: "TXT-MAP-02", section: "Map", key: "map.heading", label: "Map Heading", content: "Explore the Island.", status: "Published" },
+        { id: "txt-map-desc", code: "TXT-MAP-03", section: "Map", key: "map.desc", label: "Map Description", content: "Every destination tells a different story.", status: "Published" },
+        { id: "txt-con-eye", code: "TXT-CON-01", section: "Contact", key: "contact.eyebrow", label: "Contact Eyebrow", content: "Begin Your Journey", status: "Published" },
+        { id: "txt-con-head", code: "TXT-CON-02", section: "Contact", key: "contact.heading", label: "Contact Heading", content: "Let's Create Your Sri Lankan Story.", status: "Published" },
+        { id: "txt-con-desc", code: "TXT-CON-03", section: "Contact", key: "contact.desc", label: "Contact Description", content: "Tell us about your dream journey. Whether you seek quiet coastal escapes, cultural discoveries or thrilling adventures, we would love to help plan your experience.", status: "Published" },
+        { id: "txt-con-email", code: "TXT-CON-04", section: "Contact", key: "contact.email", label: "Contact Email", content: "hello@vireyaceylon.com", status: "Published" },
+        { id: "txt-con-phone", code: "TXT-CON-05", section: "Contact", key: "contact.phone", label: "Contact Phone", content: "+94 (0) 00 000 0000", status: "Published" },
+        { id: "txt-con-loc", code: "TXT-CON-06", section: "Contact", key: "contact.location", label: "Contact Location", content: "Sri Lanka", status: "Published" },
+        { id: "txt-ftr-brand", code: "TXT-FTR-01", section: "Footer", key: "footer.brand", label: "Footer Brand Name", content: "VIREYA CEYLON", status: "Published" },
+        { id: "txt-ftr-tag", code: "TXT-FTR-02", section: "Footer", key: "footer.tagline", label: "Footer Tagline", content: "Discover the extraordinary beauty of Sri Lanka, one meaningful journey at a time.", status: "Published" },
+        { id: "txt-ftr-copy", code: "TXT-FTR-03", section: "Footer", key: "footer.copyright", label: "Footer Copyright", content: "Copyright © 2026 Vireya Ceylon. All Rights Reserved.", status: "Published" }
       ]
     };
+
+    const TEXT_SECTIONS = ["Hero", "Strip", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "Map", "Contact", "Footer", "General"];
 
     const state = {
       authReady: false,
@@ -1168,6 +1220,8 @@
       isAdmin: false,
       loading: true,
       view: "overview",
+      textFilter: "All",
+      textSearch: "",
       pkgFilter: "All",
       pkgSearch: "",
       destSearch: "",
@@ -1175,6 +1229,7 @@
       data: {
         lastSaved: "Connected",
         hero: structuredClone(DEFAULT_DATA.hero),
+        texts: [],
         packages: [],
         destinations: [],
         gallery: [],
@@ -1280,7 +1335,21 @@
       };
     }
 
+    function sanitizeSiteTextPayload(raw) {
+      const cleanedKey = String(raw.key || "general.note").trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 80) || "general.note";
+      return {
+        code: safeCode(raw.code || raw.id, "TXT-01").slice(0, 30),
+        section: TEXT_SECTIONS.includes(raw.section) ? raw.section : "General",
+        key: cleanedKey,
+        label: String(raw.label || cleanedKey).trim().slice(0, 120) || cleanedKey,
+        content: String(raw.content || "").trim().slice(0, 2000) || "Placeholder text",
+        status: raw.status === "Draft" ? "Draft" : "Published",
+        updatedAt: serverTimestamp()
+      };
+    }
+
     function updateCounts() {
+      document.getElementById("countTexts").textContent = state.data.texts.length;
       document.getElementById("countPackages").textContent = state.data.packages.length;
       document.getElementById("countDestinations").textContent = state.data.destinations.length;
       document.getElementById("countGallery").textContent = state.data.gallery.length;
@@ -1341,10 +1410,35 @@
         handleFirestoreError(err, OperationType.LIST, "inquiries");
       }
 
+      try {
+        const txtSnap = await getDocs(query(collection(db, "siteTexts"), limit(100)));
+        state.data.texts = txtSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "siteTexts");
+      }
+
       state.data.lastSaved = new Date().toISOString().slice(0, 16).replace("T", " ");
       state.loading = false;
       updateCounts();
       render();
+    }
+
+    async function seedDefaultSiteTexts() {
+      if (!state.isAdmin) return;
+      try {
+        const existingIds = new Set(state.data.texts.map((t) => t.id));
+        const missing = DEFAULT_DATA.texts.filter((t) => !existingIds.has(t.id));
+        const toSeed = missing.length ? missing : DEFAULT_DATA.texts;
+        const batch = writeBatch(db);
+        toSeed.forEach((t) => {
+          batch.set(doc(db, "siteTexts", t.id), sanitizeSiteTextPayload(t));
+        });
+        await batch.commit();
+        showToast(`Uploaded ${toSeed.length} text entries to Firestore`);
+        await loadFirestoreData();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, "siteTexts");
+      }
     }
 
     async function seedInitialCatalog() {
@@ -1366,10 +1460,16 @@
         });
         await batch2.commit();
 
-        showToast("Initial catalog seeded to Firestore");
+        const batch3 = writeBatch(db);
+        DEFAULT_DATA.texts.forEach((t) => {
+          batch3.set(doc(db, "siteTexts", t.id), sanitizeSiteTextPayload(t));
+        });
+        await batch3.commit();
+
+        showToast("Initial catalog and site texts seeded to Firestore");
         await loadFirestoreData();
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, "siteSettings/packages/destinations/gallery");
+        handleFirestoreError(err, OperationType.WRITE, "siteSettings/packages/destinations/gallery/siteTexts");
       }
     }
 
@@ -1520,6 +1620,7 @@
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             ${isEmptyCatalog ? `<button type="button" class="btn btn-secondary" id="seedCatalogBtn">Seed Initial Catalog</button>` : ""}
+            <button type="button" class="btn btn-secondary" id="quickUploadTextBtn">Upload Site Text</button>
             <button type="button" class="btn btn-primary" id="quickAddPkgBtn">New Tour Package</button>
           </div>
         </div>
@@ -1590,9 +1691,180 @@
 
       const seedBtn = document.getElementById("seedCatalogBtn");
       if (seedBtn) seedBtn.addEventListener("click", seedInitialCatalog);
+      document.getElementById("quickUploadTextBtn").addEventListener("click", () => openSiteTextModal(null));
       document.getElementById("quickAddPkgBtn").addEventListener("click", () => openPackageModal(null));
       document.getElementById("gotoInquiries").addEventListener("click", () => switchView("inquiries"));
       document.getElementById("gotoContent").addEventListener("click", () => switchView("content"));
+    }
+
+    function openSiteTextModal(textId) {
+      const existing = textId ? state.data.texts.find((t) => t.id === textId) : null;
+      const title = existing ? `Edit Text: ${existing.label}` : "Upload Site Text";
+      openDrawer(title, `
+        <div class="field">
+          <label for="txtSection">Page Section</label>
+          <select id="txtSection" name="section">
+            ${TEXT_SECTIONS.map((s) => `<option value="${s}" ${existing?.section === s ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="txtKey">UI Target Key</label>
+          <input id="txtKey" name="key" maxlength="80" list="siteTextKeySuggestions" value="${escapeHtml(existing?.key || "")}" placeholder="e.g. hero.headline or contact.heading" required />
+          <datalist id="siteTextKeySuggestions">
+            ${DEFAULT_DATA.texts.map((t) => `<option value="${escapeHtml(t.key)}">${escapeHtml(t.label)}</option>`).join("")}
+          </datalist>
+          <span class="field-hint">Matches data-text-key on the public site to serve this text automatically.</span>
+        </div>
+        <div class="field">
+          <label for="txtLabel">Display Label</label>
+          <input id="txtLabel" name="label" maxlength="120" value="${escapeHtml(existing?.label || "")}" placeholder="e.g. Hero Main Headline" required />
+        </div>
+        <div class="field">
+          <label for="txtContent">Text Content</label>
+          <textarea id="txtContent" name="content" maxlength="2000" style="min-height:130px;" required>${escapeHtml(existing?.content || "")}</textarea>
+          <span class="field-hint">Line breaks are preserved on the live site.</span>
+        </div>
+        <div class="field">
+          <label for="txtStatus">Publishing Status</label>
+          <select id="txtStatus" name="status">
+            <option value="Published" ${existing?.status !== "Draft" ? "selected" : ""}>Published (Live on Site)</option>
+            <option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft (Hidden from Site)</option>
+          </select>
+        </div>
+      `, async (fd) => {
+        const entries = Object.fromEntries(fd.entries());
+        const keySlug = String(entries.key || "text").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+        const docId = existing ? existing.id : (`txt-${keySlug || Date.now()}`).slice(0, 120);
+        const payload = sanitizeSiteTextPayload({
+          code: existing?.code || `TXT-${String(Date.now()).slice(-6)}`,
+          ...entries
+        });
+        const path = `siteTexts/${docId}`;
+        try {
+          await setDoc(doc(db, "siteTexts", docId), payload);
+          showToast(existing ? "Site text updated in Firestore" : "Site text uploaded to Firestore");
+          await loadFirestoreData();
+        } catch (err) {
+          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
+        }
+      });
+    }
+
+    function renderSiteTexts() {
+      breadcrumbCurrent.textContent = "Site Text";
+      const q = state.textSearch.toLowerCase();
+      const rows = state.data.texts.filter((t) => {
+        const matchSection = state.textFilter === "All" || t.section === state.textFilter;
+        const matchSearch = !q ||
+          (t.key || "").toLowerCase().includes(q) ||
+          (t.label || "").toLowerCase().includes(q) ||
+          (t.content || "").toLowerCase().includes(q);
+        return matchSection && matchSearch;
+      });
+      const existingKeys = new Set(state.data.texts.map((t) => t.key));
+      const hasMissingDefaults = DEFAULT_DATA.texts.some((t) => !existingKeys.has(t.key));
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Site Text Collection</h1>
+            <p>Upload and manage live copy stored in the Firestore <span class="tabular">siteTexts</span> collection.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            ${hasMissingDefaults ? `<button type="button" class="btn btn-secondary" id="seedTextsBtn">${state.data.texts.length ? "Sync Default Slots" : "Seed Default Site Texts"}</button>` : ""}
+            <button type="button" class="btn btn-primary" id="uploadTextBtn">Upload Text</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter texts by section" style="overflow-x:auto;max-width:100%;">
+              ${["All", "Hero", "Strip", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "Map", "Contact", "Footer"].map((sec) => `
+                <button type="button" class="seg-btn ${state.textFilter === sec ? "active" : ""}" data-text-sec="${sec}">${sec}</button>
+              `).join("")}
+            </div>
+            <input type="search" class="search-input" id="textSearchInput" placeholder="Search key, label or text..." value="${escapeHtml(state.textSearch)}" aria-label="Search site texts" />
+          </div>
+
+          ${rows.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>UI Key</th>
+                    <th>Label &amp; Content</th>
+                    <th>Section</th>
+                    <th>Status</th>
+                    <th class="num-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((t) => `
+                    <tr>
+                      <td class="tabular">${escapeHtml(t.key)}</td>
+                      <td>
+                        <div class="row-title">${escapeHtml(t.label)}</div>
+                        <div class="row-sub" style="max-width:440px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.content)}</div>
+                      </td>
+                      <td>${escapeHtml(t.section)}</td>
+                      <td><span class="status-text ${statusClass(t.status)}">${escapeHtml(t.status)}</span></td>
+                      <td class="num-col">
+                        <button type="button" class="btn btn-ghost" data-edit-text="${escapeHtml(t.id)}">Edit</button>
+                        <button type="button" class="btn btn-danger" data-del-text="${escapeHtml(t.id)}">Delete</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>${state.data.texts.length ? "No matching text entries" : "No site text uploaded yet"}</h3>
+              <p>${state.data.texts.length ? "Try clearing your section filter or search query." : "Seed all default website copy slots or upload a new text entry to Firestore."}</p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                ${!state.data.texts.length ? `<button type="button" class="btn btn-secondary" id="emptySeedTextsBtn">Seed Default Site Texts</button>` : `<button type="button" class="btn btn-secondary" id="clearTextFiltersBtn">Reset Filters</button>`}
+                <button type="button" class="btn btn-primary" id="emptyUploadTextBtn">Upload Text</button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("uploadTextBtn").addEventListener("click", () => openSiteTextModal(null));
+      const seedTextsBtn = document.getElementById("seedTextsBtn");
+      if (seedTextsBtn) seedTextsBtn.addEventListener("click", seedDefaultSiteTexts);
+      const emptySeedBtn = document.getElementById("emptySeedTextsBtn");
+      if (emptySeedBtn) emptySeedBtn.addEventListener("click", seedDefaultSiteTexts);
+      const emptyUploadBtn = document.getElementById("emptyUploadTextBtn");
+      if (emptyUploadBtn) emptyUploadBtn.addEventListener("click", () => openSiteTextModal(null));
+      const clearFiltersBtn = document.getElementById("clearTextFiltersBtn");
+      if (clearFiltersBtn) clearFiltersBtn.addEventListener("click", () => { state.textFilter = "All"; state.textSearch = ""; render(); });
+
+      document.querySelectorAll(".seg-btn[data-text-sec]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.textFilter = btn.dataset.textSec; render(); });
+      });
+      document.getElementById("textSearchInput").addEventListener("input", (e) => {
+        state.textSearch = e.target.value;
+        render();
+        const input = document.getElementById("textSearchInput");
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      });
+      document.querySelectorAll("[data-edit-text]").forEach((btn) => {
+        btn.addEventListener("click", () => openSiteTextModal(btn.dataset.editText));
+      });
+      document.querySelectorAll("[data-del-text]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delText;
+          try {
+            await deleteDoc(doc(db, "siteTexts", id));
+            showToast("Site text deleted");
+            await loadFirestoreData();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `siteTexts/${id}`);
+          }
+        });
+      });
     }
 
     function renderContentEditor() {
@@ -2181,6 +2453,7 @@
       }
       if (state.view === "overview") renderOverview();
       else if (state.view === "content") renderContentEditor();
+      else if (state.view === "texts") renderSiteTexts();
       else if (state.view === "packages") renderPackages();
       else if (state.view === "destinations") renderDestinations();
       else if (state.view === "gallery") renderGallery();

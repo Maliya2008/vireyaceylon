@@ -11,8 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet CSS -->
+  <!-- Leaflet CSS & Lenis CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/vendor/lenis/lenis.css" />
 
   <style>
     /* ============================================================
@@ -54,7 +55,7 @@
     }
 
     html {
-      scroll-behavior: smooth;
+      scroll-behavior: auto;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -64,7 +65,7 @@
       color: var(--charcoal);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     img {
@@ -332,24 +333,35 @@
     .hero-bg {
       position: absolute;
       inset: 0;
+      overflow: hidden;
     }
 
     .hero-bg img {
       width: 100%;
-      height: 100%;
+      height: 118%;
+      transform: translateY(-4%);
       object-fit: cover;
-      object-position: center;
+      object-position: center 42%;
+      filter: brightness(1.16) contrast(1.08) saturate(1.2);
+      will-change: transform;
     }
 
     .hero-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(12, 18, 14, 0.4) 0%,
-        rgba(12, 18, 14, 0.1) 45%,
-        rgba(12, 18, 14, 0.65) 100%
-      );
+      background:
+        radial-gradient(
+          ellipse 75% 58% at 62% 36%,
+          rgba(255, 245, 218, 0.16) 0%,
+          rgba(255, 245, 218, 0) 68%
+        ),
+        linear-gradient(
+          to bottom,
+          rgba(12, 18, 14, 0.14) 0%,
+          rgba(12, 18, 14, 0) 34%,
+          rgba(12, 18, 14, 0) 58%,
+          rgba(12, 18, 14, 0.62) 100%
+        );
     }
 
     .hero-content {
@@ -357,6 +369,7 @@
       z-index: 2;
       color: var(--ivory);
       max-width: 880px;
+      text-shadow: 0 2px 24px rgba(12, 18, 14, 0.38);
     }
 
     .hero-label {
@@ -1828,7 +1841,7 @@
     @media (max-width: 768px) {
       html, body {
         max-width: 100%;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
 
       body {
@@ -2273,7 +2286,7 @@
        NAVIGATION
        ============================================================ -->
   <nav class="nav" id="nav">
-    <a href="#home" class="nav-logo">VIREYA CEYLON</a>
+    <a href="#home" class="nav-logo" data-text-key="nav.logo">VIREYA CEYLON</a>
 
     <div class="nav-links">
       <a href="#home">Home</a>
@@ -2281,7 +2294,7 @@
       <a href="#packages">Packages</a>
       <a href="#gallery">Gallery</a>
       <a href="#contact">Contact</a>
-      <a href="#contact" class="btn btn-primary" style="color: var(--ivory);">Plan Your Journey</a>
+      <a href="#contact" class="btn btn-primary" style="color: var(--ivory);" data-text-key="nav.cta">Plan Your Journey</a>
     </div>
 
     <button class="nav-toggle" id="navToggle" aria-label="Open menu">☰</button>
@@ -2312,15 +2325,15 @@
     <div class="hero-overlay"></div>
 
     <div class="hero-content">
-      <div class="hero-label">Discover the Pearl of the Indian Ocean</div>
-      <h1>Beyond the Ordinary.<br />Into the Heart of Ceylon.</h1>
-      <p>
+      <div class="hero-label" data-text-key="hero.label">Discover the Pearl of the Indian Ocean</div>
+      <h1 data-text-key="hero.headline">Beyond the Ordinary.<br />Into the Heart of Ceylon.</h1>
+      <p data-text-key="hero.subheadline">
         Discover extraordinary journeys through the landscapes, cultures and hidden
         treasures of Sri Lanka.
       </p>
       <div class="hero-actions">
-        <a href="#packages" class="btn btn-primary"><span>Explore Our Journeys</span></a>
-        <a href="#vision" class="btn btn-outline"><span>Discover Ceylon</span></a>
+        <a href="#packages" class="btn btn-primary"><span data-text-key="hero.primaryCta">Explore Our Journeys</span></a>
+        <a href="#vision" class="btn btn-outline"><span data-text-key="hero.secondaryCta">Discover Ceylon</span></a>
       </div>
     </div>
 
@@ -2335,18 +2348,18 @@
   <div class="floating-strip">
     <div class="strip-item">
       <span class="strip-number">01</span>
-      <h3>Authentic Experiences</h3>
-      <p>Discover the island through meaningful local experiences.</p>
+      <h3 data-text-key="strip.01.title">Authentic Experiences</h3>
+      <p data-text-key="strip.01.desc">Discover the island through meaningful local experiences.</p>
     </div>
     <div class="strip-item">
       <span class="strip-number">02</span>
-      <h3>Personalised Journeys</h3>
-      <p>Every journey thoughtfully designed around you.</p>
+      <h3 data-text-key="strip.02.title">Personalised Journeys</h3>
+      <p data-text-key="strip.02.desc">Every journey thoughtfully designed around you.</p>
     </div>
     <div class="strip-item">
       <span class="strip-number">03</span>
-      <h3>The Beauty of Ceylon</h3>
-      <p>From ancient kingdoms to untouched tropical shores.</p>
+      <h3 data-text-key="strip.03.title">The Beauty of Ceylon</h3>
+      <p data-text-key="strip.03.desc">From ancient kingdoms to untouched tropical shores.</p>
     </div>
   </div>
 
@@ -2369,18 +2382,18 @@
           loading="lazy"
         />
         <div class="vision-badge">
-          <span class="num">25+</span>
-          <span class="lbl">Curated island experiences</span>
+          <span class="num" data-text-key="vision.badgeNum">25+</span>
+          <span class="lbl" data-text-key="vision.badgeLabel">Curated island experiences</span>
         </div>
       </div>
 
       <div class="vision-content" data-reveal>
-        <div class="eyebrow">Our Purpose</div>
-        <h2>More Than a Journey.<br />A Connection With Ceylon.</h2>
+        <div class="eyebrow" data-text-key="vision.eyebrow">Our Purpose</div>
+        <h2 data-text-key="vision.heading">More Than a Journey.<br />A Connection With Ceylon.</h2>
 
         <div class="vision-block">
           <h3>Vision</h3>
-          <p>
+          <p data-text-key="vision.visionBody">
             To become a trusted gateway to Sri Lanka, sharing the island's natural
             beauty, cultural richness and unforgettable experiences with travellers
             from around the world.
@@ -2389,7 +2402,7 @@
 
         <div class="vision-block">
           <h3>Mission</h3>
-          <p>
+          <p data-text-key="vision.missionBody">
             To create meaningful, personalized and memorable journeys through
             authentic experiences, exceptional hospitality and a deep appreciation of
             Sri Lanka.
@@ -2413,8 +2426,8 @@
       </div>
 
       <div data-reveal>
-        <div class="eyebrow">The Vireya Difference</div>
-        <h2 style="font-size: clamp(34px, 4vw, 54px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin: 20px 0 0;">
+        <div class="eyebrow" data-text-key="why.eyebrow">The Vireya Difference</div>
+        <h2 data-text-key="why.heading" style="font-size: clamp(34px, 4vw, 54px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin: 20px 0 0;">
           Experience Sri Lanka,<br />The Way It Was Meant to Be.
         </h2>
 
@@ -2457,9 +2470,9 @@
        ============================================================ -->
   <section class="signature" id="packages">
     <div class="section-head" data-reveal>
-      <div class="eyebrow">Curated Signature Journeys</div>
-      <h2>The Grand Sri Lanka</h2>
-      <p>14 Nights / 15 Days — our flagship island journey.</p>
+      <div class="eyebrow" data-text-key="signature.eyebrow">Curated Signature Journeys</div>
+      <h2 data-text-key="signature.heading">The Grand Sri Lanka</h2>
+      <p data-text-key="signature.subtitle">14 Nights / 15 Days — our flagship island journey.</p>
     </div>
 
     <div class="signature-wide" data-reveal>
@@ -2476,7 +2489,7 @@
         <h3>The Grand Sri Lanka</h3>
         <div class="signature-meta">✦ 14 Nights / 15 Days</div>
 
-        <p class="signature-desc">
+        <p class="signature-desc" data-text-key="signature.desc">
           An extraordinary journey through Sri Lanka's ancient kingdoms, misty
           highlands, wildlife-rich landscapes and breathtaking southern coastline.
         </p>
@@ -2571,8 +2584,8 @@
        ============================================================ -->
   <section class="experiences">
     <div class="section-head" data-reveal>
-      <div class="eyebrow">Find Your Way</div>
-      <h2>More Ways to Experience Ceylon.</h2>
+      <div class="eyebrow" data-text-key="experiences.eyebrow">Find Your Way</div>
+      <h2 data-text-key="experiences.heading">More Ways to Experience Ceylon.</h2>
     </div>
 
     <div class="experience-grid">
@@ -2661,8 +2674,8 @@
        ============================================================ -->
   <section class="luxury">
     <div class="section-head" data-reveal>
-      <div class="eyebrow">Extraordinary Experiences</div>
-      <h2>Journeys Beyond Expectations.</h2>
+      <div class="eyebrow" data-text-key="luxury.eyebrow">Extraordinary Experiences</div>
+      <h2 data-text-key="luxury.heading">Journeys Beyond Expectations.</h2>
     </div>
 
     <div class="luxury-rows">
@@ -2757,9 +2770,9 @@
        ============================================================ -->
   <section class="gallery" id="gallery">
     <div class="section-head" data-reveal>
-      <div class="eyebrow">The Ceylon Collection</div>
-      <h2>Moments That Stay With You.</h2>
-      <p>A glimpse into the extraordinary beauty and experiences of Sri Lanka.</p>
+      <div class="eyebrow" data-text-key="gallery.eyebrow">The Ceylon Collection</div>
+      <h2 data-text-key="gallery.heading">Moments That Stay With You.</h2>
+      <p data-text-key="gallery.desc">A glimpse into the extraordinary beauty and experiences of Sri Lanka.</p>
     </div>
 
     <div class="bento" id="bentoGallery">
@@ -2820,10 +2833,10 @@
   <section class="map-section" id="map-section">
     <div class="map-header" data-reveal>
       <div>
-        <div class="eyebrow">Destination Map</div>
-        <h2>Explore the Island.</h2>
+        <div class="eyebrow" data-text-key="map.eyebrow">Destination Map</div>
+        <h2 data-text-key="map.heading">Explore the Island.</h2>
       </div>
-      <p>Every destination tells a different story.</p>
+      <p data-text-key="map.desc">Every destination tells a different story.</p>
     </div>
     <div class="map-wrap">
       <div id="map"></div>
@@ -2836,9 +2849,9 @@
   <section class="contact" id="contact">
     <div class="contact-grid">
       <div class="contact-info" data-reveal>
-        <div class="eyebrow">Begin Your Journey</div>
-        <h2>Let's Create Your Sri Lankan Story.</h2>
-        <p>
+        <div class="eyebrow" data-text-key="contact.eyebrow">Begin Your Journey</div>
+        <h2 data-text-key="contact.heading">Let's Create Your Sri Lankan Story.</h2>
+        <p data-text-key="contact.desc">
           Tell us about your dream journey. Whether you seek quiet coastal escapes,
           cultural discoveries or thrilling adventures, we would love to help plan
           your experience.
@@ -2849,21 +2862,21 @@
             <span class="icon">✉</span>
             <div>
               <strong>Email</strong>
-              <span>hello@vireyaceylon.com</span>
+              <span data-text-key="contact.email">hello@vireyaceylon.com</span>
             </div>
           </div>
           <div class="contact-detail">
             <span class="icon">☎</span>
             <div>
               <strong>Phone</strong>
-              <span>+94 (0) 00 000 0000</span>
+              <span data-text-key="contact.phone">+94 (0) 00 000 0000</span>
             </div>
           </div>
           <div class="contact-detail">
             <span class="icon">◎</span>
             <div>
               <strong>Location</strong>
-              <span>Sri Lanka</span>
+              <span data-text-key="contact.location">Sri Lanka</span>
             </div>
           </div>
         </div>
@@ -2934,8 +2947,8 @@
   <footer class="footer">
     <div class="footer-top">
       <div class="footer-brand">
-        <h2>VIREYA CEYLON</h2>
-        <p>
+        <h2 data-text-key="footer.brand">VIREYA CEYLON</h2>
+        <p data-text-key="footer.tagline">
           Discover the extraordinary beauty of Sri Lanka, one meaningful journey at
           a time.
         </p>
@@ -2969,14 +2982,14 @@
     </div>
 
     <div class="footer-bottom">
-      <span>Copyright © 2026 Vireya Ceylon. All Rights Reserved.</span>
+      <span data-text-key="footer.copyright">Copyright © 2026 Vireya Ceylon. All Rights Reserved.</span>
       <span>
         <a href="#">Privacy Policy</a>
         <a href="#">Terms &amp; Conditions</a>
       </span>
     </div>
 
-    <div class="footer-brand-large">VIREYA CEYLON</div>
+    <div class="footer-brand-large" data-text-key="footer.brand">VIREYA CEYLON</div>
   </footer>
 
   <!-- ============================================================
@@ -3015,9 +3028,10 @@
   <!-- ============================================================
        SCRIPTS
        ============================================================ -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script src="/vendor/lenis/lenis.min.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
     (function () {
@@ -3056,6 +3070,41 @@
       handleNavScroll();
 
       /* ----------------------------------------------------------
+         SMOOTH SCROLLING (LENIS + GSAP SYNC)
+         ---------------------------------------------------------- */
+      let lenis = null;
+      if (typeof Lenis !== "undefined") {
+        lenis = new Lenis({
+          duration: 1.25,
+          easing: function (t) {
+            return Math.min(1, 1.001 - Math.pow(2, -10 * t));
+          },
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+          touchMultiplier: 1.5,
+        });
+
+        lenis.on("scroll", function () {
+          handleNavScroll();
+          if (typeof ScrollTrigger !== "undefined") {
+            ScrollTrigger.update();
+          }
+        });
+
+        if (typeof gsap !== "undefined") {
+          gsap.ticker.add(function (time) {
+            lenis.raf(time * 1000);
+          });
+          gsap.ticker.lagSmoothing(0);
+        } else {
+          (function rafLoop(time) {
+            lenis.raf(time);
+            requestAnimationFrame(rafLoop);
+          })(0);
+        }
+      }
+
+      /* ----------------------------------------------------------
          MOBILE MENU
          ---------------------------------------------------------- */
       const mobileMenu = document.getElementById("mobileMenu");
@@ -3066,11 +3115,13 @@
         nav.classList.remove("nav-hidden");
         mobileMenu.classList.add("open");
         document.body.style.overflow = "hidden";
+        if (lenis) lenis.stop();
       });
 
       function closeMobileMenu() {
         mobileMenu.classList.remove("open");
         document.body.style.overflow = "";
+        if (lenis) lenis.start();
       }
 
       mobileMenuClose.addEventListener("click", closeMobileMenu);
@@ -3119,12 +3170,14 @@
         lightboxCaption.textContent = caption;
         lightbox.classList.add("open");
         document.body.style.overflow = "hidden";
+        if (lenis) lenis.stop();
       }
 
       function closeLightbox() {
         lightbox.classList.remove("open");
         document.body.style.overflow = "";
         lightboxImage.src = "";
+        if (lenis) lenis.start();
       }
 
       function showNext() {
@@ -3268,401 +3321,378 @@
         });
       }
 
-      initMap();
+      function startMapWhenReady() {
+        try {
+          initMap();
+        } catch (err) {
+          console.warn("Map initialization skipped:", err);
+        }
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startMapWhenReady);
+      } else {
+        startMapWhenReady();
+      }
+
+      /* Smooth anchor navigation powered by Lenis */
+      document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+        anchor.addEventListener("click", function (e) {
+          const id = anchor.getAttribute("href");
+          if (!id || id === "#") return;
+          const target = document.querySelector(id);
+          if (!target) return;
+          e.preventDefault();
+          if (lenis) {
+            lenis.start();
+            lenis.scrollTo(target, { duration: 1.3 });
+          } else {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
 
       /* ----------------------------------------------------------
          SITE-WIDE GSAP ANIMATIONS
          ---------------------------------------------------------- */
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      if (!prefersReducedMotion && typeof gsap !== "undefined") {
-        if (typeof ScrollTrigger !== "undefined") {
+      if (typeof gsap !== "undefined") {
+        const hasScrollTrigger = typeof ScrollTrigger !== "undefined";
+        if (hasScrollTrigger) {
           gsap.registerPlugin(ScrollTrigger);
+          ScrollTrigger.config({ ignoreMobileResize: true });
         }
 
         const isDesktop = window.matchMedia("(min-width: 769px)").matches;
 
-        // 1. Hero Entrance & Subtle Parallax
-        const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        function animateOnScroll(targets, fromVars, triggerEl, startPos) {
+          const els = gsap.utils.toArray(targets);
+          if (!els.length) return;
+
+          gsap.set(els, { transition: "none" });
+
+          const vars = Object.assign(
+            {
+              duration: 0.9,
+              ease: "power3.out",
+              clearProps: "transform,opacity,transition",
+            },
+            fromVars
+          );
+
+          if (hasScrollTrigger) {
+            vars.scrollTrigger = {
+              trigger: triggerEl || els[0],
+              start: startPos || "top 86%",
+              toggleActions: "play none none reset",
+              invalidateOnRefresh: true,
+            };
+          }
+
+          gsap.from(els, vars);
+        }
+
+        // 1. Hero Entrance & Parallax
+        const heroNavEls = gsap.utils.toArray(".nav-logo, .nav-links a");
+        const heroBtnEls = gsap.utils.toArray(".hero-actions .btn");
+
+        gsap.set(heroNavEls, { transition: "none" });
+        gsap.set(heroBtnEls, { transition: "none" });
+
+        const heroTl = gsap.timeline({
+          defaults: { ease: "power3.out" },
+        });
+
         heroTl
-          .from(".nav-logo, .nav-links a", {
-            y: -14,
-            opacity: 0,
-            duration: 0.65,
-            stagger: 0.05,
-            clearProps: "transform",
-          })
-          .from(".hero-label", { y: 24, opacity: 0, duration: 0.8 }, "-=0.45")
-          .from(".hero h1", { y: 48, opacity: 0, duration: 1.05 }, "-=0.55")
-          .from(".hero p", { y: 28, opacity: 0, duration: 0.85 }, "-=0.7")
-          .from(
-            ".hero-actions .btn",
-            { y: 24, opacity: 0, duration: 0.75, stagger: 0.12, clearProps: "transform" },
-            "-=0.6"
+          .fromTo(
+            ".hero-bg img",
+            { scale: 1.12 },
+            { scale: 1, duration: 1.6, ease: "power2.out" },
+            0
           )
-          .from(".scroll-chip", { y: 14, opacity: 0, duration: 0.75 }, "-=0.4");
+          .from(
+            heroNavEls,
+            {
+              y: -16,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.05,
+              clearProps: "transform,opacity,transition",
+            },
+            0.05
+          )
+          .from(
+            ".hero-label",
+            { y: 30, opacity: 0, duration: 0.8, clearProps: "transform,opacity" },
+            0.15
+          )
+          .from(
+            ".hero h1",
+            { y: 56, opacity: 0, duration: 1.05, clearProps: "transform,opacity" },
+            0.28
+          )
+          .from(
+            ".hero p",
+            { y: 34, opacity: 0, duration: 0.9, clearProps: "transform,opacity" },
+            0.46
+          )
+          .from(
+            heroBtnEls,
+            {
+              y: 26,
+              opacity: 0,
+              duration: 0.8,
+              stagger: 0.14,
+              clearProps: "transform,opacity,transition",
+            },
+            0.62
+          )
+          .from(
+            ".scroll-chip",
+            { y: 18, opacity: 0, duration: 0.75, clearProps: "transform,opacity" },
+            0.78
+          );
 
         gsap.to(".scroll-chip .dot", {
           y: 4,
-          duration: 1.5,
+          duration: 1.4,
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
         });
 
-        if (typeof ScrollTrigger !== "undefined") {
-          gsap.to(".hero-bg img", {
-            yPercent: 12,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".hero",
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-
-          // 2. Floating Strip
-          gsap.from(".floating-strip", {
-            y: 36,
-            opacity: 0,
-            duration: 0.85,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: ".floating-strip",
-              start: "top 92%",
-              once: true,
-            },
-          });
-          gsap.from(".floating-strip .strip-item", {
-            y: 24,
-            opacity: 0,
-            duration: 0.7,
-            stagger: 0.14,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: ".floating-strip",
-              start: "top 90%",
-              once: true,
-            },
-          });
-
-          // 3. Vision & Mission
-          gsap
-            .timeline({
-              defaults: { ease: "power3.out" },
-              scrollTrigger: {
-                trigger: ".vision-images",
-                start: "top 86%",
-                once: true,
-              },
-            })
-            .from(".vision-img-main", {
-              y: 36,
-              scale: 0.96,
-              opacity: 0,
-              duration: 0.9,
-              clearProps: "transform",
-            })
-            .from(
-              ".vision-img-accent",
-              { y: 42, scale: 0.95, opacity: 0, duration: 0.85, clearProps: "transform" },
-              "-=0.65"
-            )
-            .from(
-              ".vision-badge",
-              { y: 20, scale: 0.92, opacity: 0, duration: 0.7, clearProps: "transform" },
-              "-=0.55"
-            );
-
-          gsap.from(
-            ".vision-content > .eyebrow, .vision-content > h2, .vision-block",
+        if (hasScrollTrigger) {
+          gsap.fromTo(
+            ".hero-bg img",
+            { yPercent: -4 },
             {
-              y: 30,
-              opacity: 0,
-              duration: 0.85,
-              stagger: 0.14,
-              ease: "power3.out",
-              clearProps: "transform",
+              yPercent: 14,
+              ease: "none",
               scrollTrigger: {
-                trigger: ".vision-content",
-                start: "top 86%",
-                once: true,
+                trigger: ".hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: true,
               },
             }
           );
 
-          // 4. Why Explore
-          gsap.from(".why-image", {
-            y: 40,
-            scale: 0.97,
-            opacity: 0,
-            duration: 0.95,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: ".why-image",
-              start: "top 86%",
-              once: true,
-            },
-          });
+          // 2. Floating Strip (staggered lift right beneath the hero)
+          animateOnScroll(
+            ".floating-strip",
+            { y: 48, opacity: 0, duration: 0.9, delay: 0.25 },
+            ".floating-strip",
+            "top 96%"
+          );
+          animateOnScroll(
+            ".floating-strip .strip-item",
+            { y: 32, opacity: 0, duration: 0.8, stagger: 0.14, delay: 0.35 },
+            ".floating-strip",
+            "top 96%"
+          );
 
-          gsap.from(
-            ".why .grid-2 > div:last-child .eyebrow, .why .grid-2 > div:last-child h2, .why-features .feature",
-            {
-              y: 28,
-              opacity: 0,
-              duration: 0.8,
-              stagger: 0.11,
-              ease: "power3.out",
-              clearProps: "transform",
+          // 3. Vision & Mission + subtle layered image parallax
+          animateOnScroll(
+            ".vision-img-main",
+            { y: 56, scale: 0.93, opacity: 0, duration: 1.0 },
+            ".vision-images",
+            "top 85%"
+          );
+          animateOnScroll(
+            ".vision-img-accent",
+            { x: isDesktop ? 42 : 0, y: 52, scale: 0.92, opacity: 0, duration: 1.0, delay: 0.14 },
+            ".vision-images",
+            "top 85%"
+          );
+          animateOnScroll(
+            ".vision-badge",
+            { y: 28, scale: 0.82, opacity: 0, duration: 0.8, delay: 0.28, ease: "back.out(1.5)" },
+            ".vision-images",
+            "top 85%"
+          );
+          animateOnScroll(
+            ".vision-content > .eyebrow, .vision-content > h2, .vision-block",
+            { y: 40, opacity: 0, duration: 0.9, stagger: 0.15 },
+            ".vision-content",
+            "top 85%"
+          );
+
+          if (isDesktop) {
+            gsap.to(".vision-badge", {
+              y: -26,
+              ease: "none",
               scrollTrigger: {
-                trigger: ".why .grid-2 > div:last-child",
-                start: "top 86%",
-                once: true,
+                trigger: ".vision",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1,
               },
-            }
+            });
+          }
+
+          // 4. Why Explore
+          animateOnScroll(
+            ".why-image",
+            { x: isDesktop ? -48 : 0, y: 44, scale: 0.95, opacity: 0, duration: 1.0 },
+            ".why-image",
+            "top 85%"
+          );
+          animateOnScroll(
+            ".why-grid > div:last-child .eyebrow, .why-grid > div:last-child h2, .why-features .feature",
+            { x: isDesktop ? 36 : 0, y: 30, opacity: 0, duration: 0.85, stagger: 0.12 },
+            ".why-grid > div:last-child",
+            "top 85%"
           );
 
           // 5. Signature Package
-          gsap.from("#packages .section-head > *", {
-            y: 28,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: "#packages .section-head",
-              start: "top 88%",
-              once: true,
-            },
-          });
+          animateOnScroll(
+            "#packages .section-head > *",
+            { y: 36, opacity: 0, duration: 0.85, stagger: 0.11 },
+            "#packages .section-head",
+            "top 88%"
+          );
+          animateOnScroll(
+            ".signature-wide",
+            { y: 52, scale: 0.97, opacity: 0, duration: 0.95 },
+            ".signature-wide",
+            "top 86%"
+          );
+          animateOnScroll(
+            ".signature-image img",
+            { scale: 1.14, duration: 1.15 },
+            ".signature-wide",
+            "top 86%"
+          );
+          animateOnScroll(
+            ".signature-content > *",
+            { y: 28, opacity: 0, duration: 0.75, stagger: 0.09, delay: 0.16 },
+            ".signature-wide",
+            "top 86%"
+          );
 
-          gsap
-            .timeline({
-              defaults: { ease: "power3.out" },
-              scrollTrigger: {
-                trigger: ".signature-wide",
-                start: "top 86%",
-                once: true,
-              },
-            })
-            .from(".signature-wide", {
-              y: 36,
-              opacity: 0,
-              duration: 0.85,
-              clearProps: "transform",
-            })
-            .from(
-              ".signature-media img",
-              { scale: 1.08, duration: 1.1, clearProps: "transform" },
-              "-=0.7"
-            )
-            .from(
-              ".signature-content > *",
-              { y: 22, opacity: 0, duration: 0.65, stagger: 0.08, clearProps: "transform" },
-              "-=0.85"
-            );
-
-          // 6. Signature Experiences (container-triggered so mobile swipe cards never stay hidden)
-          gsap.from(".experiences .section-head > *", {
-            y: 28,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: ".experiences .section-head",
-              start: "top 88%",
-              once: true,
-            },
-          });
-
-          gsap.from(".experience-grid .exp-card", {
-            y: 38,
-            opacity: 0,
-            duration: 0.85,
-            stagger: 0.15,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: ".experience-grid",
-              start: "top 88%",
-              once: true,
-            },
-          });
+          // 6. Signature Experiences (container-triggered so mobile swipe cards stay visible)
+          animateOnScroll(
+            ".experiences .section-head > *",
+            { y: 36, opacity: 0, duration: 0.85, stagger: 0.11 },
+            ".experiences .section-head",
+            "top 88%"
+          );
+          animateOnScroll(
+            ".experience-grid .exp-card",
+            { y: 56, scale: 0.95, opacity: 0, duration: 0.9, stagger: 0.16 },
+            ".experience-grid",
+            "top 88%"
+          );
 
           // 7. Luxury Travel Alternating Rows
-          gsap.from(".luxury .section-head > *", {
-            y: 28,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: ".luxury .section-head",
-              start: "top 88%",
-              once: true,
-            },
-          });
+          animateOnScroll(
+            ".luxury .section-head > *",
+            { y: 36, opacity: 0, duration: 0.85, stagger: 0.11 },
+            ".luxury .section-head",
+            "top 88%"
+          );
 
           document.querySelectorAll(".luxury-row").forEach(function (row, idx) {
-            const media = row.querySelector(".luxury-media");
-            const bodyItems = row.querySelectorAll(".luxury-body > *");
-            const xOffset = isDesktop ? (idx % 2 === 0 ? -32 : 32) : 0;
-
-            const rowTl = gsap.timeline({
-              defaults: { ease: "power3.out" },
-              scrollTrigger: {
-                trigger: row,
-                start: "top 86%",
-                once: true,
-              },
-            });
+            const media = row.querySelector(".luxury-img");
+            const bodyItems = row.querySelectorAll(".luxury-content > *");
+            const xOffset = isDesktop ? (idx % 2 === 0 ? -56 : 56) : 0;
 
             if (media) {
-              rowTl.from(media, {
-                x: xOffset,
-                y: 28,
-                opacity: 0,
-                duration: 0.9,
-                clearProps: "transform",
-              });
+              animateOnScroll(
+                media,
+                { x: xOffset, y: 36, scale: 0.96, opacity: 0, duration: 0.95 },
+                row,
+                "top 86%"
+              );
             }
             if (bodyItems.length) {
-              rowTl.from(
+              animateOnScroll(
                 bodyItems,
-                {
-                  y: 24,
-                  opacity: 0,
-                  duration: 0.75,
-                  stagger: 0.1,
-                  clearProps: "transform",
-                },
-                "-=0.6"
+                { y: 30, opacity: 0, duration: 0.8, stagger: 0.11, delay: 0.16 },
+                row,
+                "top 86%"
               );
             }
           });
 
           // 8. Gallery Bento (container-triggered so mobile horizontal cards stay visible)
-          gsap.from(".gallery .section-head > *", {
-            y: 28,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: ".gallery .section-head",
-              start: "top 88%",
-              once: true,
-            },
-          });
-
-          gsap.from(".bento .bento-item", {
-            y: 28,
-            scale: 0.96,
-            opacity: 0,
-            duration: 0.75,
-            stagger: { amount: 0.65, from: "start" },
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: ".bento",
-              start: "top 88%",
-              once: true,
-            },
-          });
-
-          // 9. Interactive Map Section
-          gsap.from(".map-header > *", {
-            y: 28,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: ".map-header",
-              start: "top 88%",
-              once: true,
-            },
-          });
-
-          gsap.from(".map-wrap", {
-            y: 34,
-            opacity: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: ".map-wrap",
-              start: "top 88%",
-              once: true,
-            },
-          });
-
-          // 10. Contact Section
-          gsap.from(
-            ".contact-info > .eyebrow, .contact-info > h2, .contact-info > p, .contact-detail",
+          animateOnScroll(
+            ".gallery .section-head > *",
+            { y: 36, opacity: 0, duration: 0.85, stagger: 0.11 },
+            ".gallery .section-head",
+            "top 88%"
+          );
+          animateOnScroll(
+            ".bento .bento-item",
             {
-              y: 26,
+              y: 42,
+              scale: 0.91,
               opacity: 0,
               duration: 0.8,
-              stagger: 0.1,
-              ease: "power3.out",
-              clearProps: "transform",
-              scrollTrigger: {
-                trigger: ".contact-info",
-                start: "top 88%",
-                once: true,
-              },
-            }
+              stagger: { amount: 0.75, from: "start" },
+            },
+            ".bento",
+            "top 88%"
           );
 
-          gsap.from(".form-card", {
-            y: 36,
-            opacity: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: ".form-card",
-              start: "top 88%",
-              once: true,
-            },
-          });
+          // 9. Interactive Map Section
+          animateOnScroll(
+            ".map-header > *",
+            { y: 34, opacity: 0, duration: 0.85, stagger: 0.11 },
+            ".map-header",
+            "top 88%"
+          );
+          animateOnScroll(
+            ".map-wrap",
+            { y: 46, scale: 0.97, opacity: 0, duration: 0.95 },
+            ".map-wrap",
+            "top 88%"
+          );
+
+          // 10. Contact Section
+          animateOnScroll(
+            ".contact-info > .eyebrow, .contact-info > h2, .contact-info > p, .contact-detail",
+            { x: isDesktop ? -34 : 0, y: 28, opacity: 0, duration: 0.85, stagger: 0.11 },
+            ".contact-info",
+            "top 88%"
+          );
+          animateOnScroll(
+            ".form-card",
+            { x: isDesktop ? 34 : 0, y: 42, opacity: 0, duration: 0.95 },
+            ".form-card",
+            "top 88%"
+          );
 
           // 11. Footer
-          gsap.from(".footer-top > *", {
-            y: 28,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.12,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: ".footer",
-              start: "top 92%",
-              once: true,
-            },
-          });
+          animateOnScroll(
+            ".footer-top > *",
+            { y: 34, opacity: 0, duration: 0.85, stagger: 0.13 },
+            ".footer",
+            "top 92%"
+          );
+          animateOnScroll(
+            ".footer-brand-large",
+            { y: 48, opacity: 0, duration: 1.0 },
+            ".footer-brand-large",
+            "top 96%"
+          );
 
-          gsap.from(".footer-brand-large", {
-            y: 32,
-            opacity: 0,
-            duration: 1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: ".footer-brand-large",
-              start: "top 96%",
-              once: true,
-            },
-          });
+          let refreshQueued = false;
+          function queueScrollTriggerRefresh() {
+            if (refreshQueued) return;
+            refreshQueued = true;
+            requestAnimationFrame(function () {
+              refreshQueued = false;
+              ScrollTrigger.refresh();
+            });
+          }
 
-          window.addEventListener("load", function () {
-            ScrollTrigger.refresh();
+          window.addEventListener("load", queueScrollTriggerRefresh);
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(queueScrollTriggerRefresh);
+          }
+          document.querySelectorAll("img").forEach(function (img) {
+            if (!img.complete) {
+              img.addEventListener("load", queueScrollTriggerRefresh, { once: true });
+            }
           });
         }
       }
@@ -3713,37 +3743,85 @@
       handleFirestoreError,
       doc,
       collection,
+      query,
+      where,
+      limit,
       getDoc,
+      getDocs,
       addDoc,
       serverTimestamp,
     } from "/firebase-client.js";
 
-    async function hydrateHeroFromFirestore() {
+    function applySafeText(el, value) {
+      if (!el || typeof value !== "string" || !value.trim()) return;
+      const lines = value.split(/\r?\n/);
+      el.textContent = "";
+      lines.forEach((line, idx) => {
+        if (idx > 0) el.appendChild(document.createElement("br"));
+        el.appendChild(document.createTextNode(line));
+      });
+    }
+
+    async function hydrateSiteContentFromFirestore() {
+      // 1. Hydrate legacy siteSettings/hero fallback
       try {
         const snap = await getDoc(doc(db, "siteSettings", "hero"));
-        if (!snap.exists()) return;
-        const h = snap.data();
-        const labelEl = document.querySelector(".hero-label");
-        const headlineEl = document.querySelector(".hero h1");
-        const descEl = document.querySelector(".hero p");
-        const cta1 = document.querySelector(".hero-actions .btn-primary span");
-        const cta2 = document.querySelector(".hero-actions .btn-outline span");
-        const visionBlocks = document.querySelectorAll(".vision-block p");
-        if (labelEl && h.label) labelEl.textContent = h.label;
-        if (headlineEl && h.headline) headlineEl.textContent = h.headline;
-        if (descEl && h.subheadline) descEl.textContent = h.subheadline;
-        if (cta1 && h.primaryCta) cta1.textContent = h.primaryCta;
-        if (cta2 && h.secondaryCta) cta2.textContent = h.secondaryCta;
-        if (visionBlocks[0] && h.vision) visionBlocks[0].textContent = h.vision;
-        if (visionBlocks[1] && h.mission) visionBlocks[1].textContent = h.mission;
+        if (snap.exists()) {
+          const h = snap.data();
+          const labelEl = document.querySelector(".hero-label");
+          const headlineEl = document.querySelector(".hero h1");
+          const descEl = document.querySelector(".hero p");
+          const cta1 = document.querySelector(".hero-actions .btn-primary span");
+          const cta2 = document.querySelector(".hero-actions .btn-outline span");
+          const visionBlocks = document.querySelectorAll(".vision-block p");
+          if (labelEl && h.label) applySafeText(labelEl, h.label);
+          if (headlineEl && h.headline) applySafeText(headlineEl, h.headline);
+          if (descEl && h.subheadline) applySafeText(descEl, h.subheadline);
+          if (cta1 && h.primaryCta) applySafeText(cta1, h.primaryCta);
+          if (cta2 && h.secondaryCta) applySafeText(cta2, h.secondaryCta);
+          if (visionBlocks[0] && h.vision) applySafeText(visionBlocks[0], h.vision);
+          if (visionBlocks[1] && h.mission) applySafeText(visionBlocks[1], h.mission);
+        }
       } catch (err) {
         if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
           handleFirestoreError(err, OperationType.GET, "siteSettings/hero");
         }
       }
+
+      // 2. Hydrate all Published entries from siteTexts Firestore collection
+      try {
+        const textQuery = query(
+          collection(db, "siteTexts"),
+          where("status", "==", "Published"),
+          limit(100)
+        );
+        const textSnap = await getDocs(textQuery);
+        if (!textSnap.empty) {
+          const textMap = new Map();
+          textSnap.forEach((d) => {
+            const item = d.data();
+            if (item && typeof item.key === "string" && typeof item.content === "string") {
+              textMap.set(item.key, item.content);
+            }
+          });
+          document.querySelectorAll("[data-text-key]").forEach((el) => {
+            const key = el.getAttribute("data-text-key");
+            if (key && textMap.has(key)) {
+              applySafeText(el, textMap.get(key));
+            }
+          });
+          if (typeof window.ScrollTrigger !== "undefined") {
+            window.ScrollTrigger.refresh();
+          }
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
+          handleFirestoreError(err, OperationType.LIST, "siteTexts");
+        }
+      }
     }
 
-    hydrateHeroFromFirestore();
+    hydrateSiteContentFromFirestore();
 
     const inquiryForm = document.getElementById("inquiryForm");
     if (inquiryForm) {

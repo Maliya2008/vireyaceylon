@@ -108,6 +108,18 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidSiteText(data) {
+      return data.keys().hasAll(['code', 'section', 'key', 'label', 'content', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'section', 'key', 'label', 'content', 'status', 'updatedAt'])
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 30 && data.code.matches('^[A-Z0-9-]+$')
+        && data.section in ['Hero', 'Strip', 'Vision', 'Why', 'Signature', 'Experiences', 'Luxury', 'Gallery', 'Map', 'Contact', 'Footer', 'General']
+        && data.key is string && data.key.size() >= 1 && data.key.size() <= 80 && data.key.matches('^[a-zA-Z0-9._-]+$')
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
+        && data.status in ['Published', 'Draft']
+        && data.updatedAt == request.time;
+    }
+
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
       allow list: if isAdmin();
@@ -172,6 +184,15 @@ service cloud.firestore {
           (existing().ownerId == request.auth.uid && existing().stage != 'Archived' && incoming().stage == existing().stage && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'travelDate', 'travellers', 'updatedAt']))
         );
       allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    match /siteTexts/{textId} {
+      allow get: if isValidId(textId) && (existing().status == 'Published' || isAdmin());
+      allow list: if resource.data.status == 'Published' || isAdmin();
+      allow create: if isValidId(textId) && isAdmin() && isValidSiteText(incoming());
+      allow update: if isValidId(textId) && isAdmin() && isValidSiteText(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'section', 'key', 'label', 'content', 'status', 'updatedAt']);
+      allow delete: if isValidId(textId) && isAdmin();
     }
   }
 }

@@ -1,0 +1,28 @@
+2026-12-09T07:51:29.728Z	Initializing build environment...
+2026-12-09T07:51:48.715Z	Success: Finished initializing build environment
+2026-12-09T07:51:50.001Z	Cloning repository...
+2026-12-09T07:51:50.902Z	Restoring from dependencies cache
+2026-12-09T07:51:50.904Z	Restoring from build output cache
+2026-12-09T07:51:50.906Z	Detected the following tools from environment: bun@1.4.4, nodejs@24.22.1
+2026-12-09T07:51:51.201Z	Installing project dependencies: bun install --frozen-lockfile
+2026-12-09T07:51:51.336Z	bun install v1.4.4 (38afee6c8)
+2026-12-09T07:51:51.829Z	
+2026-12-09T07:51:51.830Z	+ @firebase/eslint-plugin-security-rules@0.0.2
+2026-12-09T07:51:51.830Z	+ eslint@10.16.0
+2026-12-09T07:51:51.830Z	+ express@5.3.0
+2026-12-09T07:51:51.831Z	
+2026-12-09T07:51:51.831Z	159 packages installed [524.00ms]
+2026-12-09T07:51:52.080Z	Executing user deploy command: npx wrangler deploy
+2026-12-09T07:51:53.511Z	npm warn exec The following package was not found and will be installed: wrangler@4.172.1
+2026-12-09T07:52:02.103Z	npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-12-09T07:52:06.829Z	
+2026-12-09T07:52:06.830Z	 ⛅️ wrangler 4.172.1
+2026-12-09T07:52:06.830Z	────────────────────
+2026-12-09T07:52:06.887Z	
+2026-12-09T07:52:06.887Z	Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+2026-12-09T07:52:06.888Z	
+2026-12-09T07:52:06.939Z	✘ [ERROR] Could not detect a directory containing static files (e.g. html, css and js) for the project
+2026-12-09T07:52:06.939Z	
+2026-12-09T07:52:06.939Z	
+2026-12-09T07:52:06.946Z	🪵  Logs were written to "/opt/buildhome/.config/.wrangler/logs/wrangler-2026-12-09_07-52-06_724.log"
+2026-12-09T07:52:07.036Z	Failed: error occurred while running deploy command

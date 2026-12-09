@@ -106,6 +106,21 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["code", "fullName", "email", "country", "travelDate", "travellers", "pkg", "message", "stage", "ownerId", "createdAt", "updatedAt"]
+    },
+    "SiteText": {
+      "title": "SiteText",
+      "description": "Editable website text block uploaded from the admin CMS and served dynamically to the public site.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[A-Z0-9-]+$" },
+        "section": { "type": "string", "enum": ["Hero", "Strip", "Vision", "Why", "Signature", "Experiences", "Luxury", "Gallery", "Map", "Contact", "Footer", "General"] },
+        "key": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9._-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "section", "key", "label", "content", "status", "updatedAt"]
     }
   },
   "firestore": {
@@ -132,6 +147,10 @@
     "/inquiries/{inquiryId}": {
       "schema": { "$ref": "#/entities/Inquiry" },
       "description": "Client travel inquiries containing PII; readable/writable by owner or admin."
+    },
+    "/siteTexts/{textId}": {
+      "schema": { "$ref": "#/entities/SiteText" },
+      "description": "Uploaded site text blocks; Published texts are publicly served on the website, Draft texts are admin-only."
     }
   }
 }

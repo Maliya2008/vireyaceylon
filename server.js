@@ -11,6 +11,8 @@ const HOST = "0.0.0.0";
 
 const BLOCKED_STATIC = new Set([
   "/server.js",
+  "/build.js",
+  "/wrangler.json",
   "/package.json",
   "/package-lock.json",
   "/bun.lock",
@@ -28,6 +30,14 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: "1mb" }));
+app.use(
+  "/vendor/gsap",
+  express.static(path.join(__dirname, "node_modules/gsap/dist"))
+);
+app.use(
+  "/vendor/lenis",
+  express.static(path.join(__dirname, "node_modules/lenis/dist"))
+);
 app.use(express.static(__dirname));
 
 let cmsStore = null;

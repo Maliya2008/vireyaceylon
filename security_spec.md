@@ -1,8 +1,8 @@
 # Vireya Ceylon Firestore Security Specification
 
 ## 1. Data Invariants
-1. Only verified administrators (`admins/{uid}` or verified bootstrap email `mchethiyabandara@gmail.com`) may create, update, or delete `siteSettings`, `packages`, `destinations`, or `gallery`.
-2. Public visitors may only read `Published` documents in `packages`, `destinations`, and `gallery`, plus `siteSettings/hero` via single-document `get`.
+1. Only verified administrators (`admins/{uid}` or verified bootstrap email `mchethiyabandara@gmail.com`) may create, update, or delete `siteSettings`, `siteTexts`, `packages`, `destinations`, or `gallery`.
+2. Public visitors may only read `Published` documents in `siteTexts`, `packages`, `destinations`, and `gallery`, plus `siteSettings/hero` via single-document `get`.
 3. `inquiries` contain PII (`fullName`, `email`, `country`) and may ONLY be read by an administrator or the verified creator (`ownerId == request.auth.uid`).
 4. Inquiry creation requires authenticated verified users (`request.auth.token.email_verified == true`), `ownerId == request.auth.uid`, initial `stage == 'New'`, and server timestamps (`createdAt == request.time`, `updatedAt == request.time`).
 5. Once an inquiry reaches terminal `stage == 'Archived'`, non-admin updates are blocked.
