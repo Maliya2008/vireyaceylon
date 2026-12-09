@@ -8,6 +8,7 @@ import {
   MAX_IMAGE_BYTES,
   buildR2Key,
   detectVerifiedImageType,
+  fetchPublishedSiteManifest,
   sanitizeR2Key,
   verifyFirebaseAdminRequest,
 } from "./r2-auth.js";
@@ -100,9 +101,14 @@ app.use("/r2", async (req, res) => {
     );
     const etag = r2Res.headers.get("etag");
     if (etag) res.setHeader("ETag", etag);
+    const len = r2Res.headers.get("content-length");
+    if (len) res.setHeader("Content-Length", len);
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Security-Policy", "default-src 'none'");
+    if (etag && req.headers["if-none-match"] === etag) {
+      return res.status(304).end();
+    }
     if (req.method === "HEAD" || !r2Res.body) {
       return res.status(200).end();
     }
@@ -113,6 +119,24 @@ app.use("/r2", async (req, res) => {
 });
 
 app.use(express.static(__dirname));
+
+let manifestCache = { data: null, expiresAt: 0 };
+
+app.get("/api/r2/manifest", async (_req, res) => {
+  const now = Date.now();
+  if (manifestCache.data && now < manifestCache.expiresAt) {
+    res.setHeader("Cache-Control", "public, max-age=10, stale-while-revalidate=60");
+    return res.json(manifestCache.data);
+  }
+  try {
+    const data = await fetchPublishedSiteManifest(firebaseConfig);
+    manifestCache = { data, expiresAt: now + 15000 };
+    res.setHeader("Cache-Control", "public, max-age=10, stale-while-revalidate=60");
+    return res.json(data);
+  } catch (err) {
+    return res.status(502).json({ error: err.message || "Failed to load site manifest" });
+  }
+});
 
 app.get("/api/r2/health", (_req, res) => {
   const s3 = getR2S3ConfigFromEnv(process.env);
@@ -169,6 +193,7 @@ app.post(
       if (!r2Res.ok) {
         return res.status(502).json({ error: `R2 upload failed (${r2Res.status})` });
       }
+      manifestCache.expiresAt = 0;
       res.setHeader("Cache-Control", "no-store");
       return res.json({
         ok: true,
@@ -209,6 +234,7 @@ app.delete("/api/r2/object", async (req, res) => {
     if (!r2Res.ok && r2Res.status !== 404) {
       return res.status(502).json({ error: `R2 delete failed (${r2Res.status})` });
     }
+    manifestCache.expiresAt = 0;
     return res.json({ ok: true, r2Key: key });
   } catch (err) {
     return res.status(502).json({ error: err.message || "R2 delete failed" });

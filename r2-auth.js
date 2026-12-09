@@ -239,3 +239,128 @@ async function verifySignatureAndRole(parts, jwk, payload, token, firebaseConfig
 
   return { uid: payload.sub, email: payload.email || "" };
 }
+
+function decodeFirestoreValue(v) {
+  if (!v || typeof v !== "object") return undefined;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return Boolean(v.booleanValue);
+  if ("nullValue" in v) return null;
+  return undefined;
+}
+
+function decodeFirestoreFields(fields) {
+  const out = {};
+  if (!fields || typeof fields !== "object") return out;
+  for (const [k, v] of Object.entries(fields)) {
+    const decoded = decodeFirestoreValue(v);
+    if (decoded !== undefined) out[k] = decoded;
+  }
+  return out;
+}
+
+function isValidR2Route(url) {
+  return typeof url === "string" && /^\/r2\/[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/.test(url) && !url.includes("..");
+}
+
+export async function fetchPublishedSiteManifest(firebaseConfig) {
+  const projectId = encodeURIComponent(firebaseConfig.projectId || "");
+  const dbId = encodeURIComponent(firebaseConfig.firestoreDatabaseId || "(default)");
+  const apiKey = encodeURIComponent(firebaseConfig.apiKey || "");
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${dbId}/documents`;
+
+  const runPublishedQuery = async (collectionId, maxRows) => {
+    const res = await fetch(`${baseUrl}:runQuery?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: "status" },
+              op: "EQUAL",
+              value: { stringValue: "Published" },
+            },
+          },
+          limit: maxRows,
+        },
+      }),
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return [];
+    return rows
+      .filter((row) => row && row.document && row.document.fields)
+      .map((row) => decodeFirestoreFields(row.document.fields));
+  };
+
+  const fetchHeroDoc = async () => {
+    const res = await fetch(`${baseUrl}/siteSettings/hero?key=${apiKey}`);
+    if (!res.ok) return null;
+    const doc = await res.json();
+    return doc && doc.fields ? decodeFirestoreFields(doc.fields) : null;
+  };
+
+  const [heroRes, imagesRes, galleryRes, textsRes] = await Promise.allSettled([
+    fetchHeroDoc(),
+    runPublishedQuery("siteImages", 100),
+    runPublishedQuery("gallery", 50),
+    runPublishedQuery("siteTexts", 100),
+  ]);
+
+  const images = {};
+  if (imagesRes.status === "fulfilled") {
+    for (const item of imagesRes.value) {
+      if (typeof item.key === "string" && isValidR2Route(item.url)) {
+        images[item.key] = {
+          url: item.url,
+          alt: typeof item.alt === "string" ? item.alt : "",
+          label: typeof item.label === "string" ? item.label : "",
+        };
+      }
+    }
+  }
+
+  const gallery = {};
+  if (galleryRes.status === "fulfilled") {
+    for (const item of galleryRes.value) {
+      if (typeof item.slot === "string" && isValidR2Route(item.url)) {
+        gallery[item.slot.trim().toLowerCase()] = {
+          url: item.url,
+          alt: typeof item.alt === "string" ? item.alt : "",
+          caption: typeof item.caption === "string" ? item.caption : "",
+        };
+      }
+    }
+  }
+
+  const texts = {};
+  if (textsRes.status === "fulfilled") {
+    for (const item of textsRes.value) {
+      if (typeof item.key === "string" && typeof item.content === "string") {
+        texts[item.key] = item.content;
+      }
+    }
+  }
+
+  const hero = heroRes.status === "fulfilled" && heroRes.value ? heroRes.value : null;
+
+  const preload = [];
+  for (const key of ["hero.bg", "vision.main", "vision.accent"]) {
+    if (images[key]?.url && !preload.includes(images[key].url)) {
+      preload.push(images[key].url);
+    }
+  }
+
+  return {
+    generatedAt: Date.now(),
+    hero,
+    images,
+    gallery,
+    texts,
+    preload,
+  };
+}
+

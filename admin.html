@@ -1933,6 +1933,56 @@
       }
     }
 
+    async function optimizeImageForWeb(fileOrBlob, slotHint, mimeOverride = null) {
+      const mime = mimeOverride || fileOrBlob.type || "image/jpeg";
+      const isHeroOrBanner = /^(hero\.bg|why\.main|signature\.main)$/i.test(String(slotHint || ""));
+      const maxDim = isHeroOrBanner ? 1920 : 1400;
+      if ((mime === "image/webp" || mime === "image/avif") && fileOrBlob.size <= 220 * 1024) {
+        return { blob: fileOrBlob, contentType: mime };
+      }
+      try {
+        let bitmap = null;
+        if (typeof createImageBitmap === "function") {
+          bitmap = await createImageBitmap(fileOrBlob);
+        } else {
+          const objUrl = URL.createObjectURL(fileOrBlob);
+          bitmap = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => { URL.revokeObjectURL(objUrl); resolve(img); };
+            img.onerror = (e) => { URL.revokeObjectURL(objUrl); reject(e); };
+            img.src = objUrl;
+          });
+        }
+        const srcW = bitmap.width || bitmap.naturalWidth || 0;
+        const srcH = bitmap.height || bitmap.naturalHeight || 0;
+        if (!srcW || !srcH) {
+          if (typeof bitmap.close === "function") bitmap.close();
+          return { blob: fileOrBlob, contentType: mime };
+        }
+        const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+        const targetW = Math.max(1, Math.round(srcW * scale));
+        const targetH = Math.max(1, Math.round(srcH * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          if (typeof bitmap.close === "function") bitmap.close();
+          return { blob: fileOrBlob, contentType: mime };
+        }
+        ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+        if (typeof bitmap.close === "function") bitmap.close();
+
+        const webpBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+        if (webpBlob && webpBlob.size > 0 && webpBlob.size < fileOrBlob.size) {
+          return { blob: webpBlob, contentType: "image/webp" };
+        }
+        return { blob: fileOrBlob, contentType: mime };
+      } catch {
+        return { blob: fileOrBlob, contentType: mime };
+      }
+    }
+
     async function uploadFileToR2(file, slotHint) {
       if (!state.user) throw new Error("Sign in as admin first");
       const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
@@ -1942,15 +1992,16 @@
       if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
         throw new Error("Image file must be under 15 MB");
       }
+      const optimized = await optimizeImageForWeb(file, slotHint, file.type);
       const token = await state.user.getIdToken();
       const res = await fetch(`/api/r2/upload?slot=${encodeURIComponent(slotHint || "media")}`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
-          "Content-Type": file.type,
+          "Content-Type": optimized.contentType,
           "x-r2-slot": String(slotHint || "media").slice(0, 60),
         },
-        body: file,
+        body: optimized.blob,
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -3394,13 +3445,18 @@
           })
         : [];
 
+      const heavyImages = state.data.images.filter((i) => (Number(i.sizeBytes) || 0) > 350 * 1024);
+
       viewport.innerHTML = `
         <div class="view-head">
           <div>
             <h1>Site Images by Page &amp; Section</h1>
             <p>Each slot below shows the exact page and section where your Cloudflare R2 photo appears (<span class="tabular">${linkedStandardCount}/${totalStandard}</span> slots linked).</p>
           </div>
-          <button type="button" class="btn btn-primary" id="uploadR2ImageBtn">Upload Image to R2</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            ${heavyImages.length ? `<button type="button" class="btn btn-secondary" id="optimizeHeavyBtn">Optimize ${heavyImages.length} Heavy Image${heavyImages.length === 1 ? "" : "s"}</button>` : ""}
+            <button type="button" class="btn btn-primary" id="uploadR2ImageBtn">Upload Image to R2</button>
+          </div>
         </div>
 
         <div class="r2-banner ${state.r2Health.configured ? "" : "warn"}">
@@ -3592,6 +3648,67 @@
           </div>
         `}
       `;
+
+      const optBtn = document.getElementById("optimizeHeavyBtn");
+      if (optBtn) {
+        optBtn.addEventListener("click", async () => {
+          const targets = state.data.images.filter((i) => (Number(i.sizeBytes) || 0) > 350 * 1024);
+          if (!targets.length) return;
+          optBtn.disabled = true;
+          let done = 0;
+          let savedBytes = 0;
+          for (const item of targets) {
+            optBtn.textContent = `Optimizing ${done + 1}/${targets.length}...`;
+            try {
+              const resp = await fetch(item.url);
+              if (!resp.ok) continue;
+              const blob = await resp.blob();
+              const uploaded = await uploadFileToR2(
+                new File([blob], `${item.key || "image"}.jpg`, { type: item.contentType || blob.type || "image/jpeg" }),
+                item.key
+              );
+              if (uploaded.sizeBytes >= (item.sizeBytes || blob.size)) {
+                await deleteR2Object(uploaded.r2Key).catch(() => {});
+                done++;
+                continue;
+              }
+              const oldR2Key = item.r2Key;
+              const nextPayload = sanitizeSiteImagePayload({
+                ...item,
+                r2Key: uploaded.r2Key,
+                url: uploaded.url,
+                contentType: uploaded.contentType,
+                sizeBytes: uploaded.sizeBytes,
+              });
+              await setDoc(doc(db, "siteImages", item.id), nextPayload);
+              upsertLocalItem(state.data.images, item.id, nextPayload);
+              const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === item.key);
+              if (slotMeta?.galleryId) {
+                const galPayload = sanitizeGalleryPayload({
+                  code: slotMeta.galleryId,
+                  slot: slotMeta.gallerySlot,
+                  caption: item.label || "Gallery Photo",
+                  alt: item.alt || "Vireya Ceylon gallery photograph",
+                  url: uploaded.url,
+                  status: item.status || "Published",
+                });
+                await setDoc(doc(db, "gallery", slotMeta.galleryId), galPayload).catch(() => {});
+                upsertLocalItem(state.data.gallery, slotMeta.galleryId, galPayload);
+              }
+              if (oldR2Key && oldR2Key !== uploaded.r2Key) {
+                await deleteR2Object(oldR2Key).catch(() => {});
+              }
+              savedBytes += Math.max(0, (item.sizeBytes || blob.size) - uploaded.sizeBytes);
+            } catch {
+              // continue optimizing remaining images
+            }
+            done++;
+          }
+          renderInPlace();
+          const savedMb = (savedBytes / (1024 * 1024)).toFixed(1);
+          showToast(`Optimized ${done} images (saved ${savedMb} MB for visitors)`);
+        });
+      }
 
       document.getElementById("uploadR2ImageBtn").addEventListener("click", () => {
         const firstSectionSlot = state.imgFilter !== "All"

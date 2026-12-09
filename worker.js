@@ -4,19 +4,24 @@ import {
   MAX_IMAGE_BYTES,
   buildR2Key,
   detectVerifiedImageType,
+  fetchPublishedSiteManifest,
   sanitizeR2Key,
   verifyFirebaseAdminRequest,
 } from "./r2-auth.js";
 import { getR2S3ConfigFromEnv, r2S3Request } from "./r2-s3.js";
 
-function jsonResponse(payload, status = 200) {
+function jsonResponse(payload, status = 200, cacheControl = "no-store") {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
+      "Cache-Control": cacheControl,
     },
   });
+}
+
+function getEdgeCache() {
+  return typeof caches !== "undefined" && caches.default ? caches.default : null;
 }
 
 function getStorageBackend(env) {
@@ -34,9 +39,10 @@ function getStorageBackend(env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const pathname = url.pathname;
+    const edgeCache = getEdgeCache();
 
     // 1. R2 Health Check
     if (pathname === "/api/r2/health" && request.method === "GET") {
@@ -48,7 +54,28 @@ export default {
       });
     }
 
-    // 2. Single Image Serving Route: GET /r2/<key>
+    // 1b. Fast Edge-Cached Site Media & Text Manifest
+    if (pathname === "/api/r2/manifest" && request.method === "GET") {
+      const manifestCacheKey = new Request(`${url.origin}/api/r2/manifest`, { method: "GET" });
+      if (edgeCache) {
+        const cachedManifest = await edgeCache.match(manifestCacheKey);
+        if (cachedManifest) {
+          return cachedManifest;
+        }
+      }
+      const manifest = await fetchPublishedSiteManifest(firebaseConfig);
+      const response = jsonResponse(
+        manifest,
+        200,
+        "public, max-age=10, s-maxage=30, stale-while-revalidate=300"
+      );
+      if (edgeCache && ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(edgeCache.put(manifestCacheKey, response.clone()));
+      }
+      return response;
+    }
+
+    // 2. Single Image Serving Route: GET /r2/<key> (Edge-Cached)
     if (pathname === "/r2" || pathname.startsWith("/r2/")) {
       if (request.method !== "GET" && request.method !== "HEAD") {
         return new Response("Method not allowed", { status: 405 });
@@ -63,6 +90,27 @@ export default {
       if (!key) {
         return new Response("Invalid media key", { status: 400 });
       }
+
+      const r2CacheKey = new Request(`${url.origin}/r2/${key}`, { method: "GET" });
+      const ifNoneMatch = request.headers.get("if-none-match");
+
+      if (edgeCache && request.method === "GET") {
+        const cached = await edgeCache.match(r2CacheKey);
+        if (cached) {
+          const cachedEtag = cached.headers.get("etag");
+          if (ifNoneMatch && cachedEtag && ifNoneMatch === cachedEtag) {
+            return new Response(null, {
+              status: 304,
+              headers: {
+                ETag: cachedEtag,
+                "Cache-Control": "public, max-age=31536000, immutable",
+              },
+            });
+          }
+          return cached;
+        }
+      }
+
       const backend = getStorageBackend(env);
       if (!backend) {
         return new Response("Cloudflare R2 storage is not configured", { status: 503 });
@@ -75,14 +123,26 @@ export default {
         }
         const headers = new Headers();
         obj.writeHttpMetadata(headers);
-        headers.set("etag", obj.httpEtag);
+        headers.set("ETag", obj.httpEtag);
+        if (typeof obj.size === "number") {
+          headers.set("Content-Length", String(obj.size));
+        }
         headers.set("Cache-Control", "public, max-age=31536000, immutable");
         headers.set("X-Content-Type-Options", "nosniff");
         headers.set("Content-Security-Policy", "default-src 'none'");
-        return new Response(request.method === "HEAD" ? null : obj.body, {
+
+        if (ifNoneMatch && ifNoneMatch === obj.httpEtag) {
+          return new Response(null, { status: 304, headers });
+        }
+
+        const response = new Response(request.method === "HEAD" ? null : obj.body, {
           status: 200,
           headers,
         });
+        if (edgeCache && request.method === "GET" && ctx && typeof ctx.waitUntil === "function") {
+          ctx.waitUntil(edgeCache.put(r2CacheKey, response.clone()));
+        }
+        return response;
       }
 
       const s3Res = await r2S3Request({
@@ -99,13 +159,24 @@ export default {
       headers.set("Content-Type", s3Res.headers.get("content-type") || "application/octet-stream");
       const etag = s3Res.headers.get("etag");
       if (etag) headers.set("ETag", etag);
+      const len = s3Res.headers.get("content-length");
+      if (len) headers.set("Content-Length", len);
       headers.set("Cache-Control", "public, max-age=31536000, immutable");
       headers.set("X-Content-Type-Options", "nosniff");
       headers.set("Content-Security-Policy", "default-src 'none'");
-      return new Response(request.method === "HEAD" ? null : s3Res.body, {
+
+      if (ifNoneMatch && etag && ifNoneMatch === etag) {
+        return new Response(null, { status: 304, headers });
+      }
+
+      const response = new Response(request.method === "HEAD" ? null : s3Res.body, {
         status: 200,
         headers,
       });
+      if (edgeCache && request.method === "GET" && ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(edgeCache.put(r2CacheKey, response.clone()));
+      }
+      return response;
     }
 
     // 3. Admin-Authenticated Direct Upload to R2: POST /api/r2/upload
@@ -139,7 +210,10 @@ export default {
 
       if (backend.type === "binding") {
         await backend.bucket.put(r2Key, rawBuf, {
-          httpMetadata: { contentType: verifiedType },
+          httpMetadata: {
+            contentType: verifiedType,
+            cacheControl: "public, max-age=31536000, immutable",
+          },
         });
       } else {
         const s3Res = await r2S3Request({
@@ -152,6 +226,10 @@ export default {
         if (!s3Res.ok) {
           return jsonResponse({ error: `R2 upload failed (${s3Res.status})` }, 502);
         }
+      }
+
+      if (edgeCache && ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(edgeCache.delete(new Request(`${url.origin}/api/r2/manifest`, { method: "GET" })));
       }
 
       return jsonResponse({
@@ -192,6 +270,15 @@ export default {
         if (!s3Res.ok && s3Res.status !== 404) {
           return jsonResponse({ error: `R2 delete failed (${s3Res.status})` }, 502);
         }
+      }
+
+      if (edgeCache && ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(
+          Promise.all([
+            edgeCache.delete(new Request(`${url.origin}/r2/${key}`, { method: "GET" })),
+            edgeCache.delete(new Request(`${url.origin}/api/r2/manifest`, { method: "GET" })),
+          ])
+        );
       }
 
       return jsonResponse({ ok: true, r2Key: key });

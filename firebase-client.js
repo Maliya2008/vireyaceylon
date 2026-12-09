@@ -77,10 +77,6 @@ export async function testConnection() {
   }
 }
 
-if (typeof window !== "undefined") {
-  testConnection();
-}
-
 export async function signInWithGoogle() {
   return signInWithPopup(auth, googleProvider);
 }
