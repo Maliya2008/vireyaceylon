@@ -38,8 +38,8 @@ const PORT = 3000;
 const HOST = "0.0.0.0";
 
 const ALLOWED_WIDTH_BUCKETS = [480, 720, 1000, 1440];
-const R2_CACHE_MAX_BYTES = 96 * 1024 * 1024;
-const R2_CACHE_MAX_ITEMS = 160;
+const R2_CACHE_MAX_BYTES = 48 * 1024 * 1024;
+const R2_CACHE_MAX_ITEMS = 80;
 const r2MemoryCache = new Map();
 let r2MemoryCacheBytes = 0;
 const inFlightR2Fetches = new Map();
@@ -569,16 +569,39 @@ function hydrateHtmlWithManifest(rawHtml, manifest, heroImageKey) {
 
     const contextStart = Math.max(0, offset - 180);
     const contextSlice = rawHtml.slice(contextStart, offset);
+    const isHeroImage =
+      (contextSlice && contextSlice.includes("hero-bg")) ||
+      /\bfetchpriority="high"/i.test(attrs);
     const targetW = inferImageWidthForKey(key, contextSlice);
     const sizedUrl = `${entry.url}?w=${targetW}`;
 
     let updatedAttrs = attrs;
-    if (/\bsrc="/i.test(updatedAttrs)) {
-      updatedAttrs = updatedAttrs.replace(/\bsrc="[^"]*"/i, `src="${escapeHtmlAttr(sizedUrl)}"`);
+    if (isHeroImage) {
+      if (/\bsrc="/i.test(updatedAttrs)) {
+        updatedAttrs = updatedAttrs.replace(/\bsrc="[^"]*"/i, `src="${escapeHtmlAttr(sizedUrl)}"`);
+      } else {
+        updatedAttrs += ` src="${escapeHtmlAttr(sizedUrl)}"`;
+      }
     } else {
-      updatedAttrs += ` src="${escapeHtmlAttr(sizedUrl)}"`;
+      updatedAttrs = updatedAttrs.replace(/\s*\bsrc="[^"]*"/gi, "");
+      if (/\bdata-deferred-src="/i.test(updatedAttrs)) {
+        updatedAttrs = updatedAttrs.replace(
+          /\bdata-deferred-src="[^"]*"/i,
+          `data-deferred-src="${escapeHtmlAttr(sizedUrl)}"`
+        );
+      } else {
+        updatedAttrs += ` data-deferred-src="${escapeHtmlAttr(sizedUrl)}"`;
+      }
+      if (!/\bdata-img-state="/i.test(updatedAttrs)) {
+        updatedAttrs += ` data-img-state="pending"`;
+      }
     }
-    if (!/\bdata-r2-raw="/i.test(updatedAttrs)) {
+    if (/\bdata-r2-raw="/i.test(updatedAttrs)) {
+      updatedAttrs = updatedAttrs.replace(
+        /\bdata-r2-raw="[^"]*"/i,
+        `data-r2-raw="${escapeHtmlAttr(entry.url)}"`
+      );
+    } else {
       updatedAttrs += ` data-r2-raw="${escapeHtmlAttr(entry.url)}"`;
     }
     if (entry.alt && /\balt="[^"]*"/i.test(updatedAttrs)) {
@@ -627,7 +650,7 @@ async function prewarmSiteAssets() {
   } catch {
     return;
   }
-  if (!s3 || !manifest) return;
+  if (!s3 || !manifest || !sharpFn) return;
 
   const jobs = new Map();
   const enqueue = (rawUrl, w) => {

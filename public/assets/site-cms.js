@@ -65,16 +65,33 @@ function applyImageToElement(imgEl, url, altText, captionText) {
   if (!imgEl || !isValidR2ImageRoute(url)) return false;
   const rawUrl = stripQuery(url);
   const currentSrc = imgEl.getAttribute("src") || "";
-  const alreadyHydratedSameRaw =
-    imgEl.dataset.r2Raw === rawUrl && currentSrc && stripQuery(currentSrc) === rawUrl;
-  const sizedUrl = alreadyHydratedSameRaw ? currentSrc : `${rawUrl}?w=${getTargetWidthForImg(imgEl)}`;
+  const currentDeferred = imgEl.dataset.deferredSrc || "";
+  const alreadyBoundSameRaw =
+    imgEl.dataset.r2Raw === rawUrl &&
+    ((currentSrc && (currentSrc.startsWith("blob:") || stripQuery(currentSrc) === rawUrl)) ||
+      (currentDeferred && stripQuery(currentDeferred) === rawUrl));
 
-  if (!imgEl.getAttribute("decoding")) imgEl.decoding = "async";
-  if (!alreadyHydratedSameRaw && (imgEl.dataset.r2Raw !== rawUrl || currentSrc !== sizedUrl)) {
-    imgEl.dataset.r2Raw = rawUrl;
-    imgEl.src = sizedUrl;
-  }
+  const sizedUrl =
+    alreadyBoundSameRaw && (currentDeferred || currentSrc)
+      ? currentDeferred || currentSrc
+      : `${rawUrl}?w=${getTargetWidthForImg(imgEl)}`;
+
   if (altText && imgEl.alt !== altText) imgEl.alt = altText;
+
+  const isHeroImg = Boolean(imgEl.closest(".hero-bg")) || imgEl.getAttribute("fetchpriority") === "high";
+  if (!alreadyBoundSameRaw) {
+    imgEl.dataset.r2Raw = rawUrl;
+    if (isHeroImg) {
+      imgEl.decoding = "async";
+      imgEl.src = sizedUrl;
+    } else if (typeof window.__vireyaEnqueueImage === "function") {
+      window.__vireyaEnqueueImage(imgEl, sizedUrl);
+    } else {
+      imgEl.decoding = "async";
+      imgEl.src = sizedUrl;
+    }
+  }
+
   const bento = imgEl.closest(".bento-item");
   if (bento) {
     if (bento.getAttribute("data-src") !== sizedUrl) {
@@ -227,9 +244,8 @@ async function hydrateSiteContentFromFirestore() {
       handleFirestoreError(err, OperationType.LIST, "gallery");
     }
   }
-
-  if (textLayoutChanged && typeof window.ScrollTrigger !== "undefined") {
-    requestAnimationFrame(() => window.ScrollTrigger.refresh());
+  if (textLayoutChanged && typeof window.__vireyaKickImageQueue === "function") {
+    requestAnimationFrame(() => window.__vireyaKickImageQueue());
   }
 }
 
