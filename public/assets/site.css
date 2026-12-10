@@ -119,7 +119,6 @@ section {
   transition: transform 0.35s var(--ease), background 0.35s ease,
     color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
   white-space: nowrap;
-  will-change: transform;
 }
 
 .btn:hover {
@@ -183,9 +182,9 @@ section {
   border-radius: 0;
   border: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(18, 24, 19, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: transform 0.38s var(--ease), opacity 0.32s ease,
     background 0.45s ease, color 0.45s ease,
     box-shadow 0.45s ease, border-color 0.45s ease;
@@ -198,7 +197,9 @@ section {
 }
 
 .nav.scrolled {
-  background: rgba(248, 246, 240, 0.94);
+  background: rgba(248, 246, 240, 0.97);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   color: var(--charcoal);
   border-bottom-color: rgba(23, 24, 22, 0.08);
   box-shadow: var(--shadow-md);
@@ -354,10 +355,6 @@ section {
   overflow: hidden;
 }
 
-img[data-image-key] {
-  transition: opacity 0.28s ease;
-}
-
 img[data-image-key]:not([src]),
 img[data-image-key][src=""] {
   opacity: 0;
@@ -382,12 +379,9 @@ img[data-image-key][src=""] {
 
 .hero-bg img {
   width: 100%;
-  height: 118%;
-  transform: translateY(-4%);
+  height: 100%;
   object-fit: cover;
   object-position: center 42%;
-  filter: brightness(1.12) contrast(1.08) saturate(1.16);
-  will-change: transform;
 }
 
 .hero-overlay {
@@ -2199,6 +2193,16 @@ a.contact-detail:hover {
     border-radius: 0;
     padding: 8px 16px;
     min-height: 52px;
+    background: rgba(20, 26, 21, 0.72);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .hero-label,
+  .scroll-chip,
+  .subpage-hero .filter-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .nav-logo {
@@ -2225,9 +2229,9 @@ a.contact-detail:hover {
     left: 0;
     right: 0;
     z-index: 950;
-    background: rgba(248, 246, 240, 0.94);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(248, 246, 240, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-top: 1px solid rgba(23, 24, 22, 0.09);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     height: calc(58px + env(safe-area-inset-bottom, 0px));

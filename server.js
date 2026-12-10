@@ -26,6 +26,9 @@ let sharpFn = null;
 try {
   const sharpMod = await import("sharp");
   sharpFn = sharpMod.default;
+  if (sharpFn && typeof sharpFn.concurrency === "function") {
+    sharpFn.concurrency(2);
+  }
 } catch {
   sharpFn = null;
 }
@@ -65,12 +68,14 @@ function getDiskCachePaths(cacheKey) {
   };
 }
 
-function readDiskCacheEntry(cacheKey) {
+async function readDiskCacheEntry(cacheKey) {
   try {
     const { dataPath, metaPath } = getDiskCachePaths(cacheKey);
-    if (!fs.existsSync(dataPath) || !fs.existsSync(metaPath)) return null;
-    const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
-    const buffer = fs.readFileSync(dataPath);
+    const [metaRaw, buffer] = await Promise.all([
+      fs.promises.readFile(metaPath, "utf8"),
+      fs.promises.readFile(dataPath),
+    ]);
+    const meta = JSON.parse(metaRaw);
     if (!buffer.byteLength || !meta || !meta.contentType) return null;
     return {
       buffer,
@@ -84,26 +89,22 @@ function readDiskCacheEntry(cacheKey) {
 
 function writeDiskCacheEntry(cacheKey, entry) {
   if (!entry || !entry.buffer || entry.buffer.byteLength > 12 * 1024 * 1024) return;
-  try {
-    const { dataPath, metaPath } = getDiskCachePaths(cacheKey);
-    fs.writeFileSync(dataPath, entry.buffer);
-    fs.writeFileSync(
-      metaPath,
-      JSON.stringify({ contentType: entry.contentType, etag: entry.etag })
-    );
-  } catch {
-    // Non-fatal disk write error
-  }
+  const { dataPath, metaPath } = getDiskCachePaths(cacheKey);
+  const metaJson = JSON.stringify({ contentType: entry.contentType, etag: entry.etag });
+  Promise.all([
+    fs.promises.writeFile(dataPath, entry.buffer),
+    fs.promises.writeFile(metaPath, metaJson),
+  ]).catch(() => {});
 }
 
-function getCachedR2Entry(cacheKey) {
+async function getCachedR2Entry(cacheKey) {
   const entry = r2MemoryCache.get(cacheKey);
   if (entry) {
     r2MemoryCache.delete(cacheKey);
     r2MemoryCache.set(cacheKey, entry);
     return entry;
   }
-  const diskEntry = readDiskCacheEntry(cacheKey);
+  const diskEntry = await readDiskCacheEntry(cacheKey);
   if (diskEntry) {
     setCachedR2Entry(cacheKey, diskEntry, false);
     return diskEntry;
@@ -156,7 +157,7 @@ function evictR2CacheForKey(r2Key) {
 
 async function fetchOriginalR2Object(s3, key) {
   const rawCacheKey = `${key}::orig`;
-  const cachedRaw = getCachedR2Entry(rawCacheKey);
+  const cachedRaw = await getCachedR2Entry(rawCacheKey);
   if (cachedRaw) return cachedRaw;
 
   if (inFlightR2Fetches.has(rawCacheKey)) {
@@ -196,7 +197,7 @@ async function getOptimizedR2Asset(s3, key, targetWidth) {
     return fetchOriginalR2Object(s3, key);
   }
   const optCacheKey = `${key}::w=${targetWidth}`;
-  const cachedOpt = getCachedR2Entry(optCacheKey);
+  const cachedOpt = await getCachedR2Entry(optCacheKey);
   if (cachedOpt) return cachedOpt;
 
   if (inFlightR2Fetches.has(optCacheKey)) {
@@ -209,7 +210,7 @@ async function getOptimizedR2Asset(s3, key, targetWidth) {
       const optimizedBuf = await sharpFn(rawEntry.buffer)
         .rotate()
         .resize({ width: targetWidth, withoutEnlargement: true })
-        .webp({ quality: 74, alphaQuality: 80, effort: 4 })
+        .webp({ quality: 74, alphaQuality: 80, effort: 2 })
         .toBuffer();
 
       const useOptimized =
@@ -301,7 +302,7 @@ app.use("/r2", async (req, res) => {
 
   try {
     if (req.method === "HEAD" && !targetWidth) {
-      const cached = getCachedR2Entry(`${key}::orig`);
+      const cached = await getCachedR2Entry(`${key}::orig`);
       if (cached) {
         res.setHeader("Content-Type", cached.contentType);
         res.setHeader("ETag", cached.etag);
@@ -652,12 +653,14 @@ async function prewarmSiteAssets() {
   }
 
   const jobList = Array.from(jobs.values());
-  const concurrency = 4;
-  for (let i = 0; i < jobList.length; i += concurrency) {
-    const batch = jobList.slice(i, i + concurrency);
-    await Promise.allSettled(
-      batch.map((job) => getOptimizedR2Asset(s3, job.key, job.w))
-    );
+  for (let i = 0; i < jobList.length; i++) {
+    const job = jobList[i];
+    try {
+      await getOptimizedR2Asset(s3, job.key, job.w);
+    } catch {
+      // Non-fatal prewarm failure
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
   }
 }
 

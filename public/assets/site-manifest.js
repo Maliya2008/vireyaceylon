@@ -13,17 +13,19 @@
 
   function getTargetWidthForImg(imgEl) {
     if (!imgEl) return 720;
-    if (imgEl.closest(".hero-bg")) return 1440;
+    var isCompactViewport = typeof window !== "undefined" && window.innerWidth <= 640;
+    if (imgEl.closest(".hero-bg")) return isCompactViewport ? 720 : 1440;
     if (
       imgEl.closest(".signature-image") ||
       imgEl.closest(".luxury-img") ||
       imgEl.closest(".why-image") ||
       imgEl.classList.contains("vision-img-main")
     ) {
-      return 1000;
+      return isCompactViewport ? 720 : 1000;
     }
     var bento = imgEl.closest(".bento-item");
     if (bento) {
+      if (isCompactViewport) return 480;
       if (
         bento.classList.contains("bento-a") ||
         bento.classList.contains("bento-b") ||
@@ -35,7 +37,7 @@
       }
       return 480;
     }
-    return 720;
+    return isCompactViewport ? 480 : 720;
   }
 
   function buildSizedUrl(imgEl, rawUrl) {
@@ -66,17 +68,26 @@
   function applyImg(imgEl, url, altText, captionText) {
     if (!imgEl || !isValidR2(url)) return;
     var rawUrl = stripQuery(url);
-    var sizedUrl = buildSizedUrl(imgEl, rawUrl);
+    var currentSrc = imgEl.getAttribute("src") || "";
+    var alreadyHydratedSameRaw =
+      imgEl.dataset.r2Raw === rawUrl && currentSrc && stripQuery(currentSrc) === rawUrl;
+    var sizedUrl = alreadyHydratedSameRaw ? currentSrc : buildSizedUrl(imgEl, rawUrl);
+
     if (!imgEl.getAttribute("decoding")) imgEl.decoding = "async";
-    if (imgEl.dataset.r2Raw !== rawUrl || imgEl.getAttribute("src") !== sizedUrl) {
+    if (!alreadyHydratedSameRaw && (imgEl.dataset.r2Raw !== rawUrl || currentSrc !== sizedUrl)) {
       imgEl.dataset.r2Raw = rawUrl;
       imgEl.src = sizedUrl;
     }
     if (altText && imgEl.alt !== altText) imgEl.alt = altText;
     var bento = imgEl.closest(".bento-item");
     if (bento) {
-      bento.setAttribute("data-src", sizedUrl);
-      bento.setAttribute("data-full-src", rawUrl + "?w=1440");
+      if (bento.getAttribute("data-src") !== sizedUrl) {
+        bento.setAttribute("data-src", sizedUrl);
+      }
+      var fullUrl = rawUrl + "?w=1440";
+      if (bento.getAttribute("data-full-src") !== fullUrl) {
+        bento.setAttribute("data-full-src", fullUrl);
+      }
       var isGeneric = !captionText || /^(gallery photo|slot\s+[a-z0-9]+|gallery\s+[0-9]+)$/i.test(captionText.trim());
       bento.setAttribute("data-caption", isGeneric ? "" : captionText);
       var mobCap = bento.querySelector(".bento-caption-mobile");
@@ -96,30 +107,6 @@
     link.href = url;
     if (highPriority) link.setAttribute("fetchpriority", "high");
     document.head.appendChild(link);
-  }
-
-  function warmBelowFoldImages() {
-    var lazyImgs = Array.from(document.querySelectorAll('img[data-image-key][loading="lazy"]'));
-    if (!lazyImgs.length) return;
-    var idx = 0;
-    function step() {
-      var count = 0;
-      while (idx < lazyImgs.length && count < 3) {
-        var img = lazyImgs[idx++];
-        if (!img.complete) {
-          img.setAttribute("loading", "eager");
-          count++;
-        }
-      }
-      if (idx < lazyImgs.length) {
-        setTimeout(step, 80);
-      }
-    }
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(step, { timeout: 600 });
-    } else {
-      setTimeout(step, 180);
-    }
   }
 
   window.__applyVireyaManifest = function (manifest) {
@@ -173,11 +160,13 @@
 
   function bootWithManifest(manifest) {
     if (!manifest) return null;
-    if (Array.isArray(manifest.preload)) {
-      manifest.preload.forEach(function (url, idx) {
-        var sized = stripQuery(url) + (idx === 0 ? "?w=1440" : "?w=720");
-        preloadUrl(sized, idx === 0);
-      });
+    if (
+      !window.__VIREYA_INITIAL_MANIFEST__ &&
+      Array.isArray(manifest.preload) &&
+      manifest.preload[0]
+    ) {
+      var heroWidth = typeof window !== "undefined" && window.innerWidth <= 640 ? 720 : 1440;
+      preloadUrl(stripQuery(manifest.preload[0]) + "?w=" + heroWidth, true);
     }
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
@@ -185,11 +174,6 @@
       }, { once: true });
     } else {
       window.__applyVireyaManifest(manifest);
-    }
-    if (document.readyState === "complete") {
-      warmBelowFoldImages();
-    } else {
-      window.addEventListener("load", warmBelowFoldImages, { once: true });
     }
     return manifest;
   }

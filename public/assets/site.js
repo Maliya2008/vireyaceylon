@@ -63,32 +63,36 @@
     handleNavScroll(window.scrollY);
 
     /* ----------------------------------------------------------
-       SMOOTH SCROLLING (LENIS + GSAP SYNC)
+       SMOOTH SCROLLING (DESKTOP POINTER ONLY — NATIVE ON TOUCH)
        ---------------------------------------------------------- */
     var lenis = null;
-    if (typeof Lenis !== "undefined") {
+    var prefersReducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var useLenisDesktop =
+      typeof Lenis !== "undefined" &&
+      !prefersReducedMotion &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: fine)").matches &&
+      window.innerWidth > 1024;
+
+    if (useLenisDesktop) {
       lenis = new Lenis({
-        duration: 1.05,
+        duration: 0.95,
         easing: function (t) {
           return Math.min(1, 1.001 - Math.pow(2, -10 * t));
         },
         smoothWheel: true,
-        wheelMultiplier: 0.95,
-        touchMultiplier: 1.4,
+        wheelMultiplier: 1,
       });
 
       lenis.on("scroll", function (e) {
         handleNavScroll(e && typeof e.scroll === "number" ? e.scroll : window.scrollY);
-        if (typeof ScrollTrigger !== "undefined") {
-          ScrollTrigger.update();
-        }
       });
 
       if (typeof gsap !== "undefined") {
         gsap.ticker.add(function (time) {
           lenis.raf(time * 1000);
         });
-        gsap.ticker.lagSmoothing(0);
       } else {
         (function rafLoop(time) {
           lenis.raf(time);
@@ -96,9 +100,19 @@
         })(0);
       }
     } else {
-      window.addEventListener("scroll", function () {
-        handleNavScroll(window.scrollY);
-      }, { passive: true });
+      var navScrollTicking = false;
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (navScrollTicking) return;
+          navScrollTicking = true;
+          requestAnimationFrame(function () {
+            navScrollTicking = false;
+            handleNavScroll(window.scrollY);
+          });
+        },
+        { passive: true }
+      );
     }
 
     /* ----------------------------------------------------------
@@ -326,11 +340,14 @@
     }
 
     /* ----------------------------------------------------------
-       LEAFLET MAP
+       LEAFLET MAP (LAZY INIT WHEN NEAR VIEWPORT)
        ---------------------------------------------------------- */
+    var mapInitialized = false;
     function initMap() {
+      if (mapInitialized) return;
       var mapContainer = document.getElementById("map");
       if (!mapContainer || typeof L === "undefined") return;
+      mapInitialized = true;
 
       var map = L.map("map", {
         scrollWheelZoom: false,
@@ -379,7 +396,23 @@
     }
 
     try {
-      initMap();
+      var mapEl = document.getElementById("map");
+      if (mapEl) {
+        if ("IntersectionObserver" in window) {
+          var mapObserver = new IntersectionObserver(
+            function (entries) {
+              if (entries.some(function (entry) { return entry.isIntersecting; })) {
+                mapObserver.disconnect();
+                initMap();
+              }
+            },
+            { rootMargin: "450px 0px" }
+          );
+          mapObserver.observe(mapEl);
+        } else {
+          initMap();
+        }
+      }
     } catch (err) {
       console.warn("Map initialization skipped:", err);
     }
@@ -402,9 +435,9 @@
     });
 
     /* ----------------------------------------------------------
-       SITE-WIDE GSAP ANIMATIONS
+       SITE-WIDE GSAP ANIMATIONS (LIGHTWEIGHT COMPOSITOR REVEALS)
        ---------------------------------------------------------- */
-    if (typeof gsap !== "undefined") {
+    if (typeof gsap !== "undefined" && !prefersReducedMotion) {
       var hasScrollTrigger = typeof ScrollTrigger !== "undefined";
       if (hasScrollTrigger) {
         gsap.registerPlugin(ScrollTrigger);
@@ -421,8 +454,8 @@
 
         var vars = Object.assign(
           {
-            duration: 0.75,
-            ease: "power3.out",
+            duration: 0.6,
+            ease: "power2.out",
             clearProps: "transform,opacity,transition",
           },
           fromVars
@@ -431,7 +464,7 @@
         if (hasScrollTrigger) {
           vars.scrollTrigger = {
             trigger: triggerEl || els[0],
-            start: startPos || "top 88%",
+            start: startPos || "top 90%",
             once: true,
           };
         }
@@ -446,165 +479,112 @@
       gsap.set(heroBtnEls, { transition: "none" });
 
       var heroTl = gsap.timeline({
-        defaults: { ease: "power3.out" },
+        defaults: { ease: "power2.out" },
       });
 
-      if (document.querySelector(".hero-bg img")) {
-        heroTl.fromTo(
-          ".hero-bg img",
-          { scale: 1.12 },
-          { scale: 1, duration: 1.6, ease: "power2.out" },
-          0
-        );
-      }
       if (heroNavEls.length) {
         heroTl.from(
           heroNavEls,
           {
-            y: -16,
+            y: -12,
             opacity: 0,
-            duration: 0.65,
-            stagger: 0.05,
+            duration: 0.5,
+            stagger: 0.04,
             clearProps: "transform,opacity,transition",
           },
-          0.05
+          0.02
         );
       }
       if (document.querySelector(".hero-label")) {
         heroTl.from(
           ".hero-label",
-          { y: 30, opacity: 0, duration: 0.8, clearProps: "transform,opacity" },
-          0.15
+          { y: 20, opacity: 0, duration: 0.6, clearProps: "transform,opacity" },
+          0.08
         );
       }
       if (document.querySelector(".hero h1, .subpage-hero h1")) {
         heroTl.from(
           ".hero h1, .subpage-hero h1",
-          { y: 56, opacity: 0, duration: 1.05, clearProps: "transform,opacity" },
-          0.28
+          { y: 34, opacity: 0, duration: 0.75, clearProps: "transform,opacity" },
+          0.16
         );
       }
       if (document.querySelector(".hero p, .subpage-hero p")) {
         heroTl.from(
           ".hero p, .subpage-hero p",
-          { y: 34, opacity: 0, duration: 0.9, clearProps: "transform,opacity" },
-          0.46
+          { y: 24, opacity: 0, duration: 0.65, clearProps: "transform,opacity" },
+          0.26
         );
       }
       if (heroBtnEls.length) {
         heroTl.from(
           heroBtnEls,
           {
-            y: 26,
+            y: 18,
             opacity: 0,
-            duration: 0.8,
-            stagger: 0.14,
+            duration: 0.6,
+            stagger: 0.1,
             clearProps: "transform,opacity,transition",
           },
-          0.62
+          0.34
         );
-      }
-      if (document.querySelector(".scroll-chip")) {
-        heroTl.from(
-          ".scroll-chip",
-          { y: 18, opacity: 0, duration: 0.75, clearProps: "transform,opacity" },
-          0.78
-        );
-        gsap.to(".scroll-chip .dot", {
-          y: 4,
-          duration: 1.4,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
       }
 
       if (hasScrollTrigger) {
-        if (heroSection && document.querySelector(".hero-bg img")) {
-          gsap.fromTo(
-            ".hero-bg img",
-            { yPercent: -4 },
-            {
-              yPercent: 14,
-              ease: "none",
-              scrollTrigger: {
-                trigger: heroSection,
-                start: "top top",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
-        }
+        animateOnScroll(".floating-strip", { y: 28, opacity: 0, duration: 0.65 }, ".floating-strip", "top 95%");
+        animateOnScroll(".floating-strip .strip-item", { y: 20, opacity: 0, duration: 0.55, stagger: 0.1 }, ".floating-strip", "top 95%");
 
-        animateOnScroll(".floating-strip", { y: 48, opacity: 0, duration: 0.9, delay: 0.15 }, ".floating-strip", "top 96%");
-        animateOnScroll(".floating-strip .strip-item", { y: 32, opacity: 0, duration: 0.8, stagger: 0.14, delay: 0.25 }, ".floating-strip", "top 96%");
+        animateOnScroll(".vision-img-main", { y: 32, opacity: 0, duration: 0.7 }, ".vision-images", "top 88%");
+        animateOnScroll(".vision-img-accent", { y: 28, opacity: 0, duration: 0.7, delay: 0.1 }, ".vision-images", "top 88%");
+        animateOnScroll(".vision-badge", { y: 20, opacity: 0, duration: 0.6, delay: 0.18 }, ".vision-images", "top 88%");
+        animateOnScroll(".vision-content > .eyebrow, .vision-content > h2, .vision-block", { y: 24, opacity: 0, duration: 0.65, stagger: 0.1 }, ".vision-content", "top 88%");
 
-        animateOnScroll(".vision-img-main", { y: 56, scale: 0.93, opacity: 0, duration: 1.0 }, ".vision-images", "top 85%");
-        animateOnScroll(".vision-img-accent", { x: isDesktop ? 42 : 0, y: 52, scale: 0.92, opacity: 0, duration: 1.0, delay: 0.14 }, ".vision-images", "top 85%");
-        animateOnScroll(".vision-badge", { y: 28, scale: 0.82, opacity: 0, duration: 0.8, delay: 0.28, ease: "back.out(1.5)" }, ".vision-images", "top 85%");
-        animateOnScroll(".vision-content > .eyebrow, .vision-content > h2, .vision-block", { y: 40, opacity: 0, duration: 0.9, stagger: 0.15 }, ".vision-content", "top 85%");
+        animateOnScroll(".why-image", { y: 28, opacity: 0, duration: 0.7 }, ".why-image", "top 88%");
+        animateOnScroll(".why-grid > div:last-child .eyebrow, .why-grid > div:last-child h2, .why-features .feature", { y: 22, opacity: 0, duration: 0.6, stagger: 0.08 }, ".why-grid > div:last-child", "top 88%");
 
-        if (isDesktop && document.querySelector(".vision-badge")) {
-          gsap.to(".vision-badge", {
-            y: -26,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".vision",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          });
-        }
+        animateOnScroll(".signature .section-head > *", { y: 24, opacity: 0, duration: 0.6, stagger: 0.08 }, ".signature .section-head", "top 88%");
+        animateOnScroll(".signature-wide", { y: 30, opacity: 0, duration: 0.7 }, ".signature-wide", "top 88%");
+        animateOnScroll(".signature-content > *", { y: 20, opacity: 0, duration: 0.55, stagger: 0.07, delay: 0.1 }, ".signature-wide", "top 88%");
 
-        animateOnScroll(".why-image", { x: isDesktop ? -48 : 0, y: 44, scale: 0.95, opacity: 0, duration: 1.0 }, ".why-image", "top 85%");
-        animateOnScroll(".why-grid > div:last-child .eyebrow, .why-grid > div:last-child h2, .why-features .feature", { x: isDesktop ? 36 : 0, y: 30, opacity: 0, duration: 0.85, stagger: 0.12 }, ".why-grid > div:last-child", "top 85%");
+        animateOnScroll(".experiences .section-head > *", { y: 24, opacity: 0, duration: 0.6, stagger: 0.08 }, ".experiences .section-head", "top 88%");
+        animateOnScroll(".experience-grid .exp-card", { y: 28, opacity: 0, duration: 0.65, stagger: 0.1 }, ".experience-grid", "top 88%");
 
-        animateOnScroll(".signature .section-head > *", { y: 36, opacity: 0, duration: 0.85, stagger: 0.11 }, ".signature .section-head", "top 88%");
-        animateOnScroll(".signature-wide", { y: 52, scale: 0.97, opacity: 0, duration: 0.95 }, ".signature-wide", "top 86%");
-        animateOnScroll(".signature-image img", { scale: 1.14, duration: 1.15 }, ".signature-wide", "top 86%");
-        animateOnScroll(".signature-content > *", { y: 28, opacity: 0, duration: 0.75, stagger: 0.09, delay: 0.16 }, ".signature-wide", "top 86%");
-
-        animateOnScroll(".experiences .section-head > *", { y: 36, opacity: 0, duration: 0.85, stagger: 0.11 }, ".experiences .section-head", "top 88%");
-        animateOnScroll(".experience-grid .exp-card", { y: 56, scale: 0.95, opacity: 0, duration: 0.9, stagger: 0.16 }, ".experience-grid", "top 88%");
-
-        animateOnScroll(".luxury .section-head > *", { y: 36, opacity: 0, duration: 0.85, stagger: 0.11 }, ".luxury .section-head", "top 88%");
+        animateOnScroll(".luxury .section-head > *", { y: 24, opacity: 0, duration: 0.6, stagger: 0.08 }, ".luxury .section-head", "top 88%");
 
         document.querySelectorAll(".luxury-row").forEach(function (row, idx) {
           var media = row.querySelector(".luxury-img");
           var bodyItems = row.querySelectorAll(".luxury-content > *");
-          var xOffset = isDesktop ? (idx % 2 === 0 ? -56 : 56) : 0;
+          var xOffset = isDesktop ? (idx % 2 === 0 ? -28 : 28) : 0;
 
           if (media) {
-            animateOnScroll(media, { x: xOffset, y: 36, scale: 0.96, opacity: 0, duration: 0.95 }, row, "top 86%");
+            animateOnScroll(media, { x: xOffset, y: 24, opacity: 0, duration: 0.65 }, row, "top 88%");
           }
           if (bodyItems.length) {
-            animateOnScroll(bodyItems, { y: 30, opacity: 0, duration: 0.8, stagger: 0.11, delay: 0.16 }, row, "top 86%");
+            animateOnScroll(bodyItems, { y: 20, opacity: 0, duration: 0.6, stagger: 0.08, delay: 0.1 }, row, "top 88%");
           }
         });
 
-        animateOnScroll(".gallery .section-head > *", { y: 28, opacity: 0, duration: 0.7, stagger: 0.09 }, ".gallery .section-head", "top 88%");
+        animateOnScroll(".gallery .section-head > *", { y: 24, opacity: 0, duration: 0.6, stagger: 0.08 }, ".gallery .section-head", "top 88%");
         animateOnScroll(
           ".bento .bento-item",
           {
-            y: 18,
+            y: 16,
             opacity: 0,
-            duration: 0.5,
-            stagger: { amount: 0.28, from: "start" },
+            duration: 0.45,
+            stagger: { amount: 0.22, from: "start" },
           },
           ".bento",
           "top 90%"
         );
 
-        animateOnScroll(".map-header > *", { y: 28, opacity: 0, duration: 0.7, stagger: 0.09 }, ".map-header", "top 88%");
-        animateOnScroll(".map-wrap", { y: 32, opacity: 0, duration: 0.75 }, ".map-wrap", "top 88%");
+        animateOnScroll(".map-header > *", { y: 22, opacity: 0, duration: 0.55, stagger: 0.08 }, ".map-header", "top 88%");
+        animateOnScroll(".map-wrap", { y: 24, opacity: 0, duration: 0.6 }, ".map-wrap", "top 88%");
 
-        animateOnScroll(".contact-info > .eyebrow, .contact-info > h2, .contact-info > p, .contact-detail", { x: isDesktop ? -26 : 0, y: 20, opacity: 0, duration: 0.7, stagger: 0.08 }, ".contact-info", "top 88%");
-        animateOnScroll(".form-card", { x: isDesktop ? 26 : 0, y: 28, opacity: 0, duration: 0.75 }, ".form-card", "top 88%");
-        animateOnScroll(".cta-band-card", { y: 28, opacity: 0, duration: 0.75 }, ".cta-band-card", "top 90%");
+        animateOnScroll(".contact-info > .eyebrow, .contact-info > h2, .contact-info > p, .contact-detail", { y: 18, opacity: 0, duration: 0.55, stagger: 0.07 }, ".contact-info", "top 88%");
+        animateOnScroll(".form-card", { y: 22, opacity: 0, duration: 0.6 }, ".form-card", "top 88%");
+        animateOnScroll(".cta-band-card", { y: 22, opacity: 0, duration: 0.6 }, ".cta-band-card", "top 90%");
 
-        animateOnScroll(".footer-top > *", { y: 24, opacity: 0, duration: 0.7, stagger: 0.09 }, ".footer", "top 94%");
+        animateOnScroll(".footer-top > *", { y: 18, opacity: 0, duration: 0.55, stagger: 0.07 }, ".footer", "top 94%");
 
         var refreshQueued = false;
         function queueScrollTriggerRefresh() {
@@ -616,7 +596,6 @@
           });
         }
 
-        window.addEventListener("load", queueScrollTriggerRefresh, { once: true });
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(queueScrollTriggerRefresh);
         }
@@ -625,7 +604,7 @@
           "resize",
           function () {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(queueScrollTriggerRefresh, 220);
+            resizeTimer = setTimeout(queueScrollTriggerRefresh, 260);
           },
           { passive: true }
         );
