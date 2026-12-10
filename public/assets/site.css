@@ -363,8 +363,8 @@ section {
   position: relative;
   min-height: 100vh;
   display: flex;
-  align-items: flex-end;
-  padding: 132px var(--pad) clamp(110px, 14vh, 160px);
+  align-items: center;
+  padding: 112px var(--pad) 148px;
   overflow: hidden;
 }
 
@@ -2480,6 +2480,7 @@ a.contact-detail:hover {
 
   .hero {
     min-height: 84svh;
+    align-items: flex-end;
     padding: 90px 20px 72px;
   }
 
