@@ -364,7 +364,7 @@ section {
   min-height: 100vh;
   display: flex;
   align-items: flex-end;
-  padding: 0 var(--pad) 18vh;
+  padding: 132px var(--pad) clamp(110px, 14vh, 160px);
   overflow: hidden;
 }
 
@@ -513,11 +513,11 @@ section#home .hero-overlay {
 }
 
 .hero h1 {
-  font-size: clamp(44px, 7vw, 96px);
+  font-size: clamp(42px, min(6.2vw, 9.5vh), 88px);
   font-weight: 700;
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: -0.03em;
-  margin: 24px 0 22px;
+  margin: 0 0 20px;
 }
 
 .subpage-hero h1 {

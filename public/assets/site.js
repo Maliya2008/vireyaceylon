@@ -541,109 +541,6 @@
       });
     }
 
-    /* ----------------------------------------------------------
-       LEAFLET MAP (ON-DEMAND LOAD WHEN NEAR VIEWPORT)
-       ---------------------------------------------------------- */
-    var mapInitialized = false;
-    var leafletAssetsPromise = null;
-
-    function loadLeafletAssets() {
-      if (typeof L !== "undefined") return Promise.resolve();
-      if (leafletAssetsPromise) return leafletAssetsPromise;
-      leafletAssetsPromise = new Promise(function (resolve, reject) {
-        if (!document.querySelector('link[href*="leaflet.css"]')) {
-          var link = document.createElement("link");
-          link.rel = "stylesheet";
-          link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-          document.head.appendChild(link);
-        }
-        var script = document.createElement("script");
-        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-        script.async = true;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.body.appendChild(script);
-      });
-      return leafletAssetsPromise;
-    }
-
-    function initMap() {
-      if (mapInitialized) return;
-      var mapContainer = document.getElementById("map");
-      if (!mapContainer) return;
-      mapInitialized = true;
-
-      loadLeafletAssets()
-        .then(function () {
-          if (typeof L === "undefined") return;
-          var map = L.map("map", {
-            scrollWheelZoom: false,
-            zoomControl: true,
-          }).setView([7.8731, 80.7718], 7);
-
-          L.tileLayer(
-            "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-            {
-              attribution:
-                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-              subdomains: "abcd",
-              maxZoom: 19,
-            }
-          ).addTo(map);
-
-          var destinations = [
-            { name: "Negombo", lat: 7.2083, lng: 79.8358, desc: "A relaxed coastal town known for its lagoon, fishing village and golden beaches." },
-            { name: "Sigiriya", lat: 7.957, lng: 80.7603, desc: "The iconic Lion Rock fortress rising dramatically from the jungle plain." },
-            { name: "Polonnaruwa", lat: 7.9403, lng: 81.0188, desc: "An ancient royal capital with remarkable ruins, temples and stone sculptures." },
-            { name: "Kandy", lat: 7.2906, lng: 80.6337, desc: "The cultural heart of the island, home to the Temple of the Sacred Tooth Relic." },
-            { name: "Nuwara Eliya", lat: 6.9497, lng: 80.7891, desc: "A cool hill station surrounded by tea plantations, gardens and misty valleys." },
-            { name: "Horton Plains", lat: 6.8096, lng: 80.8008, desc: "A dramatic highland plateau with cloud forests and the famous World's End viewpoint." },
-            { name: "Ella", lat: 6.8667, lng: 81.0466, desc: "A laid-back mountain village famous for the Nine Arches Bridge and scenic trails." },
-            { name: "Yala", lat: 6.3728, lng: 81.5167, desc: "Sri Lanka's most celebrated national park, known for leopards and diverse wildlife." },
-            { name: "Udawalawe", lat: 6.4775, lng: 80.8889, desc: "A premier elephant sanctuary with open plains and memorable safari experiences." },
-            { name: "Mirissa", lat: 5.9483, lng: 80.4589, desc: "A tropical beach town celebrated for whale watching, surfing and sunset cafés." },
-            { name: "Unawatuna", lat: 6.01, lng: 80.249, desc: "A sheltered crescent bay with calm turquoise water and a relaxed coastal atmosphere." },
-            { name: "Galle", lat: 6.0535, lng: 80.221, desc: "A historic fort city blending Dutch colonial architecture with vibrant local life." },
-            { name: "Colombo", lat: 6.9271, lng: 79.8612, desc: "The island's bustling capital, where heritage buildings meet contemporary culture." },
-          ];
-
-          destinations.forEach(function (dest) {
-            var marker = L.circleMarker([dest.lat, dest.lng], {
-              radius: 8,
-              color: "#85866b",
-              weight: 2,
-              fillColor: "#f8f6f0",
-              fillOpacity: 0.95,
-            }).addTo(map);
-
-            marker.bindPopup(
-              "<strong>" + dest.name + "</strong><span>" + dest.desc + "</span>"
-            );
-          });
-        })
-        .catch(function (err) {
-          console.warn("Map initialization skipped:", err);
-        });
-    }
-
-    var mapEl = document.getElementById("map");
-    if (mapEl) {
-      if ("IntersectionObserver" in window) {
-        var mapObserver = new IntersectionObserver(
-          function (entries) {
-            if (entries.some(function (entry) { return entry.isIntersecting; })) {
-              mapObserver.disconnect();
-              initMap();
-            }
-          },
-          { rootMargin: "500px 0px" }
-        );
-        mapObserver.observe(mapEl);
-      } else {
-        initMap();
-      }
-    }
-
     /* Smooth anchor navigation via Lenis or native compositor scroll */
     document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
       anchor.addEventListener("click", function (e) {
@@ -1127,17 +1024,7 @@
         });
       }
 
-      /* 12. Map, CTA Band, FAQ Accordions & Footer Columns */
-      var mapWrap = document.querySelector(".map-wrap");
-      if (mapWrap) {
-        setupScrollRevealBatch([mapWrap], {
-          y: 40,
-          scale: 0.98,
-          duration: 0.9,
-          ease: "power3.out",
-          start: "top 82%",
-        });
-      }
+      /* 12. CTA Band, FAQ Accordions & Footer Columns */
 
       var extraCards = Array.from(
         document.querySelectorAll(".cta-band-card, .faq-section .accordion")
