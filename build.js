@@ -26,10 +26,6 @@ copyFile("packages.html", "packages.html");
 copyFile("gallery.html", "gallery.html");
 copyFile("contact.html", "contact.html");
 copyFile("admin.html", "admin.html");
-copyFile("vision.html", "vision.html");
-copyFile("packages.html", "packages.html");
-copyFile("gallery.html", "gallery.html");
-copyFile("contact.html", "contact.html");
 
 // Shared site styles and client scripts
 copyFile("public/assets/site.css", "assets/site.css");
