@@ -253,7 +253,7 @@
             );
             shownSections.forEach(function (sec) {
               sec
-                .querySelectorAll("[data-reveal], .exp-card, .luxury-img, .luxury-content")
+                .querySelectorAll("[data-reveal], .exp-card, .luxury-row, .luxury-img, .luxury-content")
                 .forEach(function (child) {
                   window.gsap.set(child, { opacity: 1, x: 0, y: 0, scale: 1 });
                 });
@@ -791,7 +791,7 @@
           }
         );
 
-        var navItems = Array.from(nav.querySelectorAll(".nav-logo, .nav-links > a, .nav-toggle"));
+        var navItems = Array.from(nav.querySelectorAll(".nav-logo, .nav-links > a, .nav-cta, .nav-toggle"));
         if (navItems.length) {
           gsap.fromTo(
             navItems,
@@ -1081,55 +1081,15 @@
         start: "top 82%",
       });
 
-      /* 10. Alternating Luxury Rows (Image + Content Slide) */
-      document.querySelectorAll(".luxury-row").forEach(function (row, index) {
-        var imgBox = row.querySelector(".luxury-img");
-        var contentBox = row.querySelector(".luxury-content");
-        var isEven = index % 2 === 1;
-        var slideDist = isDesktop ? 48 : 0;
-        var yDist = isDesktop ? 18 : 36;
-
-        if (imgBox) {
-          var imgX = isEven ? slideDist : -slideDist;
-          gsap.set(imgBox, { opacity: 0, x: imgX, y: yDist });
-          ScrollTrigger.create({
-            trigger: row,
-            start: "top 82%",
-            once: true,
-            onEnter: function () {
-              animateWithSafeTransition(
-                imgBox,
-                { opacity: 0, x: imgX, y: yDist },
-                { opacity: 1, x: 0, y: 0, duration: 0.95, ease: "power3.out" }
-              );
-              var innerImg = imgBox.querySelector("img");
-              if (innerImg) {
-                gsap.fromTo(
-                  innerImg,
-                  { scale: 1.12 },
-                  { scale: 1, duration: 1.15, ease: "power3.out", clearProps: "transform" }
-                );
-              }
-            },
-          });
-        }
-
-        if (contentBox) {
-          var contentX = isEven ? -slideDist : slideDist;
-          gsap.set(contentBox, { opacity: 0, x: contentX, y: yDist });
-          ScrollTrigger.create({
-            trigger: row,
-            start: "top 82%",
-            once: true,
-            onEnter: function () {
-              animateWithSafeTransition(
-                contentBox,
-                { opacity: 0, x: contentX, y: yDist },
-                { opacity: 1, x: 0, y: 0, duration: 0.95, delay: 0.1, ease: "power3.out" }
-              );
-            },
-          });
-        }
+      /* 10. Luxury Inline Cards */
+      var luxuryCards = Array.from(document.querySelectorAll(".luxury-row"));
+      setupScrollRevealBatch(luxuryCards, {
+        y: 48,
+        scale: 0.96,
+        duration: 0.88,
+        stagger: 0.14,
+        ease: "power3.out",
+        start: "top 82%",
       });
 
       /* 11. Bento Gallery Items */
