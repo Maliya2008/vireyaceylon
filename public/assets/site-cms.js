@@ -244,8 +244,13 @@ async function hydrateSiteContentFromFirestore() {
       handleFirestoreError(err, OperationType.LIST, "gallery");
     }
   }
-  if (textLayoutChanged && typeof window.__vireyaKickImageQueue === "function") {
-    requestAnimationFrame(() => window.__vireyaKickImageQueue());
+  if (textLayoutChanged) {
+    if (typeof window.ScrollTrigger !== "undefined") {
+      requestAnimationFrame(() => window.ScrollTrigger.refresh());
+    }
+    if (typeof window.__vireyaKickImageQueue === "function") {
+      requestAnimationFrame(() => window.__vireyaKickImageQueue());
+    }
   }
 }
 

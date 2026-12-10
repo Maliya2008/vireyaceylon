@@ -14,8 +14,9 @@
   <link rel="dns-prefetch" href="https://www.gstatic.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/assets/site.css" />
-  <script defer src="/assets/site-manifest.js"></script>
+  <link rel="stylesheet" href="/vendor/lenis/lenis.css" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261210g" />
+  <script defer src="/assets/site-manifest.js?v=20261210e"></script>
 </head>
 
 <body>
@@ -81,7 +82,8 @@
     </div>
   </section>
 
-  <!-- VISION & MISSION -->
+  <!-- VISION & MISSION + WHY EXPLORE (SIDE-BY-SIDE) -->
+  <div class="vision-why-split">
   <section class="vision vision-subpage" id="vision">
     <div class="container vision-grid">
       <div class="vision-images" data-reveal>
@@ -129,27 +131,6 @@
       </div>
     </div>
   </section>
-
-  <!-- THREE PILLARS STRIP -->
-  <div class="container" style="padding-bottom: 90px;">
-    <div class="floating-strip strip-inline">
-      <div class="strip-item">
-        <span class="strip-number">01</span>
-        <h3 data-text-key="strip.01.title">Authentic Experiences</h3>
-        <p data-text-key="strip.01.desc">Discover the island through meaningful local experiences.</p>
-      </div>
-      <div class="strip-item">
-        <span class="strip-number">02</span>
-        <h3 data-text-key="strip.02.title">Personalised Journeys</h3>
-        <p data-text-key="strip.02.desc">Every journey thoughtfully designed around you.</p>
-      </div>
-      <div class="strip-item">
-        <span class="strip-number">03</span>
-        <h3 data-text-key="strip.03.title">The Beauty of Ceylon</h3>
-        <p data-text-key="strip.03.desc">From ancient kingdoms to untouched tropical shores.</p>
-      </div>
-    </div>
-  </div>
 
   <!-- WHY EXPLORE -->
   <section class="why">
@@ -201,6 +182,28 @@
       </div>
     </div>
   </section>
+  </div>
+
+  <!-- THREE PILLARS STRIP -->
+  <div class="container" style="padding: 56px 0 90px;">
+    <div class="floating-strip strip-inline">
+      <div class="strip-item">
+        <span class="strip-number">01</span>
+        <h3 data-text-key="strip.01.title">Authentic Experiences</h3>
+        <p data-text-key="strip.01.desc">Discover the island through meaningful local experiences.</p>
+      </div>
+      <div class="strip-item">
+        <span class="strip-number">02</span>
+        <h3 data-text-key="strip.02.title">Personalised Journeys</h3>
+        <p data-text-key="strip.02.desc">Every journey thoughtfully designed around you.</p>
+      </div>
+      <div class="strip-item">
+        <span class="strip-number">03</span>
+        <h3 data-text-key="strip.03.title">The Beauty of Ceylon</h3>
+        <p data-text-key="strip.03.desc">From ancient kingdoms to untouched tropical shores.</p>
+      </div>
+    </div>
+  </div>
 
   <!-- INTERACTIVE DESTINATION MAP -->
   <section class="map-section" id="map-section">
@@ -343,7 +346,10 @@
     </svg>
   </a>
 
-  <script defer src="/assets/site.js"></script>
-  <script type="module" src="/assets/site-cms.js"></script>
+  <script defer src="/vendor/gsap/gsap.min.js"></script>
+  <script defer src="/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="/vendor/lenis/lenis.min.js"></script>
+  <script defer src="/assets/site.js?v=20261210e"></script>
+  <script type="module" src="/assets/site-cms.js?v=20261210e"></script>
 </body>
 </html>

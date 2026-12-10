@@ -194,6 +194,19 @@ section {
   pointer-events: none;
 }
 
+.nav-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--olive), var(--sand));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
 .nav.scrolled {
   background: rgba(248, 246, 240, 0.97);
   color: var(--charcoal);
@@ -374,6 +387,11 @@ img[data-deferred-src][data-img-state="ready"] {
 [data-reveal].reveal-ready.is-revealed {
   opacity: 1;
   transform: none;
+}
+
+.gsap-animating {
+  transition: none !important;
+  will-change: transform, opacity;
 }
 
 .hero-bg,
@@ -902,6 +920,51 @@ img[data-deferred-src][data-img-state="ready"] {
   box-shadow: var(--shadow-md);
 }
 
+.vision-why-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  background: var(--white);
+}
+
+.vision-why-split > .vision,
+.vision-why-split > .why {
+  background: var(--white);
+  padding: 112px 4vw 96px;
+  min-width: 0;
+}
+
+.vision-why-split > .vision.vision-subpage {
+  padding: 88px 4vw;
+}
+
+.vision-why-split .vision-grid,
+.vision-why-split .why-grid {
+  max-width: 100%;
+  padding: 0;
+  grid-template-columns: 1fr;
+  gap: 38px;
+  align-items: start;
+}
+
+.vision-why-split .vision-images {
+  min-height: 380px;
+}
+
+.vision-why-split .vision-img-main {
+  height: 340px;
+}
+
+.vision-why-split .vision-img-accent {
+  height: 200px;
+  bottom: -20px;
+  border-color: var(--white);
+}
+
+.vision-why-split .why-image img {
+  height: 340px;
+}
+
 .why-features {
   display: flex;
   flex-direction: column;
@@ -988,6 +1051,51 @@ img[data-deferred-src][data-img-state="ready"] {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+section#packages > .signature-wide {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  grid-template-columns: 1fr;
+  min-height: 50vh;
+  min-height: 50svh;
+  align-items: center;
+}
+
+section#packages > .signature-wide > .signature-image,
+section#packages > .signature-wide > .signature-image > img {
+  display: none;
+}
+
+section#packages > .signature-wide > .signature-content {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 36px var(--pad);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  column-gap: 48px;
+  row-gap: 24px;
+  align-items: center;
+}
+
+section#packages > .signature-wide .signature-desc {
+  margin: 14px 0 20px;
+}
+
+section#packages > .signature-wide .inclusions-list {
+  margin-bottom: 0;
+}
+
+section#packages > .signature-wide .accordions {
+  margin-top: 10px;
+}
+
+section#packages > .signature-wide .accordion-header {
+  padding: 13px 18px;
 }
 
 .signature-content h3 {
@@ -1999,6 +2107,7 @@ a.contact-detail:hover {
   align-items: center;
   justify-content: center;
   padding: 5vw;
+  backdrop-filter: blur(8px);
 }
 
 .lightbox.open {
@@ -2136,6 +2245,25 @@ a.contact-detail:hover {
 }
 
 @media (max-width: 860px) {
+  section#packages > .signature-wide > .signature-content {
+    grid-template-columns: 1fr;
+    padding: 28px var(--pad);
+  }
+
+  .vision-why-split {
+    grid-template-columns: 1fr;
+  }
+
+  .vision-why-split > .vision,
+  .vision-why-split > .why {
+    padding: 64px 0;
+  }
+
+  .vision-why-split .vision-grid,
+  .vision-why-split .why-grid {
+    padding: 0 var(--pad);
+  }
+
   .floating-strip {
     grid-template-columns: 1fr;
     margin-top: -50px;
@@ -2454,6 +2582,12 @@ a.contact-detail:hover {
     border-radius: 22px;
   }
 
+  section#packages > .signature-wide {
+    margin: 0;
+    border-radius: 0;
+    min-height: 50svh;
+  }
+
   .signature-image {
     min-height: 240px;
     height: 240px;
@@ -2466,6 +2600,10 @@ a.contact-detail:hover {
 
   .signature-content {
     padding: 24px 20px;
+  }
+
+  section#packages > .signature-wide > .signature-content {
+    padding: 28px 20px;
   }
 
   .inclusions-list {
@@ -2666,24 +2804,5 @@ a.contact-detail:hover {
   .floating-contact-btn svg {
     width: 20px;
     height: 20px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  [data-reveal].reveal-ready {
-    opacity: 1;
-    transform: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }

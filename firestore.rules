@@ -27,7 +27,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'mchethiyabandara@gmail.com' ||
+        request.auth.token.email in ['mchethiyabandara@gmail.com', 'vireyaceylon@gmail.com'] ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -37,7 +37,7 @@ service cloud.firestore {
         && data.keys().hasOnly(['email', 'role', 'createdAt'])
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 160 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
         && data.role == 'admin'
-        && data.createdAt == request.time;
+        && data.createdAt is timestamp;
     }
 
     function isValidSiteSettings(data) {
@@ -143,7 +143,8 @@ service cloud.firestore {
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
       allow list: if isAdmin();
-      allow create: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming());
+      allow create: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
       allow update: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
@@ -152,6 +153,7 @@ service cloud.firestore {
 
     match /siteSettings/{settingId} {
       allow get: if isValidId(settingId);
+      allow list: if isAdmin();
       allow create: if isValidId(settingId) && isAdmin() && isValidSiteSettings(incoming());
       allow update: if isValidId(settingId) && isAdmin() && isValidSiteSettings(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'headline', 'subheadline', 'primaryCta', 'secondaryCta', 'vision', 'mission', 'updatedAt']);

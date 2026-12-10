@@ -274,7 +274,7 @@ app.use(
   "/vendor/lenis",
   express.static(path.join(__dirname, "node_modules/lenis/dist"), { maxAge: "7d" })
 );
-app.use("/assets", express.static(path.join(__dirname, "public/assets"), { maxAge: "1h" }));
+app.use("/assets", express.static(path.join(__dirname, "public/assets"), { maxAge: 0 }));
 
 app.use("/r2", async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -618,7 +618,7 @@ function hydrateHtmlWithManifest(rawHtml, manifest, heroImageKey) {
   const inlineScript = `<script>window.__VIREYA_INITIAL_MANIFEST__=${serializeInlineScriptJson(manifest)};</script>\n  `;
 
   html = html.replace(
-    /(<script[^>]*src="\/assets\/site-manifest\.js"[^>]*><\/script>)/i,
+    /(<script[^>]*src="\/assets\/site-manifest\.js(?:\?[^"]*)?"[^>]*><\/script>)/i,
     `${preloadTag}${inlineScript}$1`
   );
   return html;

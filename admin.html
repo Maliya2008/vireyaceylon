@@ -1427,10 +1427,6 @@
         background: var(--accent);
       }
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
-    }
   </style>
 </head>
 <body>
@@ -1473,6 +1469,10 @@
         <button class="nav-btn" data-view="inquiries">
           <span>Inquiries</span>
           <span class="nav-count" id="countInquiries">4</span>
+        </button>
+        <button class="nav-btn" data-view="admins">
+          <span>Admins</span>
+          <span class="nav-count" id="countAdmins">2</span>
         </button>
       </nav>
 
@@ -1557,6 +1557,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script defer src="/vendor/gsap/gsap.min.js"></script>
   <script type="module">
     import {
       auth,
@@ -1564,6 +1565,7 @@
       configMeta,
       OperationType,
       handleFirestoreError,
+      testConnection,
       signInWithGoogle,
       logOut,
       onAuthStateChanged,
@@ -1751,6 +1753,15 @@
       { key: "gallery.l", page: "Home Page (/)", section: "Gallery", placement: "Bento Grid · Slot L", label: "Hill Country Railway", alt: "Blue train travelling through the tea country", gallerySlot: "Slot L", galleryId: "IMG-12" }
     ];
 
+    const BOOTSTRAP_ADMIN_EMAILS = [
+      "mchethiyabandara@gmail.com",
+      "vireyaceylon@gmail.com",
+    ];
+
+    function isBootstrapAdminEmail(email) {
+      return BOOTSTRAP_ADMIN_EMAILS.includes(String(email || "").trim().toLowerCase());
+    }
+
     const state = {
       authReady: false,
       user: null,
@@ -1776,7 +1787,8 @@
         packages: [],
         destinations: [],
         gallery: [],
-        inquiries: []
+        inquiries: [],
+        admins: []
       }
     };
 
@@ -1795,9 +1807,86 @@
     let drawerSubmitHandler = null;
     let toastTimer = null;
 
+    function animateAdminChrome() {
+      if (typeof window.gsap === "undefined") return;
+      const gsap = window.gsap;
+      const navButtons = Array.from(document.querySelectorAll(".side-nav .nav-btn"));
+      gsap.fromTo(
+        ".brand",
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", clearProps: "transform" }
+      );
+      if (navButtons.length) {
+        gsap.fromTo(
+          navButtons,
+          { opacity: 0, x: -12 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.42,
+            stagger: 0.03,
+            ease: "power3.out",
+            clearProps: "transform",
+          }
+        );
+      }
+      gsap.fromTo(
+        ".topbar",
+        { opacity: 0, y: -8 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", clearProps: "transform" }
+      );
+    }
+
+    function animateAdminView() {
+      if (typeof window.gsap === "undefined") return;
+      const gsap = window.gsap;
+      const blocks = Array.from(
+        viewport.querySelectorAll(".page-head, .kpi-grid, .panel, .card, .media-card")
+      );
+      if (blocks.length) {
+        gsap.fromTo(
+          blocks,
+          { opacity: 0, y: 14 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.42,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform",
+            overwrite: "auto",
+          }
+        );
+      }
+      const rows = Array.from(viewport.querySelectorAll(".table tbody tr")).slice(0, 14);
+      if (rows.length) {
+        gsap.fromTo(
+          rows,
+          { opacity: 0, y: 8 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.32,
+            stagger: 0.025,
+            delay: 0.06,
+            ease: "power2.out",
+            clearProps: "transform",
+            overwrite: "auto",
+          }
+        );
+      }
+    }
+
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add("show");
+      if (typeof window.gsap !== "undefined") {
+        window.gsap.fromTo(
+          toast,
+          { opacity: 0, y: 14, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.6)", clearProps: "transform" }
+        );
+      }
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
     }
@@ -2032,11 +2121,12 @@
       document.getElementById("countDestinations").textContent = state.data.destinations.length;
       document.getElementById("countGallery").textContent = state.data.gallery.length;
       document.getElementById("countInquiries").textContent = state.data.inquiries.length;
+      document.getElementById("countAdmins").textContent = BOOTSTRAP_ADMIN_EMAILS.length + state.data.admins.length;
     }
 
     async function checkAdminAccess(user) {
       if (!user || !user.emailVerified) return false;
-      if (user.email === "mchethiyabandara@gmail.com") return true;
+      if (isBootstrapAdminEmail(user.email)) return true;
       const adminPath = `admins/${user.uid}`;
       try {
         const snap = await getDoc(doc(db, "admins", user.uid));
@@ -2123,6 +2213,13 @@
         handleFirestoreError(err, OperationType.LIST, "siteImages");
       }
 
+      try {
+        const admSnap = await getDocs(query(collection(db, "admins"), limit(50)));
+        state.data.admins = admSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "admins");
+      }
+
       state.data.lastSaved = new Date().toISOString().slice(0, 16).replace("T", " ");
       state.hasLoadedOnce = true;
       state.loading = false;
@@ -2186,11 +2283,53 @@
       drawerForm.innerHTML = fieldsHtml;
       drawerSubmitHandler = onSubmit;
       drawerBackdrop.classList.add("open");
+      if (typeof window.gsap !== "undefined") {
+        const drawerPanel = drawerBackdrop.querySelector(".drawer");
+        window.gsap.fromTo(
+          drawerBackdrop,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.22, ease: "power2.out", overwrite: "auto" }
+        );
+        if (drawerPanel) {
+          window.gsap.fromTo(
+            drawerPanel,
+            { x: 46, opacity: 0.6 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.32,
+              ease: "power3.out",
+              clearProps: "transform",
+              overwrite: "auto",
+            }
+          );
+        }
+      }
     }
 
     function closeDrawer() {
-      drawerBackdrop.classList.remove("open");
       drawerSubmitHandler = null;
+      if (typeof window.gsap !== "undefined" && drawerBackdrop.classList.contains("open")) {
+        const drawerPanel = drawerBackdrop.querySelector(".drawer");
+        if (drawerPanel) {
+          window.gsap.to(drawerPanel, { x: 40, opacity: 0, duration: 0.2, ease: "power2.in" });
+        }
+        window.gsap.to(drawerBackdrop, {
+          opacity: 0,
+          duration: 0.22,
+          ease: "power2.in",
+          onComplete: () => {
+            drawerBackdrop.classList.remove("open");
+            drawerBackdrop.style.opacity = "";
+            if (drawerPanel) {
+              drawerPanel.style.transform = "";
+              drawerPanel.style.opacity = "";
+            }
+          },
+        });
+      } else {
+        drawerBackdrop.classList.remove("open");
+      }
     }
 
     drawerForm.addEventListener("submit", async (e) => {
@@ -2237,6 +2376,8 @@
     signOutBtn.addEventListener("click", async () => {
       await logOut();
     });
+
+    testConnection();
 
     onAuthStateChanged(auth, async (user) => {
       state.authReady = true;
@@ -4007,9 +4148,12 @@
                       <td class="num-col">${inq.travellers}</td>
                       <td><span class="status-text ${statusClass(inq.stage)}">${escapeHtml(inq.stage)}</span></td>
                       <td class="num-col">
-                        <select aria-label="Update inquiry stage" data-stage-id="${escapeHtml(inq.id)}" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);font-size:12.5px;">
-                          ${["New", "Replied", "Archived"].map((s) => `<option value="${s}" ${inq.stage === s ? "selected" : ""}>${s}</option>`).join("")}
-                        </select>
+                        <div style="display:inline-flex;gap:8px;align-items:center;justify-content:flex-end;">
+                          <select aria-label="Update inquiry stage" data-stage-id="${escapeHtml(inq.id)}" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);font-size:12.5px;">
+                            ${["New", "Replied", "Archived"].map((s) => `<option value="${s}" ${inq.stage === s ? "selected" : ""}>${s}</option>`).join("")}
+                          </select>
+                          <button type="button" class="btn btn-danger" data-del-inq="${escapeHtml(inq.id)}">Delete</button>
+                        </div>
                       </td>
                     </tr>
                   `).join("")}
@@ -4047,6 +4191,197 @@
           }
         });
       });
+      document.querySelectorAll("[data-del-inq]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delInq;
+          try {
+            await deleteDoc(doc(db, "inquiries", id));
+            state.data.inquiries = state.data.inquiries.filter((i) => i.id !== id);
+            showToast("Inquiry deleted from Firestore");
+            renderInPlace();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `inquiries/${id}`);
+          }
+        });
+      });
+    }
+
+    function openAdminModal(adminId) {
+      const existing = adminId ? state.data.admins.find((a) => a.id === adminId) : null;
+      openDrawer(existing ? "Update Delegated Admin" : "Grant Firestore Admin Access", `
+        <div class="field">
+          <label for="admUid">Firebase Auth UID</label>
+          <input id="admUid" name="uid" maxlength="128" value="${escapeHtml(existing?.id || "")}" placeholder="e.g. a1B2c3D4e5F6g7H8i9J0..." ${existing ? "readonly" : "required"} />
+          <span class="field-hint">${existing ? "UID is the Firestore document ID and cannot be changed." : "Letters, numbers, underscores, or hyphens only (from Firebase Authentication UID)."}</span>
+        </div>
+        <div class="field">
+          <label for="admEmail">Verified Google Account Email</label>
+          <input id="admEmail" type="email" name="email" maxlength="160" value="${escapeHtml(existing?.email || "")}" placeholder="admin@example.com" required />
+        </div>
+        <div class="field">
+          <label for="admRole">Role</label>
+          <input id="admRole" name="role" value="admin" readonly />
+        </div>
+      `, async (fd) => {
+        const entries = Object.fromEntries(fd.entries());
+        const uid = (existing ? existing.id : String(entries.uid || "").trim());
+        const email = String(entries.email || "").trim().toLowerCase();
+        if (!/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) {
+          showToast("UID may only contain letters, numbers, _ or -");
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast("Enter a valid email address");
+          return false;
+        }
+        const path = `admins/${uid}`;
+        try {
+          if (existing) {
+            await updateDoc(doc(db, "admins", uid), {
+              email,
+              role: "admin",
+            });
+            upsertLocalItem(state.data.admins, uid, {
+              ...existing,
+              email,
+              role: "admin",
+            });
+            showToast("Admin record updated in Firestore");
+          } else {
+            await setDoc(doc(db, "admins", uid), {
+              email,
+              role: "admin",
+              createdAt: serverTimestamp(),
+            });
+            upsertLocalItem(state.data.admins, uid, {
+              email,
+              role: "admin",
+            });
+            showToast("Admin access granted in Firestore");
+          }
+          renderInPlace();
+        } catch (err) {
+          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, path);
+        }
+      });
+    }
+
+    function renderAdmins() {
+      breadcrumbCurrent.textContent = "Admins";
+      const delegated = state.data.admins;
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Administrator Access</h1>
+            <p>Manage verified Google accounts with full Firestore CMS &amp; R2 media permissions.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="copyMyUidBtn">Copy My UID</button>
+            <button type="button" class="btn btn-primary" id="addAdminBtn">+ Add Delegated Admin</button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-header">
+            <span class="panel-title">Primary Bootstrap Administrators</span>
+            <span class="row-sub tabular">${BOOTSTRAP_ADMIN_EMAILS.length} verified accounts</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Google Email</th>
+                  <th>Scope</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${BOOTSTRAP_ADMIN_EMAILS.map((email) => `
+                  <tr>
+                    <td>
+                      <div class="row-title">${escapeHtml(email)}</div>
+                      ${state.user?.email?.toLowerCase() === email ? `<div class="row-sub">Signed in now · UID: <span class="tabular">${escapeHtml(state.user.uid)}</span></div>` : `<div class="row-sub">Enforced in Firestore rules, R2 auth &amp; CMS</div>`}
+                    </td>
+                    <td>Firestore (All Collections), Site Settings, Inquiries &amp; R2 Uploads</td>
+                    <td><span class="status-text status-published">Active</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Delegated Firestore Admins (/admins)</span>
+            <span class="row-sub tabular">${delegated.length} records</span>
+          </div>
+          ${delegated.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Firebase UID</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th class="num-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${delegated.map((adm) => `
+                    <tr>
+                      <td class="tabular">${escapeHtml(adm.id)}</td>
+                      <td><div class="row-title">${escapeHtml(adm.email || "—")}</div></td>
+                      <td><span class="status-text status-published">${escapeHtml(adm.role || "admin")}</span></td>
+                      <td class="num-col">
+                        <button type="button" class="btn btn-ghost" data-edit-admin="${escapeHtml(adm.id)}">Edit</button>
+                        <button type="button" class="btn btn-danger" data-del-admin="${escapeHtml(adm.id)}">Revoke</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>No delegated Firestore admin records</h3>
+              <p>Both primary bootstrap accounts already have full admin access. Add a delegated UID here to grant access to additional team members.</p>
+              <button type="button" class="btn btn-primary" id="emptyAddAdminBtn">+ Add Delegated Admin</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("copyMyUidBtn").addEventListener("click", async () => {
+        const uid = state.user?.uid || "";
+        if (!uid) return;
+        try {
+          await navigator.clipboard.writeText(uid);
+          showToast(`Copied UID: ${uid}`);
+        } catch {
+          showToast(`Your UID: ${uid}`);
+        }
+      });
+      document.getElementById("addAdminBtn").addEventListener("click", () => openAdminModal(null));
+      const emptyBtn = document.getElementById("emptyAddAdminBtn");
+      if (emptyBtn) emptyBtn.addEventListener("click", () => openAdminModal(null));
+      document.querySelectorAll("[data-edit-admin]").forEach((btn) => {
+        btn.addEventListener("click", () => openAdminModal(btn.dataset.editAdmin));
+      });
+      document.querySelectorAll("[data-del-admin]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.delAdmin;
+          try {
+            await deleteDoc(doc(db, "admins", uid));
+            state.data.admins = state.data.admins.filter((a) => a.id !== uid);
+            showToast("Delegated admin revoked");
+            renderInPlace();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `admins/${uid}`);
+          }
+        });
+      });
     }
 
     function switchView(view) {
@@ -4081,8 +4416,11 @@
       else if (state.view === "destinations") renderDestinations();
       else if (state.view === "gallery") renderGallery();
       else if (state.view === "inquiries") renderInquiries();
+      else if (state.view === "admins") renderAdmins();
+      animateAdminView();
     }
 
+    animateAdminChrome();
     render();
   </script>
 </body>

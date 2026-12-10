@@ -219,7 +219,14 @@ async function verifySignatureAndRole(parts, jwk, payload, token, firebaseConfig
     throw err;
   }
 
-  if (payload.email === "mchethiyabandara@gmail.com") {
+  const bootstrapAdmins = new Set([
+    "mchethiyabandara@gmail.com",
+    "vireyaceylon@gmail.com",
+  ]);
+  if (
+    typeof payload.email === "string" &&
+    bootstrapAdmins.has(payload.email.trim().toLowerCase())
+  ) {
     return { uid: payload.sub, email: payload.email };
   }
 

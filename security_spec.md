@@ -1,7 +1,7 @@
 # Vireya Ceylon Firestore Security Specification
 
 ## 1. Data Invariants
-1. Only verified administrators (`admins/{uid}` or verified bootstrap email `mchethiyabandara@gmail.com`) may create, update, or delete `siteSettings`, `siteTexts`, `siteImages`, `packages`, `destinations`, or `gallery`.
+1. Only verified administrators (`admins/{uid}` or verified bootstrap emails `mchethiyabandara@gmail.com` and `vireyaceylon@gmail.com`) may create, update, or delete `admins`, `siteSettings`, `siteTexts`, `siteImages`, `packages`, `destinations`, or `gallery`, or delete `inquiries`.
 2. Public visitors may only read `Published` documents in `siteTexts`, `siteImages`, `packages`, `destinations`, and `gallery`, plus `siteSettings/hero` via single-document `get`.
 3. `inquiries` contain PII (`fullName`, `email`, `country`) and may ONLY be read by an administrator or the verified creator (`ownerId == request.auth.uid`).
 4. Inquiry creation requires authenticated verified users (`request.auth.token.email_verified == true`), `ownerId == request.auth.uid`, initial `stage == 'New'`, and server timestamps (`createdAt == request.time`, `updatedAt == request.time`).
@@ -10,7 +10,7 @@
 7. Every `siteImages` document must enforce `r2Key` (`^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$`), `url` strictly matching `/r2/...`, allowed image MIME type (`image/jpeg`, `image/png`, `image/webp`, `image/avif`), and positive `sizeBytes` up to 15 MB.
 
 ## 2. Dirty Dozen Adversarial Payloads
-1. **Unverified Admin Email Spoof**: Auth token with `email == 'mchethiyabandara@gmail.com'` and `email_verified == false` attempting `write` to `/packages/pkg1` -> `PERMISSION_DENIED`.
+1. **Unverified Admin Email Spoof**: Auth token with `email == 'mchethiyabandara@gmail.com'` or `'vireyaceylon@gmail.com'` and `email_verified == false` attempting `write` to `/packages/pkg1` -> `PERMISSION_DENIED`.
 2. **Shadow Field Injection on Package**: Admin/user writing `isFeatured: true` ghost key to `/packages/pkg1` -> `PERMISSION_DENIED`.
 3. **Oversized ID Poisoning**: Attempting `create` at `/packages/` + 200-char string -> `PERMISSION_DENIED`.
 4. **Draft Package Leak via List**: Unauthenticated `list` on `/packages` without `where('status', '==', 'Published')` -> `PERMISSION_DENIED`.
