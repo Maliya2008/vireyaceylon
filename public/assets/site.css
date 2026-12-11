@@ -1727,13 +1727,20 @@ section#packages > .signature-wide .accordion-header {
 }
 
 .contact-grid {
-  max-width: var(--container);
+  max-width: 920px;
   margin: 0 auto;
   padding: 0 var(--pad);
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 6vw;
+  grid-template-columns: 1fr;
+  gap: 0;
   align-items: start;
+}
+
+.contact-info {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .contact-info h2 {
@@ -1748,14 +1755,17 @@ section#packages > .signature-wide .accordion-header {
   font-size: 16px;
   color: var(--grey);
   line-height: 1.75;
-  max-width: 440px;
+  max-width: 560px;
+  margin: 0 auto;
 }
 
 .contact-details {
+  width: 100%;
   margin-top: 36px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  text-align: left;
 }
 
 .contact-detail {
@@ -2108,7 +2118,7 @@ a.contact-detail:hover {
 }
 
 /* ============================================================
-   FLOATING CONTACT ICON
+   FLOATING WHATSAPP ICON
    ============================================================ */
 .floating-contact-btn {
   position: fixed;
@@ -2118,9 +2128,9 @@ a.contact-detail:hover {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--forest);
-  color: var(--ivory);
-  border: 1px solid rgba(216, 203, 181, 0.32);
+  background: #25d366;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: 0 12px 30px rgba(23, 24, 22, 0.24);
   display: inline-flex;
   align-items: center;
@@ -2129,24 +2139,21 @@ a.contact-detail:hover {
 }
 
 .floating-contact-btn svg {
-  width: 22px;
-  height: 22px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  stroke: none;
 }
 
 .floating-contact-btn:hover {
   transform: translateY(-3px) scale(1.04);
-  background: var(--charcoal);
-  border-color: var(--sand);
+  background: #1ebe5d;
+  border-color: rgba(255, 255, 255, 0.48);
   box-shadow: 0 16px 36px rgba(23, 24, 22, 0.3);
 }
 
 .floating-contact-btn:focus-visible {
-  outline: 2px solid var(--sand);
+  outline: 2px solid #25d366;
   outline-offset: 3px;
 }
 
@@ -2793,9 +2800,8 @@ a.contact-detail:hover {
     padding: 64px 0;
   }
 
-  .form-card {
-    padding: 22px 18px;
-    border-radius: 20px;
+  .contact-details {
+    grid-template-columns: 1fr;
   }
 
   .form-group input,
@@ -2855,7 +2861,7 @@ a.contact-detail:hover {
   }
 
   .floating-contact-btn svg {
-    width: 20px;
-    height: 20px;
+    width: 23px;
+    height: 23px;
   }
 }

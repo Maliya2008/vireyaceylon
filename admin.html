@@ -734,12 +734,18 @@
       background: var(--surface);
       display: flex;
       flex-direction: column;
-      transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+      transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease), background 0.15s var(--ease);
     }
 
     .slot-card:hover {
       border-color: var(--border-strong);
       box-shadow: 0 6px 18px rgba(23, 24, 22, 0.05);
+    }
+
+    .slot-card.dragover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(20, 40, 29, 0.14);
+      background: rgba(20, 40, 29, 0.03);
     }
 
     .slot-card-thumb {
@@ -751,6 +757,7 @@
       align-items: center;
       justify-content: center;
       border-bottom: 1px solid var(--border);
+      cursor: pointer;
     }
 
     .slot-card-thumb img {
@@ -758,12 +765,66 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.25s var(--ease);
+    }
+
+    .slot-card-thumb:hover img {
+      transform: scale(1.02);
+    }
+
+    .slot-card-hover-hint {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(23, 24, 22, 0.8);
+      color: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s var(--ease);
+    }
+
+    .slot-card-thumb:hover .slot-card-hover-hint {
+      opacity: 1;
+    }
+
+    .slot-card-uploading {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: rgba(20, 40, 29, 0.78);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(2px);
+    }
+
+    .slot-spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: slotSpin 0.7s linear infinite;
+    }
+
+    @keyframes slotSpin {
+      to { transform: rotate(360deg); }
     }
 
     .slot-card-badge {
       position: absolute;
       top: 10px;
       right: 10px;
+      z-index: 2;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
@@ -771,6 +832,15 @@
       background: rgba(255, 255, 255, 0.94);
       color: var(--ink);
       border: 1px solid rgba(23, 24, 22, 0.08);
+    }
+
+    button.slot-card-badge {
+      cursor: pointer;
+    }
+
+    button.slot-card-badge:hover {
+      background: #ffffff;
+      border-color: var(--border-strong);
     }
 
     .slot-card-badge.missing {
@@ -1658,7 +1728,7 @@
         { id: "txt-con-head", code: "TXT-CON-02", section: "Contact", key: "contact.heading", label: "Contact Heading", content: "Let's Create Your Sri Lankan Story.", status: "Published" },
         { id: "txt-con-desc", code: "TXT-CON-03", section: "Contact", key: "contact.desc", label: "Contact Description", content: "Tell us about your dream journey. Whether you seek quiet coastal escapes, cultural discoveries or thrilling adventures, we would love to help plan your experience.", status: "Published" },
         { id: "txt-con-email", code: "TXT-CON-04", section: "Contact", key: "contact.email", label: "Contact Email", content: "vireyaceylon@gmail.com", status: "Published" },
-        { id: "txt-con-phone", code: "TXT-CON-05", section: "Contact", key: "contact.phone", label: "Contact Phone", content: "+94773379258", status: "Published" },
+        { id: "txt-con-phone", code: "TXT-CON-05", section: "Contact", key: "contact.phone", label: "Contact Phone", content: "076 683 8709", status: "Published" },
         { id: "txt-con-insta", code: "TXT-CON-07", section: "Contact", key: "contact.instagram", label: "Contact Instagram", content: "vireya ceylon", status: "Published" },
         { id: "txt-con-loc", code: "TXT-CON-06", section: "Contact", key: "contact.location", label: "Contact Location", content: "Sri Lanka", status: "Published" },
         { id: "txt-ftr-brand", code: "TXT-FTR-01", section: "Footer", key: "footer.brand", label: "Footer Brand Name", content: "VIREYA CEYLON", status: "Published" },
@@ -2543,7 +2613,7 @@
       const seedBtn = document.getElementById("seedCatalogBtn");
       if (seedBtn) seedBtn.addEventListener("click", seedInitialCatalog);
       document.getElementById("quickUploadTextBtn").addEventListener("click", () => openSiteTextModal(null));
-      document.getElementById("quickUploadR2Btn").addEventListener("click", () => openSiteImageModal(null, null));
+      document.getElementById("quickUploadR2Btn").addEventListener("click", () => switchView("images"));
       document.getElementById("quickAddPkgBtn").addEventListener("click", () => openPackageModal(null));
       document.getElementById("gotoInquiries").addEventListener("click", () => switchView("inquiries"));
       document.getElementById("gotoContent").addEventListener("click", () => switchView("content"));
@@ -3353,193 +3423,393 @@
       });
     }
 
-    function openSiteImageModal(imageId, presetSlotKey) {
-      const existing = imageId ? state.data.images.find((i) => i.id === imageId) : null;
-      const preset = !existing && presetSlotKey ? SITE_IMAGE_SLOTS.find((s) => s.key === presetSlotKey) : null;
-      const initKey = existing?.key || preset?.key || "";
-      const matchedSlot = SITE_IMAGE_SLOTS.find((s) => s.key === initKey) || null;
-      const matchedGroup = matchedSlot ? IMAGE_PAGE_GROUPS.find((g) => g.section === matchedSlot.section) : null;
-      const isCustomKey = Boolean(initKey && !matchedSlot);
-      const initSection = existing?.section || preset?.section || "Hero";
-      const initLabel = existing?.label || preset?.label || "";
-      const initAlt = existing?.alt || preset?.alt || "";
+    const uploadingSiteSlots = new Map();
+    const uploadingCustomImages = new Set();
+    let siteSlotsBatchRunning = false;
 
-      const groupedOptionsHtml = IMAGE_PAGE_GROUPS.map((group) => {
-        const slots = SITE_IMAGE_SLOTS.filter((s) => s.section === group.section);
-        return `
-          <optgroup label="${escapeHtml(group.page)} › ${escapeHtml(group.title)}">
-            ${slots.map((s) => `
-              <option value="${escapeHtml(s.key)}" ${initKey === s.key ? "selected" : ""}>
-                ${escapeHtml(s.label)} — ${escapeHtml(s.placement)} (${escapeHtml(s.key)})
-              </option>
-            `).join("")}
-          </optgroup>
-        `;
-      }).join("");
+    function isValidImageFile(file) {
+      return Boolean(file) && (
+        /^image\/(jpeg|png|webp|avif)$/i.test(file.type) ||
+        /\.(jpe?g|png|webp|avif)$/i.test(file.name || "")
+      );
+    }
 
-      openDrawer(existing ? `Replace / Edit Image` : "Upload Image to Cloudflare R2", `
-        <div class="drawer-target-card" id="r2TargetBanner">
-          <span class="target-path" id="r2TargetPath">${escapeHtml(matchedGroup ? `${matchedGroup.page} › ${matchedGroup.title}` : "Select Website Page & Section")}</span>
-          <span class="target-title" id="r2TargetTitle">${escapeHtml(matchedSlot ? matchedSlot.label : (initLabel || "Choose where this photo appears"))}</span>
-          <span class="target-desc" id="r2TargetDesc">${escapeHtml(matchedSlot ? `Placement: ${matchedSlot.placement} (Slot key: ${matchedSlot.key})` : "Pick a section placement below or enter a custom key.")}</span>
-        </div>
+    function updateSiteImageCountsDom() {
+      updateCounts();
+      const assignedByKey = new Map(state.data.images.map((i) => [i.key, i]));
+      const totalStandard = SITE_IMAGE_SLOTS.length;
+      const linkedStandardCount = SITE_IMAGE_SLOTS.filter((s) => assignedByKey.has(s.key)).length;
+      const headCounter = document.getElementById("siteImagesLinkedSummary");
+      if (headCounter) {
+        headCounter.textContent = `${linkedStandardCount}/${totalStandard}`;
+      }
+      document.querySelectorAll("[data-section-count]").forEach((pill) => {
+        const sec = pill.dataset.sectionCount;
+        const secSlots = SITE_IMAGE_SLOTS.filter((s) => s.section === sec);
+        const secLinked = secSlots.filter((s) => assignedByKey.has(s.key)).length;
+        pill.textContent = `${secLinked}/${secSlots.length} Linked`;
+        pill.classList.toggle("complete", secLinked === secSlots.length);
+      });
+    }
 
-        <div class="field">
-          <label for="r2SlotPicker">Page &amp; Section Placement</label>
-          <select id="r2SlotPicker">
-            <option value="" ${!initKey ? "selected" : ""}>-- Select Page › Section › Image Position --</option>
-            ${groupedOptionsHtml}
-            <option value="__custom__" ${isCustomKey ? "selected" : ""}>Custom / Other Slot Key...</option>
-          </select>
-        </div>
-
-        <div class="field" id="r2CustomKeyWrap" style="${isCustomKey ? "" : "display:none;"}">
-          <label for="r2ImgKey">Slot Key (data-image-key)</label>
-          <input id="r2ImgKey" name="key" maxlength="80" value="${escapeHtml(initKey)}" placeholder="e.g. hero.bg or custom.banner" />
-          <span class="field-hint">Links this Cloudflare R2 image to matching data-image-key elements on the site.</span>
-        </div>
-
-        <div class="field">
-          <label for="r2ImgSection">Website Section</label>
-          <select id="r2ImgSection" name="section">
-            ${IMAGE_SECTIONS.map((s) => `<option value="${s}" ${initSection === s ? "selected" : ""}>${s}</option>`).join("")}
-          </select>
-        </div>
-        <div class="field">
-          <label for="r2ImgLabel">Display Label / Caption</label>
-          <input id="r2ImgLabel" name="label" maxlength="120" value="${escapeHtml(initLabel)}" placeholder="e.g. Hero Background Landscape" required />
-        </div>
-        <div class="field">
-          <label for="r2ImgAlt">Accessible Alt Text</label>
-          <input id="r2ImgAlt" name="alt" maxlength="200" value="${escapeHtml(initAlt)}" placeholder="Describe the photograph" required />
-        </div>
-        <div class="field">
-          <label>Direct Upload to Cloudflare R2</label>
-          <div class="r2-dropzone" id="r2Dropzone">
-            <strong>Click or drop an image file here</strong>
-            <span>JPEG, PNG, WebP, or AVIF up to 15 MB · Served exclusively via /r2/</span>
+    function buildStandardSlotCardHtml(slot) {
+      const assignedByKey = new Map(state.data.images.map((i) => [i.key, i]));
+      const linked = assignedByKey.get(slot.key);
+      const uploadMsg = uploadingSiteSlots.get(slot.key) || "";
+      return `
+        <article class="slot-card" data-card-slot="${escapeHtml(slot.key)}">
+          <div class="slot-card-thumb" data-slot-thumb="${escapeHtml(slot.key)}" title="${linked ? "Click or drop an image to replace" : "Click or drop an image to upload"}">
+            ${linked ? `
+              <img
+                src="${escapeHtml(linked.url)}"
+                alt="${escapeHtml(linked.alt || slot.alt)}"
+                loading="lazy"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+              />
+              <div class="slot-placeholder" style="display:none;">
+                <strong>Preview unavailable</strong>
+                <span>${escapeHtml(linked.r2Key)}</span>
+              </div>
+              <button type="button" class="slot-card-badge linked" data-toggle-slot-status="${escapeHtml(linked.id)}" title="Click to toggle Published / Draft">${escapeHtml(linked.status || "Published")}</button>
+              <span class="slot-card-hover-hint">Click or drop to replace</span>
+            ` : `
+              <div class="slot-placeholder">
+                <strong style="font-size:16px;font-weight:500;line-height:1;">+</strong>
+                <strong>Click or drop image</strong>
+                <span>${escapeHtml(slot.placement)}</span>
+              </div>
+              <span class="slot-card-badge missing">Awaiting Upload</span>
+            `}
+            ${uploadMsg ? `
+              <div class="slot-card-uploading">
+                <div class="slot-spinner" aria-hidden="true"></div>
+                <span>${escapeHtml(uploadMsg)}</span>
+              </div>
+            ` : ""}
           </div>
-          <input type="file" id="r2FileInput" accept="image/jpeg,image/png,image/webp,image/avif" style="display:none;" />
-          <span class="field-hint" id="r2UploadStatus">${existing ? `Current R2 object: ${escapeHtml(existing.r2Key)}` : "No file uploaded yet"}</span>
-        </div>
-        <div class="r2-preview-box" id="r2PreviewWrap" style="${existing?.url ? "display:flex;" : "display:none;"}">
-          <img id="r2PreviewImg" src="${escapeHtml(existing?.url || "")}" alt="${escapeHtml(initAlt)}" />
-        </div>
-        <div class="field">
-          <label for="r2ServingUrl">R2 Serving Route</label>
-          <input id="r2ServingUrl" name="url" value="${escapeHtml(existing?.url || "")}" readonly required />
-          <input type="hidden" id="r2ObjectKey" name="r2Key" value="${escapeHtml(existing?.r2Key || "")}" />
-          <input type="hidden" id="r2ContentType" name="contentType" value="${escapeHtml(existing?.contentType || "image/jpeg")}" />
-          <input type="hidden" id="r2SizeBytes" name="sizeBytes" value="${escapeHtml(existing?.sizeBytes || 0)}" />
-        </div>
-        <div class="field">
-          <label for="r2ImgStatus">Publishing Status</label>
-          <select id="r2ImgStatus" name="status">
-            <option value="Published" ${existing?.status !== "Draft" ? "selected" : ""}>Published (Live on Site)</option>
-            <option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft (Hidden from Site)</option>
-          </select>
-        </div>
-      `, async (fd) => {
-        const entries = Object.fromEntries(fd.entries());
-        if (!entries.key) {
-          showToast("Please select a website Page & Section placement");
-          return false;
+
+          <div class="slot-card-body">
+            <div class="slot-placement">${escapeHtml(slot.placement)}</div>
+            <div class="row-title">${escapeHtml(linked?.label || slot.label)}</div>
+            <div class="row-sub tabular">${escapeHtml(slot.key)}</div>
+            ${linked ? `<div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(linked.url)}</div>` : ""}
+
+            <div class="slot-card-actions">
+              ${linked ? `
+                <button type="button" class="btn btn-ghost" data-replace-slot="${escapeHtml(slot.key)}" ${uploadMsg ? "disabled" : ""}>${uploadMsg ? "Uploading..." : "Replace"}</button>
+                <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(linked.id)}" ${uploadMsg ? "disabled" : ""}>Delete</button>
+              ` : `
+                <button type="button" class="btn btn-primary" data-slot-key="${escapeHtml(slot.key)}" ${uploadMsg ? "disabled" : ""}>${uploadMsg ? "Uploading..." : "Upload Image"}</button>
+              `}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function wireSlotCardElement(cardEl) {
+      if (!cardEl) return;
+      const slotKey = cardEl.dataset.cardSlot;
+      if (!slotKey) return;
+
+      const openPicker = (allowMultiple) => {
+        if (uploadingSiteSlots.has(slotKey)) return;
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/jpeg,image/png,image/webp,image/avif";
+        input.multiple = Boolean(allowMultiple);
+        input.addEventListener("change", () => {
+          if (input.files?.length) {
+            uploadSiteSlotFiles(input.files, slotKey, document.getElementById("siteSlotsBatchStatus"));
+          }
+        });
+        input.click();
+      };
+
+      const thumb = cardEl.querySelector("[data-slot-thumb]");
+      if (thumb) {
+        thumb.addEventListener("click", (e) => {
+          if (e.target.closest("[data-toggle-slot-status]")) return;
+          const hasImage = Boolean(state.data.images.find((i) => i.key === slotKey));
+          openPicker(!hasImage);
+        });
+      }
+
+      const uploadBtn = cardEl.querySelector("[data-slot-key]");
+      if (uploadBtn) {
+        uploadBtn.addEventListener("click", () => openPicker(true));
+      }
+
+      const replaceBtn = cardEl.querySelector("[data-replace-slot]");
+      if (replaceBtn) {
+        replaceBtn.addEventListener("click", () => openPicker(false));
+      }
+
+      const statusBtn = cardEl.querySelector("[data-toggle-slot-status]");
+      if (statusBtn) {
+        statusBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const id = statusBtn.dataset.toggleSlotStatus;
+          const existing = state.data.images.find((i) => i.id === id);
+          if (!existing) return;
+          const nextStatus = existing.status === "Draft" ? "Published" : "Draft";
+          try {
+            const payload = sanitizeSiteImagePayload({ ...existing, status: nextStatus });
+            await setDoc(doc(db, "siteImages", id), payload);
+            upsertLocalItem(state.data.images, id, payload);
+            refreshStandardSlotCardDom(slotKey);
+            showToast(`${existing.label || slotKey} marked ${nextStatus}`);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, `siteImages/${id}`);
+          }
+        });
+      }
+
+      const delBtn = cardEl.querySelector("[data-del-r2img]");
+      if (delBtn) {
+        delBtn.addEventListener("click", () => deleteSiteImageById(delBtn.dataset.delR2img, slotKey));
+      }
+
+      cardEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        cardEl.classList.add("dragover");
+      });
+      cardEl.addEventListener("dragleave", (e) => {
+        if (!cardEl.contains(e.relatedTarget)) {
+          cardEl.classList.remove("dragover");
         }
-        if (!entries.r2Key || !entries.url) {
-          showToast("Please upload an image to Cloudflare R2 first");
-          return false;
+      });
+      cardEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        cardEl.classList.remove("dragover");
+        if (e.dataTransfer?.files?.length) {
+          uploadSiteSlotFiles(e.dataTransfer.files, slotKey, document.getElementById("siteSlotsBatchStatus"));
         }
-        const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === entries.key);
-        const keySlug = String(entries.key || "image").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-        const docId = existing ? existing.id : (`img-${keySlug || Date.now()}`).slice(0, 120);
-        let payload;
-        try {
-          payload = sanitizeSiteImagePayload({
-            code: existing?.code || `R2-${String(Date.now()).slice(-6)}`,
-            ...entries,
+      });
+    }
+
+    function refreshStandardSlotCardDom(slotKey) {
+      const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === slotKey);
+      if (!slotMeta) return;
+      const cardEl = document.querySelector(`.slot-card[data-card-slot="${CSS.escape(slotKey)}"]`);
+      if (!cardEl) {
+        updateSiteImageCountsDom();
+        return;
+      }
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = buildStandardSlotCardHtml(slotMeta).trim();
+      const nextCard = wrapper.firstElementChild;
+      if (nextCard) {
+        cardEl.replaceWith(nextCard);
+        wireSlotCardElement(nextCard);
+      }
+      updateSiteImageCountsDom();
+    }
+
+    async function uploadSingleSlotFile(slotKey, file) {
+      if (!isValidImageFile(file)) {
+        showToast("Please select a JPEG, PNG, WebP, or AVIF image");
+        return false;
+      }
+      const slotMeta = SITE_IMAGE_SLOTS.find((s) => s.key === slotKey);
+      const existing = state.data.images.find((i) => i.key === slotKey);
+      const docId = existing
+        ? existing.id
+        : (`img-${String(slotKey).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`).slice(0, 120);
+
+      uploadingSiteSlots.set(slotKey, "Uploading...");
+      refreshStandardSlotCardDom(slotKey);
+
+      try {
+        const uploaded = await uploadFileToR2(file, slotKey);
+        uploadingSiteSlots.set(slotKey, "Saving...");
+        refreshStandardSlotCardDom(slotKey);
+
+        const stamp = String(Date.now()).slice(-6);
+        const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
+        const payload = sanitizeSiteImagePayload({
+          code: existing?.code || `R2-${stamp}-${rand}`,
+          section: existing?.section || slotMeta?.section || "General",
+          key: slotKey,
+          label: existing?.label || slotMeta?.label || slotKey,
+          alt: existing?.alt || slotMeta?.alt || slotKey,
+          r2Key: uploaded.r2Key,
+          url: uploaded.url,
+          contentType: uploaded.contentType,
+          sizeBytes: uploaded.sizeBytes,
+          status: existing?.status || "Published",
+        });
+
+        await setDoc(doc(db, "siteImages", docId), payload);
+        upsertLocalItem(state.data.images, docId, payload);
+
+        if (slotMeta?.galleryId) {
+          const galPayload = sanitizeGalleryPayload({
+            code: slotMeta.galleryId,
+            slot: slotMeta.gallerySlot,
+            caption: payload.label,
+            alt: payload.alt,
+            url: payload.url,
+            status: payload.status,
           });
-        } catch (err) {
-          showToast(err.message);
-          return false;
+          await setDoc(doc(db, "gallery", slotMeta.galleryId), galPayload).catch(() => {});
+          upsertLocalItem(state.data.gallery, slotMeta.galleryId, galPayload);
         }
 
-        const oldR2Key = existing?.r2Key && existing.r2Key !== payload.r2Key ? existing.r2Key : null;
-        try {
-          await setDoc(doc(db, "siteImages", docId), payload);
-          upsertLocalItem(state.data.images, docId, payload);
-          if (slotMeta && slotMeta.galleryId) {
-            const galPayload = sanitizeGalleryPayload({
-              code: slotMeta.galleryId,
-              slot: slotMeta.gallerySlot,
-              caption: payload.label,
-              alt: payload.alt,
-              url: payload.url,
-              status: payload.status,
-            });
-            await setDoc(doc(db, "gallery", slotMeta.galleryId), galPayload);
-            upsertLocalItem(state.data.gallery, slotMeta.galleryId, galPayload);
-          }
-          if (oldR2Key) {
-            await deleteR2Object(oldR2Key).catch(() => {});
-          }
-          showToast(existing ? "R2 image updated in Firestore" : "R2 image linked in Firestore");
-          renderInPlace();
-        } catch (err) {
-          handleFirestoreError(err, existing ? OperationType.UPDATE : OperationType.CREATE, `siteImages/${docId}`);
-          return false;
+        if (existing?.r2Key && existing.r2Key !== payload.r2Key) {
+          await deleteR2Object(existing.r2Key).catch(() => {});
         }
-      });
 
-      const pickerEl = document.getElementById("r2SlotPicker");
-      const keyEl = document.getElementById("r2ImgKey");
-      const customWrap = document.getElementById("r2CustomKeyWrap");
-      const targetPathEl = document.getElementById("r2TargetPath");
-      const targetTitleEl = document.getElementById("r2TargetTitle");
-      const targetDescEl = document.getElementById("r2TargetDesc");
+        uploadingSiteSlots.delete(slotKey);
+        refreshStandardSlotCardDom(slotKey);
+        showToast(`${existing ? "Replaced" : "Uploaded"} ${slotMeta?.label || slotKey}`);
+        return true;
+      } catch (err) {
+        uploadingSiteSlots.delete(slotKey);
+        refreshStandardSlotCardDom(slotKey);
+        showToast(err.message || `Failed to upload ${slotMeta?.label || slotKey}`);
+        return false;
+      }
+    }
 
-      pickerEl.addEventListener("change", () => {
-        const val = pickerEl.value;
-        if (val === "__custom__") {
-          customWrap.style.display = "";
-          if (SITE_IMAGE_SLOTS.some((s) => s.key === keyEl.value)) {
-            keyEl.value = "";
-          }
-          document.getElementById("r2ImgSection").value = "General";
-          targetPathEl.textContent = "Custom Slot Mapping";
-          targetTitleEl.textContent = "Custom data-image-key";
-          targetDescEl.textContent = "Enter a custom key to match a custom image element.";
-          return;
+    async function uploadSiteSlotFiles(fileList, startSlotKey = null, statusEl = null) {
+      const files = Array.from(fileList || []).filter(isValidImageFile);
+      if (!files.length) {
+        showToast("Please select JPEG, PNG, WebP, or AVIF image files");
+        return;
+      }
+
+      if (files.length === 1 && startSlotKey) {
+        await uploadSingleSlotFile(startSlotKey, files[0]);
+        return;
+      }
+
+      const startSlotMeta = startSlotKey ? SITE_IMAGE_SLOTS.find((s) => s.key === startSlotKey) : null;
+      if (startSlotMeta?.section === "Gallery") {
+        await uploadGalleryBatch(files, startSlotKey, document.getElementById("secGalleryBatchStatus") || statusEl);
+        return;
+      }
+
+      const nonGallerySlots = SITE_IMAGE_SLOTS.filter((s) => s.section !== "Gallery");
+      const assignedKeys = new Set(state.data.images.map((i) => i.key));
+      let orderedSlots = [];
+
+      if (startSlotKey) {
+        const startIdx = nonGallerySlots.findIndex((s) => s.key === startSlotKey);
+        if (startIdx >= 0) {
+          const tail = nonGallerySlots.slice(startIdx).filter((s) => s.key === startSlotKey || (!assignedKeys.has(s.key) && !uploadingSiteSlots.has(s.key)));
+          const head = nonGallerySlots.slice(0, startIdx).filter((s) => !assignedKeys.has(s.key) && !uploadingSiteSlots.has(s.key));
+          orderedSlots = [...tail, ...head];
         }
-        customWrap.style.display = "none";
-        keyEl.value = val;
-        const match = SITE_IMAGE_SLOTS.find((s) => s.key === val);
-        if (match) {
-          const grp = IMAGE_PAGE_GROUPS.find((g) => g.section === match.section);
-          document.getElementById("r2ImgSection").value = match.section;
-          document.getElementById("r2ImgLabel").value = match.label;
-          document.getElementById("r2ImgAlt").value = match.alt;
-          targetPathEl.textContent = grp ? `${grp.page} › ${grp.title}` : match.section;
-          targetTitleEl.textContent = match.label;
-          targetDescEl.textContent = `Placement: ${match.placement} (Slot key: ${match.key})`;
+      } else {
+        const prioritizedSection = state.imgFilter !== "All" && state.imgFilter !== "Gallery" && state.imgFilter !== "General"
+          ? nonGallerySlots.filter((s) => s.section === state.imgFilter && !assignedKeys.has(s.key) && !uploadingSiteSlots.has(s.key))
+          : [];
+        const prioritizedSet = new Set(prioritizedSection.map((s) => s.key));
+        const otherEmpty = nonGallerySlots.filter((s) => !prioritizedSet.has(s.key) && !assignedKeys.has(s.key) && !uploadingSiteSlots.has(s.key));
+        orderedSlots = [...prioritizedSection, ...otherEmpty];
+      }
+
+      if (!orderedSlots.length) {
+        showToast("All image slots are filled — drop or click directly on any card to replace it");
+        return;
+      }
+
+      const targets = files.slice(0, orderedSlots.length);
+      const skipped = files.length - targets.length;
+      if (siteSlotsBatchRunning) {
+        showToast("Batch upload already in progress...");
+        return;
+      }
+
+      siteSlotsBatchRunning = true;
+      let cursor = 0;
+      let completed = 0;
+      let failed = 0;
+      const total = targets.length;
+
+      const updateBatchStatus = (txt) => {
+        if (statusEl) statusEl.textContent = txt;
+      };
+      updateBatchStatus(`Uploading 0 of ${total} images to slots...`);
+
+      async function worker() {
+        while (cursor < total) {
+          const idx = cursor++;
+          const ok = await uploadSingleSlotFile(orderedSlots[idx].key, targets[idx]);
+          if (ok) completed++;
+          else failed++;
+          updateBatchStatus(`Uploaded ${completed} of ${total} images${failed ? ` (${failed} failed)` : ""}...`);
+        }
+      }
+
+      await Promise.all(Array.from({ length: Math.min(3, total) }, () => worker()));
+      siteSlotsBatchRunning = false;
+
+      const suffix = skipped > 0 ? ` (${skipped} extra skipped — no empty slots left)` : "";
+      updateBatchStatus(`Drop or select multiple photos to auto-fill empty slots one by one${completed ? ` · Last batch: ${completed} uploaded` : ""}`);
+      if (completed && !failed) {
+        showToast(`Uploaded ${completed} slot ${completed === 1 ? "image" : "images"}${suffix}`);
+      } else if (completed && failed) {
+        showToast(`Uploaded ${completed} images (${failed} failed)${suffix}`);
+      }
+    }
+
+    async function replaceCustomImageFile(imageId, file) {
+      if (!isValidImageFile(file)) {
+        showToast("Please select a JPEG, PNG, WebP, or AVIF image");
+        return;
+      }
+      const existing = state.data.images.find((i) => i.id === imageId);
+      if (!existing) return;
+      uploadingCustomImages.add(imageId);
+      renderInPlace();
+      try {
+        const uploaded = await uploadFileToR2(file, existing.key || imageId);
+        const payload = sanitizeSiteImagePayload({
+          ...existing,
+          r2Key: uploaded.r2Key,
+          url: uploaded.url,
+          contentType: uploaded.contentType,
+          sizeBytes: uploaded.sizeBytes,
+        });
+        await setDoc(doc(db, "siteImages", imageId), payload);
+        upsertLocalItem(state.data.images, imageId, payload);
+        if (existing.r2Key && existing.r2Key !== uploaded.r2Key) {
+          await deleteR2Object(existing.r2Key).catch(() => {});
+        }
+        showToast(`Replaced ${existing.label || existing.key}`);
+      } catch (err) {
+        showToast(err.message || "Failed to replace image");
+      } finally {
+        uploadingCustomImages.delete(imageId);
+        renderInPlace();
+      }
+    }
+
+    async function deleteSiteImageById(id, slotKeyHint = null) {
+      const target = state.data.images.find((i) => i.id === id);
+      const slotKey = slotKeyHint || target?.key || null;
+      const slotMeta = target ? SITE_IMAGE_SLOTS.find((s) => s.key === target.key) : null;
+      try {
+        await deleteDoc(doc(db, "siteImages", id));
+        state.data.images = state.data.images.filter((i) => i.id !== id);
+        if (slotMeta?.galleryId) {
+          await deleteDoc(doc(db, "gallery", slotMeta.galleryId)).catch(() => {});
+          state.data.gallery = state.data.gallery.filter((g) => g.id !== slotMeta.galleryId);
+        }
+        if (target?.r2Key) {
+          await deleteR2Object(target.r2Key).catch(() => {});
+        }
+        showToast("Removed from Firestore and Cloudflare R2");
+        if (slotKey && document.querySelector(`.slot-card[data-card-slot="${CSS.escape(slotKey)}"]`) && state.imgStatusFilter === "All") {
+          refreshStandardSlotCardDom(slotKey);
         } else {
-          targetPathEl.textContent = "Select Website Page & Section";
-          targetTitleEl.textContent = "Choose where this photo appears";
-          targetDescEl.textContent = "Pick a section placement above or enter a custom key.";
+          renderInPlace();
         }
-      });
-
-      attachR2UploadWidget({
-        dropId: "r2Dropzone",
-        inputId: "r2FileInput",
-        statusId: "r2UploadStatus",
-        previewWrapId: "r2PreviewWrap",
-        previewImgId: "r2PreviewImg",
-        urlInputId: "r2ServingUrl",
-        keyInputId: "r2ObjectKey",
-        contentTypeInputId: "r2ContentType",
-        sizeBytesInputId: "r2SizeBytes",
-        slotSourceId: "r2ImgKey",
-      });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `siteImages/${id}`);
+      }
     }
 
     function renderSiteImages() {
@@ -3594,11 +3864,11 @@
         <div class="view-head">
           <div>
             <h1>Site Images by Page &amp; Section</h1>
-            <p>Each slot below shows the exact page and section where your Cloudflare R2 photo appears (<span class="tabular">${linkedStandardCount}/${totalStandard}</span> slots linked).</p>
+            <p>Click or drag an image directly onto any slot card below to upload instantly to Cloudflare R2 (<span class="tabular" id="siteImagesLinkedSummary">${linkedStandardCount}/${totalStandard}</span> slots linked).</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             ${heavyImages.length ? `<button type="button" class="btn btn-secondary" id="optimizeHeavyBtn">Optimize ${heavyImages.length} Heavy Image${heavyImages.length === 1 ? "" : "s"}</button>` : ""}
-            <button type="button" class="btn btn-primary" id="uploadR2ImageBtn">Upload Image to R2</button>
+            <button type="button" class="btn btn-primary" id="uploadR2ImageBtn">Quick Upload Slots</button>
           </div>
         </div>
 
@@ -3634,6 +3904,11 @@
               <input type="search" class="search-input" id="imgSearchInput" placeholder="Search section, position, or key..." value="${escapeHtml(state.imgSearch)}" aria-label="Search R2 image slots" />
             </div>
           </div>
+          <div class="batch-dropzone" id="siteSlotsBatchDrop" style="margin:0 16px 16px;">
+            <strong>Drop multiple photos here or click to auto-fill empty image slots one after another</strong>
+            <span id="siteSlotsBatchStatus">Instant R2 upload with no popups — or click / drop directly onto any slot card below.</span>
+            <input type="file" id="siteSlotsBatchInput" accept="image/jpeg,image/png,image/webp,image/avif" multiple style="display:none;" />
+          </div>
         </div>
 
         ${(visibleGroups.length || visibleCustom.length) ? `
@@ -3646,7 +3921,7 @@
                     <div class="section-group-title">${escapeHtml(group.title)}</div>
                     <div class="section-group-sub">${escapeHtml(group.subtitle)}</div>
                   </div>
-                  <span class="section-count-pill ${linkedCount === totalCount ? "complete" : ""}">
+                  <span class="section-count-pill ${linkedCount === totalCount ? "complete" : ""}" data-section-count="${escapeHtml(group.section)}">
                     ${linkedCount}/${totalCount} Linked
                   </span>
                 </div>
@@ -3690,50 +3965,7 @@
                   </div>
                 ` : `
                   <div class="slot-cards-grid">
-                    ${slots.map((slot) => {
-                      const linked = assignedByKey.get(slot.key);
-                      return `
-                        <article class="slot-card">
-                          <div class="slot-card-thumb">
-                            ${linked ? `
-                              <img
-                                src="${escapeHtml(linked.url)}"
-                                alt="${escapeHtml(linked.alt || slot.alt)}"
-                                loading="lazy"
-                                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
-                              />
-                              <div class="slot-placeholder" style="display:none;">
-                                <strong>Preview unavailable</strong>
-                                <span>${escapeHtml(linked.r2Key)}</span>
-                              </div>
-                              <span class="slot-card-badge linked">${escapeHtml(linked.status || "Published")}</span>
-                            ` : `
-                              <div class="slot-placeholder">
-                                <strong>No image uploaded yet</strong>
-                                <span>${escapeHtml(slot.placement)}</span>
-                              </div>
-                              <span class="slot-card-badge missing">Awaiting Upload</span>
-                            `}
-                          </div>
-
-                          <div class="slot-card-body">
-                            <div class="slot-placement">${escapeHtml(slot.placement)}</div>
-                            <div class="row-title">${escapeHtml(linked?.label || slot.label)}</div>
-                            <div class="row-sub tabular">${escapeHtml(slot.key)}</div>
-                            ${linked ? `<div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(linked.url)}</div>` : ""}
-
-                            <div class="slot-card-actions">
-                              ${linked ? `
-                                <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(linked.id)}">Replace / Edit</button>
-                                <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(linked.id)}">Delete</button>
-                              ` : `
-                                <button type="button" class="btn btn-primary" data-slot-key="${escapeHtml(slot.key)}">Upload to R2</button>
-                              `}
-                            </div>
-                          </div>
-                        </article>
-                      `;
-                    }).join("")}
+                    ${slots.map((slot) => buildStandardSlotCardHtml(slot)).join("")}
                   </div>
                 `}
               </section>
@@ -3750,33 +3982,43 @@
                   <span class="section-count-pill">${visibleCustom.length} Linked</span>
                 </div>
                 <div class="slot-cards-grid">
-                  ${visibleCustom.map((item) => `
-                    <article class="slot-card">
-                      <div class="slot-card-thumb">
-                        <img
-                          src="${escapeHtml(item.url)}"
-                          alt="${escapeHtml(item.alt)}"
-                          loading="lazy"
-                          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
-                        />
-                        <div class="slot-placeholder" style="display:none;">
-                          <strong>Preview unavailable</strong>
-                          <span>${escapeHtml(item.r2Key)}</span>
+                  ${visibleCustom.map((item) => {
+                    const isUploadingCustom = uploadingCustomImages.has(item.id);
+                    return `
+                      <article class="slot-card" data-custom-card="${escapeHtml(item.id)}">
+                        <div class="slot-card-thumb" data-replace-custom="${escapeHtml(item.id)}" title="Click or drop image to replace">
+                          <img
+                            src="${escapeHtml(item.url)}"
+                            alt="${escapeHtml(item.alt)}"
+                            loading="lazy"
+                            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                          />
+                          <div class="slot-placeholder" style="display:none;">
+                            <strong>Preview unavailable</strong>
+                            <span>${escapeHtml(item.r2Key)}</span>
+                          </div>
+                          <span class="slot-card-badge linked">${escapeHtml(item.status || "Published")}</span>
+                          <span class="slot-card-hover-hint">Click or drop to replace</span>
+                          ${isUploadingCustom ? `
+                            <div class="slot-card-uploading">
+                              <div class="slot-spinner" aria-hidden="true"></div>
+                              <span>Uploading...</span>
+                            </div>
+                          ` : ""}
                         </div>
-                        <span class="slot-card-badge linked">${escapeHtml(item.status || "Published")}</span>
-                      </div>
-                      <div class="slot-card-body">
-                        <div class="slot-placement">${escapeHtml(item.section || "General")} · Custom Key</div>
-                        <div class="row-title">${escapeHtml(item.label)}</div>
-                        <div class="row-sub tabular">${escapeHtml(item.key)}</div>
-                        <div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(item.url)}</div>
-                        <div class="slot-card-actions">
-                          <button type="button" class="btn btn-ghost" data-edit-r2img="${escapeHtml(item.id)}">Replace / Edit</button>
-                          <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(item.id)}">Delete</button>
+                        <div class="slot-card-body">
+                          <div class="slot-placement">${escapeHtml(item.section || "General")} · Custom Key</div>
+                          <div class="row-title">${escapeHtml(item.label)}</div>
+                          <div class="row-sub tabular">${escapeHtml(item.key)}</div>
+                          <div class="row-sub tabular" style="word-break:break-all;font-size:11px;">${escapeHtml(item.url)}</div>
+                          <div class="slot-card-actions">
+                            <button type="button" class="btn btn-ghost" data-replace-custom="${escapeHtml(item.id)}" ${isUploadingCustom ? "disabled" : ""}>${isUploadingCustom ? "Uploading..." : "Replace"}</button>
+                            <button type="button" class="btn btn-danger" data-del-r2img="${escapeHtml(item.id)}" ${isUploadingCustom ? "disabled" : ""}>Delete</button>
+                          </div>
                         </div>
-                      </div>
-                    </article>
-                  `).join("")}
+                      </article>
+                    `;
+                  }).join("")}
                 </div>
               </section>
             ` : ""}
@@ -3853,12 +4095,39 @@
         });
       }
 
+      const siteDrop = document.getElementById("siteSlotsBatchDrop");
+      const siteInput = document.getElementById("siteSlotsBatchInput");
+      const siteStatus = document.getElementById("siteSlotsBatchStatus");
+      if (siteDrop && siteInput) {
+        siteDrop.addEventListener("click", () => siteInput.click());
+        siteInput.addEventListener("change", () => {
+          if (siteInput.files?.length) {
+            uploadSiteSlotFiles(siteInput.files, null, siteStatus);
+          }
+          siteInput.value = "";
+        });
+        siteDrop.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          siteDrop.classList.add("dragover");
+        });
+        siteDrop.addEventListener("dragleave", () => siteDrop.classList.remove("dragover"));
+        siteDrop.addEventListener("drop", (e) => {
+          e.preventDefault();
+          siteDrop.classList.remove("dragover");
+          if (e.dataTransfer?.files?.length) {
+            uploadSiteSlotFiles(e.dataTransfer.files, null, siteStatus);
+          }
+        });
+      }
+
       document.getElementById("uploadR2ImageBtn").addEventListener("click", () => {
-        const firstSectionSlot = state.imgFilter !== "All"
-          ? SITE_IMAGE_SLOTS.find((s) => s.section === state.imgFilter)?.key || null
-          : null;
-        openSiteImageModal(null, firstSectionSlot);
+        if (state.imgFilter === "Gallery") {
+          document.getElementById("secGalleryBatchInput")?.click();
+          return;
+        }
+        document.getElementById("siteSlotsBatchInput")?.click();
       });
+
       const resetBtn = document.getElementById("resetImgFiltersBtn");
       if (resetBtn) {
         resetBtn.addEventListener("click", () => {
@@ -3869,13 +4138,10 @@
         });
       }
 
-      document.querySelectorAll("[data-slot-key]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const slotKey = btn.dataset.slotKey;
-          const existing = assignedByKey.get(slotKey);
-          openSiteImageModal(existing ? existing.id : null, slotKey);
-        });
+      document.querySelectorAll(".slot-card[data-card-slot]").forEach((cardEl) => {
+        wireSlotCardElement(cardEl);
       });
+
       document.querySelectorAll(".seg-btn[data-img-sec]").forEach((btn) => {
         btn.addEventListener("click", () => { state.imgFilter = btn.dataset.imgSec; render(); });
       });
@@ -3889,30 +4155,39 @@
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
       });
-      document.querySelectorAll("[data-edit-r2img]").forEach((btn) => {
-        btn.addEventListener("click", () => openSiteImageModal(btn.dataset.editR2img, null));
-      });
-      document.querySelectorAll("[data-del-r2img]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.delR2img;
-          const target = state.data.images.find((i) => i.id === id);
-          const slotMeta = target ? SITE_IMAGE_SLOTS.find((s) => s.key === target.key) : null;
-          try {
-            await deleteDoc(doc(db, "siteImages", id));
-            state.data.images = state.data.images.filter((i) => i.id !== id);
-            if (slotMeta?.galleryId) {
-              await deleteDoc(doc(db, "gallery", slotMeta.galleryId)).catch(() => {});
-              state.data.gallery = state.data.gallery.filter((g) => g.id !== slotMeta.galleryId);
-            }
-            if (target?.r2Key) {
-              await deleteR2Object(target.r2Key).catch(() => {});
-            }
-            showToast("Removed from Firestore and Cloudflare R2");
-            renderInPlace();
-          } catch (err) {
-            handleFirestoreError(err, OperationType.DELETE, `siteImages/${id}`);
-          }
+
+      document.querySelectorAll("[data-replace-custom]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.replaceCustom;
+          if (!id || uploadingCustomImages.has(id)) return;
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = "image/jpeg,image/png,image/webp,image/avif";
+          input.addEventListener("change", () => {
+            if (input.files?.[0]) replaceCustomImageFile(id, input.files[0]);
+          });
+          input.click();
         });
+      });
+
+      document.querySelectorAll("[data-custom-card]").forEach((cardEl) => {
+        const id = cardEl.dataset.customCard;
+        cardEl.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          cardEl.classList.add("dragover");
+        });
+        cardEl.addEventListener("dragleave", (e) => {
+          if (!cardEl.contains(e.relatedTarget)) cardEl.classList.remove("dragover");
+        });
+        cardEl.addEventListener("drop", (e) => {
+          e.preventDefault();
+          cardEl.classList.remove("dragover");
+          if (e.dataTransfer?.files?.[0]) replaceCustomImageFile(id, e.dataTransfer.files[0]);
+        });
+        const delBtn = cardEl.querySelector("[data-del-r2img]");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => deleteSiteImageById(delBtn.dataset.delR2img, null));
+        }
       });
 
       wireBatchDropzone("secGalleryBatchDrop", "secGalleryBatchInput", "secGalleryBatchStatus");
@@ -3937,6 +4212,10 @@
         btn.addEventListener("click", () => {
           pickAndRunGalleryReplace({ slotKey: btn.dataset.galReplaceSlot });
         });
+      });
+
+      document.querySelectorAll(".pure-photo-tile [data-del-r2img]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteSiteImageById(btn.dataset.delR2img, null));
       });
     }
 
