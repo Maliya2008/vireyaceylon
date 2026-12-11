@@ -38,11 +38,74 @@ function getStorageBackend(env) {
   return null;
 }
 
+const SITEMAP_ROUTES = [
+  { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/vision", changefreq: "monthly", priority: "0.8" },
+  { path: "/packages", changefreq: "weekly", priority: "0.9" },
+  { path: "/gallery", changefreq: "weekly", priority: "0.8" },
+  { path: "/contact", changefreq: "monthly", priority: "0.8" },
+];
+
+function escapeXml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const pathname = url.pathname;
     const edgeCache = getEdgeCache();
+
+    // 0. SEO: robots.txt & sitemap.xml
+    if (pathname === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
+      const body = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin",
+        "Disallow: /admin.html",
+        "Disallow: /api/",
+        "",
+        `Sitemap: ${url.origin}/sitemap.xml`,
+        "",
+      ].join("\n");
+      return new Response(request.method === "HEAD" ? null : body, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    }
+
+    if (pathname === "/sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+      const lastmod = new Date().toISOString().slice(0, 10);
+      const urls = SITEMAP_ROUTES.map(
+        (entry) =>
+          `  <url>\n` +
+          `    <loc>${escapeXml(`${url.origin}${entry.path}`)}</loc>\n` +
+          `    <lastmod>${lastmod}</lastmod>\n` +
+          `    <changefreq>${entry.changefreq}</changefreq>\n` +
+          `    <priority>${entry.priority}</priority>\n` +
+          `  </url>`
+      ).join("\n");
+      const xml =
+        `<?xml version="1.0" encoding="UTF-8"?>\n` +
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+        `${urls}\n` +
+        `</urlset>\n`;
+      return new Response(request.method === "HEAD" ? null : xml, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    }
 
     // 1. R2 Health Check
     if (pathname === "/api/r2/health" && request.method === "GET") {

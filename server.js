@@ -349,6 +349,86 @@ app.use("/r2", async (req, res) => {
   }
 });
 
+const SITEMAP_ROUTES = [
+  { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/vision", changefreq: "monthly", priority: "0.8" },
+  { path: "/packages", changefreq: "weekly", priority: "0.9" },
+  { path: "/gallery", changefreq: "weekly", priority: "0.8" },
+  { path: "/contact", changefreq: "monthly", priority: "0.8" },
+];
+
+function resolveRequestOrigin(req) {
+  const configured = (process.env.APP_URL || process.env.SITE_URL || "").trim().replace(/\/+$/, "");
+  const rawProto = String(req.headers["x-forwarded-proto"] || req.protocol || "https")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const proto = rawProto === "http" || rawProto === "https" ? rawProto : "https";
+  const rawHost = String(req.headers["x-forwarded-host"] || req.headers.host || "")
+    .split(",")[0]
+    .trim();
+  if (/^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost)) {
+    return `${proto}://${rawHost}`;
+  }
+  return configured || `http://localhost:${PORT}`;
+}
+
+function escapeXml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function buildRobotsTxt(origin) {
+  return [
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /admin.html",
+    "Disallow: /api/",
+    "",
+    `Sitemap: ${origin}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
+
+function buildSitemapXml(origin) {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const urls = SITEMAP_ROUTES.map(
+    (entry) =>
+      `  <url>\n` +
+      `    <loc>${escapeXml(`${origin}${entry.path}`)}</loc>\n` +
+      `    <lastmod>${lastmod}</lastmod>\n` +
+      `    <changefreq>${entry.changefreq}</changefreq>\n` +
+      `    <priority>${entry.priority}</priority>\n` +
+      `  </url>`
+  ).join("\n");
+
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `${urls}\n` +
+    `</urlset>\n`
+  );
+}
+
+app.get("/robots.txt", (req, res) => {
+  const origin = resolveRequestOrigin(req);
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  return res.status(200).send(buildRobotsTxt(origin));
+});
+
+app.get("/sitemap.xml", (req, res) => {
+  const origin = resolveRequestOrigin(req);
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  return res.status(200).send(buildSitemapXml(origin));
+});
+
 app.use(express.static(__dirname, { index: false }));
 
 let manifestCache = { data: null, expiresAt: 0 };

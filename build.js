@@ -56,4 +56,8 @@ copyFile(
   "assets/aistudio/logo__1__dddeb6ca.png"
 );
 
+// SEO crawl directives & sitemap
+copyFile("public/robots.txt", "robots.txt");
+copyFile("public/sitemap.xml", "sitemap.xml");
+
 console.log("Static deployment bundle written to ./dist");
