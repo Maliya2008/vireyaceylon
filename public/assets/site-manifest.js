@@ -38,15 +38,16 @@
     ) {
       return isCompactViewport ? 640 : 960;
     }
-    var bento = imgEl.closest(".bento-item");
-    if (bento) {
+    var card = imgEl.closest(".bento-item, .gallery-card");
+    if (card) {
       if (isCompactViewport) return 480;
+      if (card.classList.contains("gallery-card")) return 720;
       if (
-        bento.classList.contains("bento-a") ||
-        bento.classList.contains("bento-b") ||
-        bento.classList.contains("bento-h") ||
-        bento.classList.contains("bento-i") ||
-        bento.classList.contains("bento-l")
+        card.classList.contains("bento-a") ||
+        card.classList.contains("bento-b") ||
+        card.classList.contains("bento-h") ||
+        card.classList.contains("bento-i") ||
+        card.classList.contains("bento-l")
       ) {
         return 720;
       }
@@ -404,25 +405,172 @@
       enqueueDeferredImage(imgEl, currentDeferred);
     }
 
-    var bento = imgEl.closest(".bento-item");
-    if (bento) {
-      if (bento.getAttribute("data-src") !== sizedUrl) {
-        bento.setAttribute("data-src", sizedUrl);
+    var card = imgEl.closest(".bento-item, .gallery-card");
+    if (card) {
+      if (card.getAttribute("data-src") !== sizedUrl) {
+        card.setAttribute("data-src", sizedUrl);
       }
       var fullUrl = rawUrl + "?w=1440";
-      if (bento.getAttribute("data-full-src") !== fullUrl) {
-        bento.setAttribute("data-full-src", fullUrl);
+      if (card.getAttribute("data-full-src") !== fullUrl) {
+        card.setAttribute("data-full-src", fullUrl);
       }
       var isGeneric =
         !captionText || /^(gallery photo|slot\s+[a-z0-9]+|gallery\s+[0-9]+)$/i.test(captionText.trim());
-      bento.setAttribute("data-caption", isGeneric ? "" : captionText);
-      var mobCap = bento.querySelector(".bento-caption-mobile");
-      if (mobCap) {
-        if (isGeneric) mobCap.remove();
-        else mobCap.textContent = captionText;
+      card.setAttribute("data-caption", isGeneric ? "" : captionText);
+      var mobCap = card.querySelector(".bento-caption-mobile");
+      if (isGeneric) {
+        if (mobCap) mobCap.remove();
+      } else if (mobCap) {
+        mobCap.textContent = captionText;
+      } else if (card.classList.contains("bento-item")) {
+        var overlay = document.createElement("span");
+        overlay.className = "bento-caption-mobile";
+        overlay.textContent = captionText;
+        card.appendChild(overlay);
       }
     }
   }
+
+  function clearGalleryCardEl(cardEl) {
+    if (!cardEl) return;
+    cardEl.setAttribute("data-src", "");
+    cardEl.setAttribute("data-full-src", "");
+    cardEl.setAttribute("data-caption", "");
+    var mobCap = cardEl.querySelector(".bento-caption-mobile");
+    if (mobCap) mobCap.remove();
+    var imgEl = cardEl.querySelector("img");
+    if (imgEl) {
+      pendingMap.delete(imgEl);
+      delete imgEl.dataset.r2Raw;
+      delete imgEl.dataset.deferredSrc;
+      imgEl.removeAttribute("src");
+    }
+  }
+
+  function dedupeGalleryEntries(entries) {
+    var out = [];
+    var seen = new Set();
+    (entries || []).forEach(function (entry) {
+      if (!entry || !isValidR2(entry.url)) return;
+      var raw = stripQuery(entry.url);
+      if (seen.has(raw)) return;
+      seen.add(raw);
+      out.push({
+        url: raw,
+        alt: entry.alt || "Vireya Ceylon gallery photograph",
+        caption: entry.caption || "",
+      });
+    });
+    return out;
+  }
+
+  function buildGalleryEntriesFromManifest(manifest) {
+    if (!manifest || typeof manifest !== "object") return [];
+    if (Array.isArray(manifest.galleryAll)) {
+      return dedupeGalleryEntries(manifest.galleryAll);
+    }
+    var list = [];
+    var letters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
+    letters.forEach(function (letter) {
+      var key = "gallery." + letter;
+      var slotKey = "slot " + letter;
+      var imgItem = manifest.images && manifest.images[key];
+      var galItem = manifest.gallery && manifest.gallery[slotKey];
+      if (imgItem && isValidR2(imgItem.url)) {
+        list.push({ url: imgItem.url, alt: imgItem.alt, caption: imgItem.label });
+      } else if (galItem && isValidR2(galItem.url)) {
+        list.push({ url: galItem.url, alt: galItem.alt, caption: galItem.caption });
+      }
+    });
+    if (manifest.images) {
+      Object.keys(manifest.images).sort().forEach(function (key) {
+        if (key.indexOf("gallery.") === 0 && letters.indexOf(key.slice(8)) === -1) {
+          var item = manifest.images[key];
+          if (item && isValidR2(item.url)) {
+            list.push({ url: item.url, alt: item.alt, caption: item.label });
+          }
+        }
+      });
+    }
+    if (manifest.gallery) {
+      Object.keys(manifest.gallery).sort().forEach(function (slotName) {
+        if (slotName.indexOf("slot ") === 0 && letters.indexOf(slotName.slice(5)) === -1) {
+          var item = manifest.gallery[slotName];
+          if (item && isValidR2(item.url)) {
+            list.push({ url: item.url, alt: item.alt, caption: item.caption });
+          }
+        } else if (slotName.indexOf("slot ") !== 0) {
+          var gItem = manifest.gallery[slotName];
+          if (gItem && isValidR2(gItem.url)) {
+            list.push({ url: gItem.url, alt: gItem.alt, caption: gItem.caption });
+          }
+        }
+      });
+    }
+    return dedupeGalleryEntries(list);
+  }
+
+  window.__vireyaHydrateGalleryGrids = function (rawEntries) {
+    var entries = dedupeGalleryEntries(rawEntries);
+    var letters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
+
+    var bentoGrid = document.getElementById("bentoGallery");
+    if (bentoGrid) {
+      var homeEntries = entries.slice(0, letters.length);
+      var bentoCards = Array.from(bentoGrid.querySelectorAll(".bento-item"));
+      bentoCards.forEach(function (cardEl, idx) {
+        letters.forEach(function (l) { cardEl.classList.remove("bento-" + l); });
+        if (idx < homeEntries.length) {
+          cardEl.classList.add("bento-" + letters[idx]);
+          var imgEl = cardEl.querySelector("img");
+          if (imgEl) {
+            applyImg(imgEl, homeEntries[idx].url, homeEntries[idx].alt, homeEntries[idx].caption);
+          }
+        } else {
+          clearGalleryCardEl(cardEl);
+        }
+      });
+      bentoGrid.setAttribute("data-count", String(homeEntries.length));
+    }
+
+    var galleryGrid = document.getElementById("galleryGrid");
+    if (galleryGrid) {
+      galleryGrid.querySelectorAll("[data-extra-gallery]").forEach(function (el) {
+        el.remove();
+      });
+      var baseCards = Array.from(galleryGrid.querySelectorAll(".gallery-card"));
+      entries.forEach(function (entry, idx) {
+        var cardEl = baseCards[idx];
+        if (!cardEl) {
+          cardEl = document.createElement("div");
+          cardEl.className = "gallery-card";
+          cardEl.setAttribute("data-extra-gallery", "1");
+          cardEl.setAttribute("data-src", "");
+          var newImg = document.createElement("img");
+          newImg.loading = "lazy";
+          newImg.decoding = "async";
+          cardEl.appendChild(newImg);
+          galleryGrid.appendChild(cardEl);
+        }
+        var imgEl = cardEl.querySelector("img");
+        if (imgEl) {
+          applyImg(imgEl, entry.url, entry.alt, entry.caption);
+        }
+      });
+      for (var j = entries.length; j < baseCards.length; j++) {
+        clearGalleryCardEl(baseCards[j]);
+      }
+    }
+
+    if (typeof window.__vireyaKickImageQueue === "function") {
+      window.__vireyaKickImageQueue();
+    }
+    if (typeof window.ScrollTrigger !== "undefined") {
+      requestAnimationFrame(function () {
+        window.ScrollTrigger.refresh();
+      });
+    }
+  };
 
   function preloadUrl(url, highPriority) {
     if (!isValidR2(url) || !document.head) return;
@@ -459,28 +607,18 @@
         }
       });
     }
-    var appliedKeys = {};
     if (manifest.images) {
       document.querySelectorAll("img[data-image-key]").forEach(function (imgEl) {
+        if (imgEl.closest(".bento-item, .gallery-card")) return;
         var key = imgEl.getAttribute("data-image-key");
         var entry = key ? manifest.images[key] : null;
         if (entry) {
           applyImg(imgEl, entry.url, entry.alt, entry.label);
-          appliedKeys[key] = true;
         }
       });
     }
-    if (manifest.gallery) {
-      document.querySelectorAll(".bento-item[data-image-slot]").forEach(function (bento) {
-        var slotName = (bento.getAttribute("data-image-slot") || "").trim().toLowerCase();
-        var imgEl = bento.querySelector("img[data-image-key]");
-        var key = imgEl ? imgEl.getAttribute("data-image-key") : null;
-        if (key && appliedKeys[key]) return;
-        var entry = manifest.gallery[slotName];
-        if (entry && imgEl) {
-          applyImg(imgEl, entry.url, entry.alt, entry.caption);
-        }
-      });
+    if (document.getElementById("bentoGallery") || document.getElementById("galleryGrid")) {
+      window.__vireyaHydrateGalleryGrids(buildGalleryEntriesFromManifest(manifest));
     }
   };
 

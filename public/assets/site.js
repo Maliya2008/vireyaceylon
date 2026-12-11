@@ -274,7 +274,11 @@
     /* ----------------------------------------------------------
        GALLERY LIGHTBOX
        ---------------------------------------------------------- */
-    var galleryItems = Array.from(document.querySelectorAll(".bento-item"));
+    function getGalleryItems() {
+      return Array.from(document.querySelectorAll(".bento-item, .gallery-card")).filter(function (el) {
+        return Boolean(el.getAttribute("data-src"));
+      });
+    }
     var lightbox = document.getElementById("lightbox");
     var lightboxImage = document.getElementById("lightboxImage");
     var lightboxCaption = document.getElementById("lightboxCaption");
@@ -286,10 +290,11 @@
     var lightboxLoadToken = 0;
 
     function openLightbox(index, direction) {
-      if (!lightbox || !lightboxImage || !lightboxCaption || !galleryItems[index]) return;
+      var items = getGalleryItems();
+      if (!lightbox || !lightboxImage || !lightboxCaption || !items[index]) return;
       var wasOpen = lightbox.classList.contains("open");
       currentIndex = index;
-      var item = galleryItems[currentIndex];
+      var item = items[currentIndex];
       var src = item.getAttribute("data-full-src") || item.getAttribute("data-src");
       if (!src || !/^\/r2\/[a-zA-Z0-9][a-zA-Z0-9/_.-]*(?:\?w=\d{3,4})?$/.test(src) || src.includes("..")) return;
       var caption = item.getAttribute("data-caption") || "";
@@ -401,30 +406,24 @@
     }
 
     function showNext() {
-      for (var step = 1; step <= galleryItems.length; step++) {
-        var idx = (currentIndex + step) % galleryItems.length;
-        if (galleryItems[idx].getAttribute("data-src")) {
-          openLightbox(idx, "next");
-          return;
-        }
-      }
+      var items = getGalleryItems();
+      if (!items.length) return;
+      openLightbox((currentIndex + 1) % items.length, "next");
     }
 
     function showPrev() {
-      for (var step = 1; step <= galleryItems.length; step++) {
-        var idx = (currentIndex - step + galleryItems.length) % galleryItems.length;
-        if (galleryItems[idx].getAttribute("data-src")) {
-          openLightbox(idx, "prev");
-          return;
-        }
-      }
+      var items = getGalleryItems();
+      if (!items.length) return;
+      openLightbox((currentIndex - 1 + items.length) % items.length, "prev");
     }
 
-    if (lightbox && galleryItems.length) {
-      galleryItems.forEach(function (item, index) {
-        item.addEventListener("click", function () {
-          openLightbox(index);
-        });
+    if (lightbox) {
+      document.addEventListener("click", function (e) {
+        var card = e.target.closest(".bento-item, .gallery-card");
+        if (!card || !card.getAttribute("data-src")) return;
+        var items = getGalleryItems();
+        var idx = items.indexOf(card);
+        if (idx >= 0) openLightbox(idx);
       });
 
       if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
@@ -891,9 +890,9 @@
         start: "top 82%",
       });
 
-      /* 11. Bento Gallery Items */
+      /* 11. Bento & Gallery Cards */
       var bentoContainer = document.getElementById("bentoGallery");
-      var bentoItems = Array.from(document.querySelectorAll(".bento-item"));
+      var bentoItems = Array.from(document.querySelectorAll('.bento-item[data-src]:not([data-src=""])'));
       if (isMobile && bentoContainer && bentoItems.length) {
         gsap.set(bentoItems, { opacity: 0, y: 30, scale: 0.95 });
         ScrollTrigger.create({

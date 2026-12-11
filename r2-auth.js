@@ -331,17 +331,93 @@ export async function fetchPublishedSiteManifest(firebaseConfig) {
   }
 
   const gallery = {};
+  const galleryDocs = [];
   if (galleryRes.status === "fulfilled") {
     for (const item of galleryRes.value) {
-      if (typeof item.slot === "string" && isValidR2Route(item.url)) {
-        gallery[item.slot.trim().toLowerCase()] = {
-          url: item.url,
-          alt: typeof item.alt === "string" ? item.alt : "",
-          caption: typeof item.caption === "string" ? item.caption : "",
-        };
+      if (isValidR2Route(item.url)) {
+        galleryDocs.push(item);
+        if (typeof item.slot === "string") {
+          gallery[item.slot.trim().toLowerCase()] = {
+            url: item.url,
+            alt: typeof item.alt === "string" ? item.alt : "",
+            caption: typeof item.caption === "string" ? item.caption : "",
+          };
+        }
       }
     }
   }
+
+  const galleryAll = [];
+  const seenGalleryUrls = new Set();
+  const pushGalleryEntry = (entry) => {
+    if (!entry || !isValidR2Route(entry.url) || seenGalleryUrls.has(entry.url)) return;
+    seenGalleryUrls.add(entry.url);
+    galleryAll.push({
+      url: entry.url,
+      alt: typeof entry.alt === "string" ? entry.alt : "",
+      caption: typeof entry.caption === "string" ? entry.caption : "",
+      slot: typeof entry.slot === "string" ? entry.slot : "",
+      key: typeof entry.key === "string" ? entry.key : "",
+    });
+  };
+
+  const bentoLetters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
+  for (const letter of bentoLetters) {
+    const key = `gallery.${letter}`;
+    const slotKey = `slot ${letter}`;
+    if (images[key]) {
+      pushGalleryEntry({
+        url: images[key].url,
+        alt: images[key].alt,
+        caption: images[key].label,
+        slot: `Slot ${letter.toUpperCase()}`,
+        key,
+      });
+    } else if (gallery[slotKey]) {
+      pushGalleryEntry({
+        url: gallery[slotKey].url,
+        alt: gallery[slotKey].alt,
+        caption: gallery[slotKey].caption,
+        slot: `Slot ${letter.toUpperCase()}`,
+        key,
+      });
+    }
+  }
+
+  if (imagesRes.status === "fulfilled") {
+    const extraSiteGallery = imagesRes.value
+      .filter(
+        (item) =>
+          item &&
+          typeof item.key === "string" &&
+          isValidR2Route(item.url) &&
+          (item.section === "Gallery" || item.key.startsWith("gallery.")) &&
+          !bentoLetters.some((l) => item.key === `gallery.${l}`)
+      )
+      .sort((a, b) => String(a.key || "").localeCompare(String(b.key || "")));
+    for (const item of extraSiteGallery) {
+      pushGalleryEntry({
+        url: item.url,
+        alt: item.alt,
+        caption: item.label,
+        slot: "",
+        key: item.key,
+      });
+    }
+  }
+
+  galleryDocs
+    .slice()
+    .sort((a, b) => String(a.code || a.slot || "").localeCompare(String(b.code || b.slot || ""), undefined, { numeric: true }))
+    .forEach((item) => {
+      pushGalleryEntry({
+        url: item.url,
+        alt: item.alt,
+        caption: item.caption,
+        slot: typeof item.slot === "string" ? item.slot : "",
+        key: "",
+      });
+    });
 
   const texts = {};
   if (textsRes.status === "fulfilled") {
@@ -366,6 +442,7 @@ export async function fetchPublishedSiteManifest(firebaseConfig) {
     hero,
     images,
     gallery,
+    galleryAll,
     texts,
     preload,
   };

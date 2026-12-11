@@ -1576,6 +1576,108 @@ section#packages > .signature-wide .accordion-header {
   gap: 16px;
 }
 
+.bento[data-count="0"] {
+  display: none;
+}
+
+.bento[data-count="1"] {
+  grid-template-columns: 1fr;
+  grid-template-rows: 460px;
+  grid-template-areas: "a";
+}
+
+.bento[data-count="2"] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 380px;
+  grid-template-areas: "a b";
+}
+
+.bento[data-count="3"] {
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: repeat(2, 220px);
+  grid-template-areas:
+    "a b"
+    "a c";
+}
+
+.bento[data-count="4"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(2, 200px);
+  grid-template-areas:
+    "a a b b"
+    "a a c d";
+}
+
+.bento[data-count="5"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(2, 210px);
+  grid-template-areas:
+    "a a b c"
+    "a a d e";
+}
+
+.bento[data-count="6"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(3, 200px);
+  grid-template-areas:
+    "a a b b"
+    "a a c d"
+    "e e f f";
+}
+
+.bento[data-count="7"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(3, 200px);
+  grid-template-areas:
+    "a a b b"
+    "a a c d"
+    "e f f g";
+}
+
+.bento[data-count="8"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(4, 200px);
+  grid-template-areas:
+    "a a b b"
+    "a a c d"
+    "e f c g"
+    "e h h g";
+}
+
+.bento[data-count="9"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(5, 200px);
+  grid-template-areas:
+    "a a b b"
+    "a a c d"
+    "e f c g"
+    "e h h g"
+    "i i i i";
+}
+
+.bento[data-count="10"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(5, 200px);
+  grid-template-areas:
+    "a a b b"
+    "a a c d"
+    "e f c g"
+    "e h h g"
+    "i i j j";
+}
+
+.bento[data-count="11"] {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-rows: repeat(6, 200px);
+  grid-template-areas:
+    "a a b b"
+    "a a c d"
+    "e f c g"
+    "e h h g"
+    "i i j k"
+    "i i j k";
+}
+
 .bento-item {
   position: relative;
   overflow: hidden;
@@ -1585,10 +1687,49 @@ section#packages > .signature-wide .accordion-header {
   contain: layout style paint;
 }
 
+.bento-item[data-src=""],
+.bento-item:not([data-src]) {
+  display: none;
+}
+
 .bento-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Gallery Page — 5-Column Wide Card Grid with No Outline */
+.gallery-grid {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 2.5vw;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.gallery-card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.gallery-card[data-src=""],
+.gallery-card:not([data-src]) {
+  display: none;
+}
+
+.gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1610,11 +1751,13 @@ section#packages > .signature-wide .accordion-header {
     transform: scale(1.05);
   }
 
-  .bento-item img {
+  .bento-item img,
+  .gallery-card img {
     transition: transform 0.55s var(--ease);
   }
 
-  .bento-item:hover img {
+  .bento-item:hover img,
+  .gallery-card:hover img {
     transform: scale(1.04);
   }
 }
@@ -2300,6 +2443,11 @@ a.contact-detail:hover {
   .footer-top {
     grid-template-columns: 1fr 1fr;
   }
+
+  .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
 }
 
 @media (max-width: 860px) {
@@ -2340,22 +2488,29 @@ a.contact-detail:hover {
     width: 84%;
   }
 
-  .bento {
+  .bento,
+  .bento[data-count] {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(7, 180px);
-    grid-template-areas:
-      "a a"
-      "b b"
-      "c d"
-      "e f"
-      "g h"
-      "i j"
-      "k l";
+    grid-template-rows: none;
+    grid-auto-rows: 195px;
+    grid-template-areas: none;
+  }
+
+  .bento .bento-item {
+    grid-area: auto;
+  }
+
+  .bento .bento-a {
+    grid-column: span 2;
   }
 
   .experience-grid,
   .luxury-rows {
     grid-template-columns: 1fr;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .form-row {
@@ -2746,7 +2901,8 @@ a.contact-detail:hover {
     padding: 64px 0;
   }
 
-  .bento {
+  .bento,
+  .bento[data-count] {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -2766,6 +2922,12 @@ a.contact-detail:hover {
     height: 260px;
     scroll-snap-align: center;
     border-radius: 18px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0 20px;
   }
 
   .bento-caption-mobile {

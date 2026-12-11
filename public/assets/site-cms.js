@@ -44,15 +44,16 @@ function getTargetWidthForImg(imgEl) {
   ) {
     return isCompactViewport ? 720 : 1000;
   }
-  const bento = imgEl.closest(".bento-item");
-  if (bento) {
+  const card = imgEl.closest(".bento-item, .gallery-card");
+  if (card) {
     if (isCompactViewport) return 480;
+    if (card.classList.contains("gallery-card")) return 720;
     if (
-      bento.classList.contains("bento-a") ||
-      bento.classList.contains("bento-b") ||
-      bento.classList.contains("bento-h") ||
-      bento.classList.contains("bento-i") ||
-      bento.classList.contains("bento-l")
+      card.classList.contains("bento-a") ||
+      card.classList.contains("bento-b") ||
+      card.classList.contains("bento-h") ||
+      card.classList.contains("bento-i") ||
+      card.classList.contains("bento-l")
     ) {
       return 720;
     }
@@ -92,19 +93,19 @@ function applyImageToElement(imgEl, url, altText, captionText) {
     }
   }
 
-  const bento = imgEl.closest(".bento-item");
-  if (bento) {
-    if (bento.getAttribute("data-src") !== sizedUrl) {
-      bento.setAttribute("data-src", sizedUrl);
+  const card = imgEl.closest(".bento-item, .gallery-card");
+  if (card) {
+    if (card.getAttribute("data-src") !== sizedUrl) {
+      card.setAttribute("data-src", sizedUrl);
     }
     const fullUrl = `${rawUrl}?w=1440`;
-    if (bento.getAttribute("data-full-src") !== fullUrl) {
-      bento.setAttribute("data-full-src", fullUrl);
+    if (card.getAttribute("data-full-src") !== fullUrl) {
+      card.setAttribute("data-full-src", fullUrl);
     }
     const isGeneric =
       !captionText || /^(gallery photo|slot\s+[a-z0-9]+|gallery\s+[0-9]+)$/i.test(captionText.trim());
-    bento.setAttribute("data-caption", isGeneric ? "" : captionText);
-    const mobCap = bento.querySelector(".bento-caption-mobile");
+    card.setAttribute("data-caption", isGeneric ? "" : captionText);
+    const mobCap = card.querySelector(".bento-caption-mobile");
     if (mobCap) {
       if (isGeneric) mobCap.remove();
       else mobCap.textContent = captionText;
@@ -196,21 +197,27 @@ async function hydrateSiteContentFromFirestore() {
     }
   }
 
-  const appliedImageKeys = new Set();
+  const imgMap = new Map();
+  const extraSiteGallery = [];
   if (imgRes.status === "fulfilled" && !imgRes.value.empty) {
-    const imgMap = new Map();
     imgRes.value.forEach((d) => {
       const item = d.data();
       if (item && typeof item.key === "string" && isValidR2ImageRoute(item.url)) {
         imgMap.set(item.key, item);
+        if (
+          (item.section === "Gallery" || item.key.startsWith("gallery.")) &&
+          !/^gallery\.[a-l]$/.test(item.key)
+        ) {
+          extraSiteGallery.push(item);
+        }
       }
     });
     document.querySelectorAll("img[data-image-key]").forEach((imgEl) => {
+      if (imgEl.closest(".bento-item, .gallery-card")) return;
       const key = imgEl.getAttribute("data-image-key");
       const entry = key ? imgMap.get(key) : null;
       if (entry) {
         applyImageToElement(imgEl, entry.url, entry.alt, entry.label);
-        appliedImageKeys.add(key);
       }
     });
   } else if (imgRes.status === "rejected") {
@@ -220,28 +227,54 @@ async function hydrateSiteContentFromFirestore() {
     }
   }
 
+  const galBySlot = new Map();
+  const galDocs = [];
   if (galRes.status === "fulfilled" && !galRes.value.empty) {
-    const galBySlot = new Map();
     galRes.value.forEach((d) => {
       const item = d.data();
-      if (item && typeof item.slot === "string" && isValidR2ImageRoute(item.url)) {
-        galBySlot.set(item.slot.trim().toLowerCase(), item);
-      }
-    });
-    document.querySelectorAll(".bento-item[data-image-slot]").forEach((bento) => {
-      const slotName = (bento.getAttribute("data-image-slot") || "").trim().toLowerCase();
-      const imgEl = bento.querySelector("img[data-image-key]");
-      const key = imgEl ? imgEl.getAttribute("data-image-key") : null;
-      if (key && appliedImageKeys.has(key)) return;
-      const entry = galBySlot.get(slotName);
-      if (entry && imgEl) {
-        applyImageToElement(imgEl, entry.url, entry.alt, entry.caption);
+      if (item && isValidR2ImageRoute(item.url)) {
+        galDocs.push(item);
+        if (typeof item.slot === "string") {
+          galBySlot.set(item.slot.trim().toLowerCase(), item);
+        }
       }
     });
   } else if (galRes.status === "rejected") {
     const err = galRes.reason;
     if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
       handleFirestoreError(err, OperationType.LIST, "gallery");
+    }
+  }
+
+  if (
+    (imgRes.status === "fulfilled" || galRes.status === "fulfilled") &&
+    (document.getElementById("bentoGallery") || document.getElementById("galleryGrid"))
+  ) {
+    const galleryEntries = [];
+    const bentoLetters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
+    for (const letter of bentoLetters) {
+      const imgEntry = imgMap.get(`gallery.${letter}`);
+      const galEntry = galBySlot.get(`slot ${letter}`);
+      if (imgEntry) {
+        galleryEntries.push({ url: imgEntry.url, alt: imgEntry.alt, caption: imgEntry.label });
+      } else if (galEntry) {
+        galleryEntries.push({ url: galEntry.url, alt: galEntry.alt, caption: galEntry.caption });
+      }
+    }
+    extraSiteGallery
+      .sort((a, b) => String(a.key || "").localeCompare(String(b.key || "")))
+      .forEach((item) => {
+        galleryEntries.push({ url: item.url, alt: item.alt, caption: item.label });
+      });
+    galDocs
+      .slice()
+      .sort((a, b) => String(a.code || a.slot || "").localeCompare(String(b.code || b.slot || ""), undefined, { numeric: true }))
+      .forEach((item) => {
+        galleryEntries.push({ url: item.url, alt: item.alt, caption: item.caption });
+      });
+
+    if (typeof window.__vireyaHydrateGalleryGrids === "function") {
+      window.__vireyaHydrateGalleryGrids(galleryEntries);
     }
   }
   if (textLayoutChanged) {
