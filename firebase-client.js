@@ -8,6 +8,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
 import {
   getFirestore,
+  initializeFirestore,
   doc,
   collection,
   query,
@@ -24,14 +25,27 @@ import {
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
 
-const cfgResponse = await fetch("/firebase-applet-config.json");
+const cfgResponse = await fetch("/firebase-applet-config.json", { cache: "no-store" });
 if (!cfgResponse.ok) {
   throw new Error("Failed to load /firebase-applet-config.json");
 }
 const firebaseConfig = await cfgResponse.json();
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+let firestoreInstance;
+try {
+  firestoreInstance = initializeFirestore(
+    app,
+    {
+      experimentalForceLongPolling: true,
+      experimentalLongPollingOptions: { timeoutSeconds: 15 },
+    },
+    firebaseConfig.firestoreDatabaseId
+  );
+} catch {
+  firestoreInstance = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+}
+export const db = firestoreInstance;
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 export const configMeta = firebaseConfig;

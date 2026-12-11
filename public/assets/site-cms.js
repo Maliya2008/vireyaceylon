@@ -117,7 +117,7 @@ function applyImageToElement(imgEl, url, altText, captionText) {
 let firebaseClientPromise = null;
 function loadFirebaseClient() {
   if (!firebaseClientPromise) {
-    firebaseClientPromise = import("/firebase-client.js");
+    firebaseClientPromise = import("/firebase-client.js?v=20261211d");
   }
   return firebaseClientPromise;
 }
