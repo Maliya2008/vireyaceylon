@@ -977,6 +977,11 @@ section#home .hero-overlay {
   align-items: center;
 }
 
+.why-image {
+  border-radius: 32px;
+  overflow: hidden;
+}
+
 .why-image img {
   height: 700px;
   object-fit: cover;
@@ -3058,6 +3063,10 @@ a.contact-detail:hover {
 
   .why {
     padding: 64px 0;
+  }
+
+  .why-image {
+    border-radius: 24px;
   }
 
   .why-image img {
