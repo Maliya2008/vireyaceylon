@@ -1717,7 +1717,7 @@ section#packages > .signature-wide .accordion-header {
   border: none;
   outline: none;
   box-shadow: none;
-  background: transparent;
+  background: var(--ivory);
 }
 
 .gallery-card[data-src=""],
@@ -1730,6 +1730,14 @@ section#packages > .signature-wide .accordion-header {
   height: 100%;
   object-fit: cover;
   display: block;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+}
+
+.gallery-card img[data-img-state="ready"] {
+  opacity: 1;
+  transform: scale(1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1751,13 +1759,12 @@ section#packages > .signature-wide .accordion-header {
     transform: scale(1.05);
   }
 
-  .bento-item img,
-  .gallery-card img {
+  .bento-item img {
     transition: transform 0.55s var(--ease);
   }
 
   .bento-item:hover img,
-  .gallery-card:hover img {
+  .gallery-card:hover img[data-img-state="ready"] {
     transform: scale(1.04);
   }
 }

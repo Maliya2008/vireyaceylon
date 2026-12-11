@@ -7,12 +7,25 @@
       ? 1
       : 2;
 
+  var GALLERY_ROW_CONCURRENCY =
+    typeof navigator !== "undefined" &&
+    ((navigator.connection && navigator.connection.saveData) ||
+      (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4) ||
+      (typeof window !== "undefined" && window.innerWidth <= 640))
+      ? 2
+      : 5;
+
   var RAW_DOWNSCALE_THRESHOLD_BYTES = 220 * 1024;
   var processedUrlCache = new Map();
   var pendingMap = new Map();
+  var inFlightJobs = new Set();
   var activeFetchCount = 0;
+  var activeGalleryFetchCount = 0;
   var resizeChain = Promise.resolve();
   var observer = null;
+  var galleryObserver = null;
+  var galleryScrollBound = false;
+  var galleryScrollRaf = 0;
 
   function isValidR2(url) {
     return (
@@ -218,8 +231,30 @@
     }
   }
 
-  function getViewportDistanceScore(el) {
+  function isElementNearViewport(el, isGallery) {
+    if (!el || !el.isConnected) return false;
     var rect = el.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return false;
+    var vh = window.innerHeight || 800;
+    var vw = window.innerWidth || 1200;
+    var marginY = isGallery ? 40 : 360;
+    var marginX = isGallery ? 0 : 240;
+    return (
+      rect.bottom > -marginY &&
+      rect.top < vh + marginY &&
+      rect.right > -marginX &&
+      rect.left < vw + marginX
+    );
+  }
+
+  function getViewportDistanceScore(el, isGallery) {
+    var rect = el.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return Infinity;
+    if (isGallery) {
+      var rowBucket = Math.round((rect.top + 4000) / 32);
+      var colLeft = Math.max(0, Math.round(rect.left));
+      return rowBucket * 10000 + colLeft;
+    }
     var vh = window.innerHeight || 800;
     var vw = window.innerWidth || 1200;
     var visibleY = rect.bottom > -80 && rect.top < vh + 80;
@@ -230,69 +265,148 @@
     return dy + dx * 0.5 + 1;
   }
 
-  function pickNextJob() {
+  function getActiveGalleryRowTopLimit() {
+    var minRowTop = Infinity;
+    pendingMap.forEach(function (job, el) {
+      if (!job.isGallery || !job.intersecting || !el.isConnected) return;
+      var rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.top < minRowTop) {
+        minRowTop = rect.top;
+      }
+    });
+    inFlightJobs.forEach(function (job) {
+      if (!job.isGallery || !job.el.isConnected) return;
+      var rect = job.el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < minRowTop) {
+        minRowTop = rect.top;
+      }
+    });
+    return minRowTop;
+  }
+
+  function pickNextJob(allowGalleryOnly) {
     var bestEl = null;
     var bestScore = Infinity;
+    var galleryRowTopLimit = getActiveGalleryRowTopLimit();
+
     pendingMap.forEach(function (job, el) {
       if (!el.isConnected) {
         pendingMap.delete(el);
         return;
       }
-      var score = job.intersecting ? getViewportDistanceScore(el) : 1e6 + getViewportDistanceScore(el);
+      if (!job.intersecting) return;
+      if (allowGalleryOnly && !job.isGallery) return;
+
+      var rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+
+      if (job.isGallery && rect.top > galleryRowTopLimit + 32) {
+        return;
+      }
+
+      var score = getViewportDistanceScore(el, job.isGallery);
       if (score < bestScore) {
         bestScore = score;
         bestEl = el;
       }
     });
-    if (!bestEl || bestScore > 1e5) return null;
+
+    if (!bestEl) return null;
     var chosen = pendingMap.get(bestEl);
     pendingMap.delete(bestEl);
     return chosen;
   }
 
+  function startJob(currentJob) {
+    activeFetchCount++;
+    if (currentJob.isGallery) activeGalleryFetchCount++;
+    inFlightJobs.add(currentJob);
+    processSingleImage(currentJob.el, currentJob.url)
+      .catch(function () {})
+      .then(nextFrame)
+      .then(function () {
+        inFlightJobs.delete(currentJob);
+        activeFetchCount--;
+        if (currentJob.isGallery) activeGalleryFetchCount--;
+        pumpQueue();
+      });
+  }
+
   function pumpQueue() {
     while (activeFetchCount < MAX_CONCURRENT_FETCHES) {
-      var job = pickNextJob();
+      var job = pickNextJob(false);
       if (!job) break;
-      activeFetchCount++;
-      (function (currentJob) {
-        processSingleImage(currentJob.el, currentJob.url)
-          .catch(function () {})
-          .then(nextFrame)
-          .then(function () {
-            activeFetchCount--;
-            pumpQueue();
-          });
-      })(job);
+      startJob(job);
     }
+    while (activeGalleryFetchCount < GALLERY_ROW_CONCURRENCY) {
+      var galleryJob = pickNextJob(true);
+      if (!galleryJob) break;
+      startJob(galleryJob);
+    }
+  }
+
+  function handleObserverEntries(entries, targetObs) {
+    var added = false;
+    entries.forEach(function (entry) {
+      var el = entry.target;
+      var job = pendingMap.get(el);
+      if (!job) {
+        if (targetObs) targetObs.unobserve(el);
+        return;
+      }
+      job.intersecting = entry.isIntersecting;
+      if (entry.isIntersecting) {
+        added = true;
+      }
+    });
+    if (added) pumpQueue();
   }
 
   function ensureObserver() {
     if (observer || typeof IntersectionObserver === "undefined") return observer;
     observer = new IntersectionObserver(
       function (entries) {
-        var added = false;
-        entries.forEach(function (entry) {
-          var el = entry.target;
-          var job = pendingMap.get(el);
-          if (!job) {
-            observer.unobserve(el);
-            return;
-          }
-          job.intersecting = entry.isIntersecting;
-          if (entry.isIntersecting) {
-            added = true;
-          }
-        });
-        if (added) pumpQueue();
+        handleObserverEntries(entries, observer);
       },
       { rootMargin: "360px 240px" }
     );
     return observer;
   }
 
+  function ensureGalleryObserver() {
+    if (galleryObserver || typeof IntersectionObserver === "undefined") return galleryObserver;
+    galleryObserver = new IntersectionObserver(
+      function (entries) {
+        handleObserverEntries(entries, galleryObserver);
+      },
+      { rootMargin: "40px 0px", threshold: 0.01 }
+    );
+    return galleryObserver;
+  }
+
+  function bindGalleryScrollKick() {
+    if (galleryScrollBound || typeof window === "undefined") return;
+    galleryScrollBound = true;
+    var scheduleKick = function () {
+      if (galleryScrollRaf) return;
+      galleryScrollRaf = requestAnimationFrame(function () {
+        galleryScrollRaf = 0;
+        if (typeof window.__vireyaKickImageQueue === "function") {
+          window.__vireyaKickImageQueue();
+        }
+      });
+    };
+    window.addEventListener("scroll", scheduleKick, { passive: true });
+    window.addEventListener("resize", scheduleKick, { passive: true });
+  }
+
   function enqueueDeferredImage(imgEl, sizedUrl) {
     if (!imgEl || !sizedUrl) return;
+    var existing = pendingMap.get(imgEl);
+    if (existing && existing.url === sizedUrl) {
+      return;
+    }
+
     imgEl.dataset.deferredSrc = sizedUrl;
     if (imgEl.getAttribute("data-img-state") !== "ready") {
       imgEl.setAttribute("data-img-state", "pending");
@@ -306,19 +420,18 @@
       return;
     }
 
-    var obs = ensureObserver();
+    var isGallery = Boolean(imgEl.closest("#galleryGrid"));
+    if (isGallery) bindGalleryScrollKick();
+
+    var obs = isGallery ? ensureGalleryObserver() : ensureObserver();
     if (!obs) {
-      pendingMap.set(imgEl, { el: imgEl, url: sizedUrl, intersecting: true });
+      pendingMap.set(imgEl, { el: imgEl, url: sizedUrl, isGallery: isGallery, intersecting: true });
       pumpQueue();
       return;
     }
 
-    var rect = imgEl.getBoundingClientRect();
-    var vh = window.innerHeight || 800;
-    var vw = window.innerWidth || 1200;
-    var nearNow = rect.bottom > -360 && rect.top < vh + 360 && rect.right > -240 && rect.left < vw + 240;
-
-    pendingMap.set(imgEl, { el: imgEl, url: sizedUrl, intersecting: nearNow });
+    var nearNow = isElementNearViewport(imgEl, isGallery);
+    pendingMap.set(imgEl, { el: imgEl, url: sizedUrl, isGallery: isGallery, intersecting: nearNow });
     obs.observe(imgEl);
     if (nearNow) pumpQueue();
   }
@@ -344,12 +457,7 @@
   };
   window.__vireyaKickImageQueue = function () {
     pendingMap.forEach(function (job, el) {
-      var rect = el.getBoundingClientRect();
-      var vh = window.innerHeight || 800;
-      var vw = window.innerWidth || 1200;
-      if (rect.bottom > -360 && rect.top < vh + 360 && rect.right > -240 && rect.left < vw + 240) {
-        job.intersecting = true;
-      }
+      job.intersecting = isElementNearViewport(el, job.isGallery);
     });
     pumpQueue();
   };
@@ -441,8 +549,11 @@
     var imgEl = cardEl.querySelector("img");
     if (imgEl) {
       pendingMap.delete(imgEl);
+      if (observer) observer.unobserve(imgEl);
+      if (galleryObserver) galleryObserver.unobserve(imgEl);
       delete imgEl.dataset.r2Raw;
       delete imgEl.dataset.deferredSrc;
+      imgEl.removeAttribute("data-img-state");
       imgEl.removeAttribute("src");
     }
   }
@@ -624,6 +735,8 @@
 
   function hydrateDeferredDomImages() {
     document.querySelectorAll("img[data-deferred-src]").forEach(function (imgEl) {
+      var card = imgEl.closest(".bento-item, .gallery-card");
+      if (card && !card.getAttribute("data-src")) return;
       var deferred = imgEl.dataset.deferredSrc;
       if (deferred && !imgEl.getAttribute("src")) {
         enqueueDeferredImage(imgEl, deferred);
@@ -643,20 +756,24 @@
     }
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
-        hydrateDeferredDomImages();
         window.__applyVireyaManifest(manifest);
+        hydrateDeferredDomImages();
+        window.__vireyaKickImageQueue();
       }, { once: true });
     } else {
-      hydrateDeferredDomImages();
       window.__applyVireyaManifest(manifest);
+      hydrateDeferredDomImages();
+      window.__vireyaKickImageQueue();
     }
     return manifest;
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hydrateDeferredDomImages, { once: true });
-  } else {
-    hydrateDeferredDomImages();
+  if (!window.__VIREYA_INITIAL_MANIFEST__) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", hydrateDeferredDomImages, { once: true });
+    } else {
+      hydrateDeferredDomImages();
+    }
   }
 
   if (window.__VIREYA_INITIAL_MANIFEST__) {
