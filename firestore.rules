@@ -140,6 +140,19 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidReview(data) {
+      return data.keys().hasAll(['authorName', 'location', 'journey', 'rating', 'comment', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['authorName', 'location', 'journey', 'rating', 'comment', 'status', 'createdAt', 'updatedAt'])
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80
+        && data.location is string && data.location.size() <= 80
+        && data.journey is string && data.journey.size() <= 100
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 1000
+        && data.status in ['Published', 'Draft']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
       allow list: if isAdmin();
@@ -224,6 +237,21 @@ service cloud.firestore {
       allow update: if isValidId(imageId) && isAdmin() && isValidSiteImage(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'section', 'key', 'label', 'alt', 'r2Key', 'url', 'contentType', 'sizeBytes', 'status', 'updatedAt']);
       allow delete: if isValidId(imageId) && isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().status == 'Published' || isAdmin());
+      allow list: if resource.data.status == 'Published' || isAdmin();
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().status == 'Published'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'location', 'journey', 'rating', 'comment', 'status', 'updatedAt']);
+      allow delete: if isValidId(reviewId) && isAdmin();
     }
   }
 }

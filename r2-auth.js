@@ -253,6 +253,7 @@ function decodeFirestoreValue(v) {
   if ("integerValue" in v) return Number(v.integerValue);
   if ("doubleValue" in v) return Number(v.doubleValue);
   if ("booleanValue" in v) return Boolean(v.booleanValue);
+  if ("timestampValue" in v) return v.timestampValue;
   if ("nullValue" in v) return null;
   return undefined;
 }
@@ -300,7 +301,10 @@ export async function fetchPublishedSiteManifest(firebaseConfig) {
     if (!Array.isArray(rows)) return [];
     return rows
       .filter((row) => row && row.document && row.document.fields)
-      .map((row) => decodeFirestoreFields(row.document.fields));
+      .map((row) => ({
+        id: typeof row.document.name === "string" ? row.document.name.split("/").pop() : "",
+        ...decodeFirestoreFields(row.document.fields),
+      }));
   };
 
   const fetchHeroDoc = async () => {
@@ -310,11 +314,12 @@ export async function fetchPublishedSiteManifest(firebaseConfig) {
     return doc && doc.fields ? decodeFirestoreFields(doc.fields) : null;
   };
 
-  const [heroRes, imagesRes, galleryRes, textsRes] = await Promise.allSettled([
+  const [heroRes, imagesRes, galleryRes, textsRes, reviewsRes] = await Promise.allSettled([
     fetchHeroDoc(),
     runPublishedQuery("siteImages", 100),
     runPublishedQuery("gallery", 50),
     runPublishedQuery("siteTexts", 100),
+    runPublishedQuery("reviews", 50),
   ]);
 
   const images = {};
@@ -437,6 +442,30 @@ export async function fetchPublishedSiteManifest(firebaseConfig) {
     }
   }
 
+  const reviews = [];
+  if (reviewsRes.status === "fulfilled") {
+    for (const item of reviewsRes.value) {
+      if (
+        item &&
+        typeof item.authorName === "string" &&
+        typeof item.comment === "string" &&
+        typeof item.rating === "number"
+      ) {
+        const tsMs = item.createdAt ? Date.parse(item.createdAt) : 0;
+        reviews.push({
+          id: item.id || "",
+          authorName: item.authorName,
+          location: typeof item.location === "string" ? item.location : "",
+          journey: typeof item.journey === "string" ? item.journey : "",
+          rating: Math.max(1, Math.min(5, Math.round(item.rating))),
+          comment: item.comment,
+          createdAtMs: Number.isFinite(tsMs) ? tsMs : 0,
+        });
+      }
+    }
+    reviews.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  }
+
   return {
     generatedAt: Date.now(),
     hero,
@@ -444,6 +473,7 @@ export async function fetchPublishedSiteManifest(firebaseConfig) {
     gallery,
     galleryAll,
     texts,
+    reviews,
     preload,
   };
 }

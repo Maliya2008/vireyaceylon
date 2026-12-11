@@ -984,6 +984,40 @@
     }
 
     /* ----------------------------------------------------------
+       REVIEW STAR RATING PICKER
+       ---------------------------------------------------------- */
+    var starPicker = document.getElementById("reviewStarPicker");
+    if (starPicker) {
+      var ratingInput = document.getElementById("reviewRating");
+      var ratingLabel = document.getElementById("reviewStarLabel");
+      var starButtons = Array.from(starPicker.querySelectorAll(".star-btn"));
+      var ratingNames = {
+        1: "1 / 5 — Poor",
+        2: "2 / 5 — Fair",
+        3: "3 / 5 — Good",
+        4: "4 / 5 — Great",
+        5: "5 / 5 — Extraordinary",
+      };
+      var paintStars = function (val) {
+        starButtons.forEach(function (btn) {
+          var score = Number(btn.getAttribute("data-rating") || "0");
+          var active = score <= val;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-checked", score === val ? "true" : "false");
+        });
+        if (ratingLabel) ratingLabel.textContent = ratingNames[val] || "5 / 5";
+      };
+      starButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var val = Number(btn.getAttribute("data-rating") || "5");
+          if (ratingInput) ratingInput.value = String(val);
+          paintStars(val);
+        });
+      });
+      paintStars(Number((ratingInput && ratingInput.value) || "5"));
+    }
+
+    /* ----------------------------------------------------------
        MOBILE GALLERY CAPTIONS
        ---------------------------------------------------------- */
     document.querySelectorAll(".bento-item").forEach(function (item) {

@@ -140,6 +140,22 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["code", "section", "key", "label", "alt", "r2Key", "url", "contentType", "sizeBytes", "status", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Public guest travel review displayed on the main landing page and moderated by admins.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 80 },
+        "journey": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "integer", "description": "Star rating from 1 to 5." },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Published", "Draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "location", "journey", "rating", "comment", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -174,6 +190,10 @@
     "/siteImages/{imageId}": {
       "schema": { "$ref": "#/entities/SiteImage" },
       "description": "Cloudflare R2-backed site images linked to Firestore and served exclusively via /r2/."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Public guest reviews; visitors may submit Published reviews without PII and read Published reviews; admins may moderate or delete."
     }
   }
 }

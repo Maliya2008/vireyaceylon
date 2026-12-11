@@ -16,8 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/vendor/lenis/lenis.css" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261210r" />
-  <script defer src="/assets/site-manifest.js?v=20261210r"></script>
+  <link rel="stylesheet" href="/assets/site.css?v=20261211a" />
+  <script defer src="/assets/site-manifest.js?v=20261211a"></script>
 </head>
 
 <body>
@@ -631,6 +631,107 @@
   </section>
 
   <!-- ============================================================
+       GUEST REVIEWS (BEFORE FOOTER)
+       ============================================================ -->
+  <section class="reviews-section" id="reviews">
+    <div class="section-head">
+      <div class="eyebrow">Guest Reviews</div>
+      <h2>Stories From Our Travellers.</h2>
+      <p>Reflections shared by guests who explored Sri Lanka with Vireya Ceylon.</p>
+    </div>
+
+    <div class="reviews-grid">
+      <!-- LEFT SIDE: GUEST REVIEWS LIST -->
+      <div class="reviews-feed-panel">
+        <div class="reviews-summary">
+          <span class="reviews-summary-title">Guest Impressions</span>
+          <span class="reviews-summary-score" id="reviewsSummaryScore"></span>
+        </div>
+        <div class="reviews-list" id="reviewsList">
+          <div class="reviews-empty">
+            No reviews yet — be the first guest to share your Vireya Ceylon experience.
+          </div>
+        </div>
+        <button type="button" class="reviews-more-btn" id="reviewsMoreBtn" style="display:none;">
+          Show all reviews
+        </button>
+      </div>
+
+      <!-- RIGHT SIDE: SUBMIT A REVIEW -->
+      <div class="reviews-form-card">
+        <div class="reviews-form-head">
+          <h3>Leave a Review</h3>
+          <p>Share how your journey felt — your note helps future travellers plan with confidence.</p>
+        </div>
+
+        <form class="form" id="reviewForm" novalidate>
+          <div class="form-group">
+            <label for="reviewStarPicker">Your Rating</label>
+            <div class="star-picker-row">
+              <div class="star-picker" id="reviewStarPicker" role="radiogroup" aria-label="Star rating">
+                <button type="button" class="star-btn is-active" data-rating="1" role="radio" aria-checked="false" aria-label="1 star">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>
+                </button>
+                <button type="button" class="star-btn is-active" data-rating="2" role="radio" aria-checked="false" aria-label="2 stars">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>
+                </button>
+                <button type="button" class="star-btn is-active" data-rating="3" role="radio" aria-checked="false" aria-label="3 stars">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>
+                </button>
+                <button type="button" class="star-btn is-active" data-rating="4" role="radio" aria-checked="false" aria-label="4 stars">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>
+                </button>
+                <button type="button" class="star-btn is-active" data-rating="5" role="radio" aria-checked="true" aria-label="5 stars">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>
+                </button>
+              </div>
+              <span class="star-picker-label" id="reviewStarLabel">5 / 5 — Extraordinary</span>
+            </div>
+            <input type="hidden" id="reviewRating" name="rating" value="5" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reviewAuthorName">Your Name</label>
+              <input type="text" id="reviewAuthorName" name="authorName" minlength="2" maxlength="80" placeholder="e.g. Amaya Perera" required />
+              <span class="form-error">Please enter at least 2 characters for your name.</span>
+            </div>
+            <div class="form-group">
+              <label for="reviewLocation">City or Country (optional)</label>
+              <input type="text" id="reviewLocation" name="location" maxlength="80" placeholder="e.g. London, UK" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reviewJourney">Journey Taken (optional)</label>
+            <select id="reviewJourney" name="journey">
+              <option value="">Select a journey (optional)</option>
+              <option value="The Grand Sri Lanka">The Grand Sri Lanka</option>
+              <option value="Cultural Heritage Tour">Cultural Heritage Tour</option>
+              <option value="Wildlife Adventure">Wildlife Adventure</option>
+              <option value="Tropical Island Escape">Tropical Island Escape</option>
+              <option value="Adventure Expedition">Adventure Expedition</option>
+              <option value="Custom Sri Lanka Journey">Custom Sri Lanka Journey</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reviewComment">Your Review</label>
+            <textarea id="reviewComment" name="comment" minlength="5" maxlength="1000" placeholder="Share highlights from your time in Sri Lanka..." required></textarea>
+            <span class="form-error">Please write at least 5 characters for your review.</span>
+          </div>
+
+          <div class="form-status" id="reviewFormStatus" role="status" aria-live="polite"></div>
+
+          <button type="submit" class="btn btn-primary" id="reviewSubmitBtn">
+            <span>Publish Review</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
        FOOTER
        ============================================================ -->
   <footer class="footer">
@@ -760,7 +861,7 @@
   <script defer src="/vendor/gsap/gsap.min.js"></script>
   <script defer src="/vendor/gsap/ScrollTrigger.min.js"></script>
   <script defer src="/vendor/lenis/lenis.min.js"></script>
-  <script defer src="/assets/site.js?v=20261210p"></script>
-  <script type="module" src="/assets/site-cms.js?v=20261210p"></script>
+  <script defer src="/assets/site.js?v=20261211a"></script>
+  <script type="module" src="/assets/site-cms.js?v=20261211a"></script>
 </body>
 </html>

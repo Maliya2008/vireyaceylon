@@ -683,6 +683,159 @@
     }
   };
 
+  var reviewsExpanded = false;
+  var lastRenderedReviews = [];
+
+  function createStarSvg(filled) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    if (!filled) svg.setAttribute("class", "is-dim");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function formatReviewDate(ms) {
+    if (!ms || !Number.isFinite(ms)) return "";
+    try {
+      return new Date(ms).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return "";
+    }
+  }
+
+  window.__vireyaRenderReviews = function (reviews) {
+    var listEl = document.getElementById("reviewsList");
+    var summaryScoreEl = document.getElementById("reviewsSummaryScore");
+    var moreBtn = document.getElementById("reviewsMoreBtn");
+    if (!listEl) return;
+
+    var normalized = Array.isArray(reviews) ? reviews.slice() : [];
+    lastRenderedReviews = normalized;
+
+    listEl.textContent = "";
+
+    if (!normalized.length) {
+      if (summaryScoreEl) summaryScoreEl.textContent = "";
+      if (moreBtn) moreBtn.style.display = "none";
+      var emptyDiv = document.createElement("div");
+      emptyDiv.className = "reviews-empty";
+      emptyDiv.textContent = "No reviews yet — be the first guest to share your Vireya Ceylon experience.";
+      listEl.appendChild(emptyDiv);
+      return;
+    }
+
+    var totalRating = normalized.reduce(function (sum, item) {
+      var r = Number(item && item.rating);
+      return sum + (Number.isFinite(r) ? Math.max(1, Math.min(5, r)) : 5);
+    }, 0);
+    var avg = (totalRating / normalized.length).toFixed(1);
+
+    if (summaryScoreEl) {
+      summaryScoreEl.textContent = "";
+      var avgStrong = document.createElement("strong");
+      avgStrong.textContent = avg + " / 5";
+      var sep = document.createElement("span");
+      sep.textContent = "·";
+      sep.setAttribute("aria-hidden", "true");
+      var countSpan = document.createElement("span");
+      countSpan.textContent = normalized.length + (normalized.length === 1 ? " review" : " reviews");
+      summaryScoreEl.appendChild(avgStrong);
+      summaryScoreEl.appendChild(sep);
+      summaryScoreEl.appendChild(countSpan);
+    }
+
+    var visibleCount = reviewsExpanded ? normalized.length : Math.min(normalized.length, 4);
+    normalized.slice(0, visibleCount).forEach(function (item) {
+      var card = document.createElement("article");
+      card.className = "review-card";
+
+      var head = document.createElement("div");
+      head.className = "review-card-head";
+
+      var meta = document.createElement("div");
+      meta.className = "review-meta";
+
+      var authorSpan = document.createElement("span");
+      authorSpan.className = "review-author";
+      authorSpan.textContent = String(item.authorName || "Guest");
+      meta.appendChild(authorSpan);
+
+      if (item.location) {
+        var sep1 = document.createElement("span");
+        sep1.className = "review-sep";
+        sep1.setAttribute("aria-hidden", "true");
+        sep1.textContent = "·";
+        var locSpan = document.createElement("span");
+        locSpan.textContent = String(item.location);
+        meta.appendChild(sep1);
+        meta.appendChild(locSpan);
+      }
+
+      var dateText = formatReviewDate(item.createdAtMs);
+      if (dateText) {
+        var sep2 = document.createElement("span");
+        sep2.className = "review-sep";
+        sep2.setAttribute("aria-hidden", "true");
+        sep2.textContent = "·";
+        var dateSpan = document.createElement("span");
+        dateSpan.textContent = dateText;
+        meta.appendChild(sep2);
+        meta.appendChild(dateSpan);
+      }
+
+      var stars = document.createElement("div");
+      stars.className = "review-stars";
+      var starCount = Math.max(1, Math.min(5, Math.round(Number(item.rating) || 5)));
+      stars.setAttribute("aria-label", starCount + " out of 5 stars");
+      for (var s = 1; s <= 5; s++) {
+        stars.appendChild(createStarSvg(s <= starCount));
+      }
+
+      head.appendChild(meta);
+      head.appendChild(stars);
+      card.appendChild(head);
+
+      var commentP = document.createElement("p");
+      commentP.className = "review-comment";
+      commentP.textContent = String(item.comment || "");
+      card.appendChild(commentP);
+
+      if (item.journey) {
+        var journeyDiv = document.createElement("div");
+        journeyDiv.className = "review-journey-note";
+        journeyDiv.textContent = String(item.journey);
+        card.appendChild(journeyDiv);
+      }
+
+      listEl.appendChild(card);
+    });
+
+    if (moreBtn) {
+      if (normalized.length > 4) {
+        moreBtn.style.display = "inline-flex";
+        moreBtn.textContent = reviewsExpanded
+          ? "Show fewer reviews"
+          : "Show all " + normalized.length + " reviews";
+        if (!moreBtn.dataset.bound) {
+          moreBtn.dataset.bound = "1";
+          moreBtn.addEventListener("click", function () {
+            reviewsExpanded = !reviewsExpanded;
+            window.__vireyaRenderReviews(lastRenderedReviews);
+          });
+        }
+      } else {
+        moreBtn.style.display = "none";
+      }
+    }
+  };
+
   function preloadUrl(url, highPriority) {
     if (!isValidR2(url) || !document.head) return;
     if (document.head.querySelector('link[rel="preload"][href="' + url + '"]')) return;
@@ -730,6 +883,9 @@
     }
     if (document.getElementById("bentoGallery") || document.getElementById("galleryGrid")) {
       window.__vireyaHydrateGalleryGrids(buildGalleryEntriesFromManifest(manifest));
+    }
+    if (document.getElementById("reviewsList") && Array.isArray(manifest.reviews) && !window.__vireyaLiveReviewsLoaded) {
+      window.__vireyaRenderReviews(manifest.reviews);
     }
   };
 

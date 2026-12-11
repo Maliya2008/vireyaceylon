@@ -132,6 +132,7 @@ async function hydrateSiteContentFromFirestore() {
     db,
     OperationType,
     handleFirestoreError,
+    testConnection,
     doc,
     collection,
     query,
@@ -139,15 +140,23 @@ async function hydrateSiteContentFromFirestore() {
     limit,
     getDoc,
     getDocs,
+    setDoc,
+    serverTimestamp,
   } = await loadFirebaseClient();
 
-  const isHomeHero = Boolean(document.querySelector("section.hero#home"));
+  testConnection();
 
-  const [heroRes, textRes, imgRes, galRes] = await Promise.allSettled([
+  const isHomeHero = Boolean(document.querySelector("section.hero#home"));
+  const hasReviewsSection = Boolean(document.getElementById("reviewsList"));
+
+  const [heroRes, textRes, imgRes, galRes, revRes] = await Promise.allSettled([
     getDoc(doc(db, "siteSettings", "hero")),
     getDocs(query(collection(db, "siteTexts"), where("status", "==", "Published"), limit(100))),
     getDocs(query(collection(db, "siteImages"), where("status", "==", "Published"), limit(100))),
     getDocs(query(collection(db, "gallery"), where("status", "==", "Published"), limit(50))),
+    hasReviewsSection
+      ? getDocs(query(collection(db, "reviews"), where("status", "==", "Published"), limit(50)))
+      : Promise.resolve(null),
   ]);
 
   let textLayoutChanged = false;
@@ -277,6 +286,148 @@ async function hydrateSiteContentFromFirestore() {
       window.__vireyaHydrateGalleryGrids(galleryEntries);
     }
   }
+  if (hasReviewsSection) {
+    let liveReviews = Array.isArray(earlyManifest?.reviews) ? earlyManifest.reviews.slice() : [];
+    if (revRes.status === "fulfilled" && revRes.value) {
+      liveReviews = revRes.value.docs
+        .map((d) => {
+          const item = d.data() || {};
+          const createdMs =
+            item.createdAt && typeof item.createdAt.toMillis === "function"
+              ? item.createdAt.toMillis()
+              : item.createdAt && typeof item.createdAt.seconds === "number"
+              ? item.createdAt.seconds * 1000
+              : 0;
+          return {
+            id: d.id,
+            authorName: String(item.authorName || ""),
+            location: String(item.location || ""),
+            journey: String(item.journey || ""),
+            rating: Math.max(1, Math.min(5, Math.round(Number(item.rating) || 5))),
+            comment: String(item.comment || ""),
+            createdAtMs: createdMs,
+          };
+        })
+        .filter((r) => r.authorName && r.comment)
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      window.__vireyaLiveReviewsLoaded = true;
+      if (typeof window.__vireyaRenderReviews === "function") {
+        window.__vireyaRenderReviews(liveReviews);
+      }
+    } else if (revRes.status === "rejected") {
+      const err = revRes.reason;
+      if (err instanceof Error && err.message.includes("Missing or insufficient permissions")) {
+        handleFirestoreError(err, OperationType.LIST, "reviews");
+      }
+    }
+
+    const reviewForm = document.getElementById("reviewForm");
+    if (reviewForm && !reviewForm.dataset.bound) {
+      reviewForm.dataset.bound = "1";
+      const authorInput = document.getElementById("reviewAuthorName");
+      const locationInput = document.getElementById("reviewLocation");
+      const journeyInput = document.getElementById("reviewJourney");
+      const ratingInput = document.getElementById("reviewRating");
+      const commentInput = document.getElementById("reviewComment");
+      const statusBox = document.getElementById("reviewFormStatus");
+      const submitBtn = document.getElementById("reviewSubmitBtn");
+
+      const showStatus = (type, message) => {
+        if (!statusBox) return;
+        statusBox.className = `form-status ${type}`;
+        statusBox.textContent = message;
+      };
+
+      reviewForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (statusBox) {
+          statusBox.className = "form-status";
+          statusBox.textContent = "";
+        }
+
+        const authorName = String(authorInput?.value || "").trim().slice(0, 80);
+        const location = String(locationInput?.value || "").trim().slice(0, 80);
+        const journey = String(journeyInput?.value || "").trim().slice(0, 100);
+        const comment = String(commentInput?.value || "").trim().slice(0, 1000);
+        const ratingRaw = Math.round(Number(ratingInput?.value || 5));
+        const rating = Number.isFinite(ratingRaw) ? Math.max(1, Math.min(5, ratingRaw)) : 5;
+
+        const authorGroup = authorInput?.closest(".form-group");
+        const commentGroup = commentInput?.closest(".form-group");
+        if (authorGroup) authorGroup.classList.toggle("invalid", authorName.length < 2);
+        if (commentGroup) commentGroup.classList.toggle("invalid", comment.length < 5);
+
+        if (authorName.length < 2 || comment.length < 5) {
+          showStatus("error", "Please enter your name (at least 2 characters) and a review (at least 5 characters).");
+          return;
+        }
+
+        const reviewId = `rev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        const path = `reviews/${reviewId}`;
+        const labelSpan = submitBtn?.querySelector("span");
+        if (submitBtn) submitBtn.disabled = true;
+        if (labelSpan) labelSpan.textContent = "Publishing...";
+
+        try {
+          const writeReview = async () => {
+            try {
+              await setDoc(doc(db, "reviews", reviewId), {
+                authorName,
+                location,
+                journey,
+                rating,
+                comment,
+                status: "Published",
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+            } catch (err) {
+              handleFirestoreError(err, OperationType.CREATE, path);
+            }
+          };
+
+          await writeReview();
+
+          liveReviews = [
+            {
+              id: reviewId,
+              authorName,
+              location,
+              journey,
+              rating,
+              comment,
+              createdAtMs: Date.now(),
+            },
+            ...liveReviews,
+          ];
+          window.__vireyaLiveReviewsLoaded = true;
+          if (typeof window.__vireyaRenderReviews === "function") {
+            window.__vireyaRenderReviews(liveReviews);
+          }
+
+          reviewForm.reset();
+          if (ratingInput) ratingInput.value = "5";
+          const starPicker = document.getElementById("reviewStarPicker");
+          const ratingLabel = document.getElementById("reviewStarLabel");
+          if (starPicker) {
+            starPicker.querySelectorAll(".star-btn").forEach((btn) => {
+              const score = Number(btn.getAttribute("data-rating") || "0");
+              btn.classList.add("is-active");
+              btn.setAttribute("aria-checked", score === 5 ? "true" : "false");
+            });
+          }
+          if (ratingLabel) ratingLabel.textContent = "5 / 5 — Extraordinary";
+          showStatus("success", "Thank you — your review has been published.");
+        } catch {
+          showStatus("error", "Unable to publish your review right now. Please try again.");
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (labelSpan) labelSpan.textContent = "Publish Review";
+        }
+      });
+    }
+  }
+
   if (textLayoutChanged) {
     if (typeof window.ScrollTrigger !== "undefined") {
       requestAnimationFrame(() => window.ScrollTrigger.refresh());
@@ -288,7 +439,7 @@ async function hydrateSiteContentFromFirestore() {
 }
 
 function scheduleFirestoreSync() {
-  if (!window.__VIREYA_INITIAL_MANIFEST__) {
+  if (!window.__VIREYA_INITIAL_MANIFEST__ || document.getElementById("reviewForm")) {
     hydrateSiteContentFromFirestore();
     return;
   }

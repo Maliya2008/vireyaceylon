@@ -1540,6 +1540,10 @@
           <span>Inquiries</span>
           <span class="nav-count" id="countInquiries">4</span>
         </button>
+        <button class="nav-btn" data-view="reviews">
+          <span>Guest Reviews</span>
+          <span class="nav-count" id="countReviews">0</span>
+        </button>
         <button class="nav-btn" data-view="admins">
           <span>Admins</span>
           <span class="nav-count" id="countAdmins">2</span>
@@ -1849,6 +1853,7 @@
       pkgSearch: "",
       destSearch: "",
       inqFilter: "All",
+      revFilter: "All",
       data: {
         lastSaved: "Connected",
         hero: structuredClone(DEFAULT_DATA.hero),
@@ -1858,6 +1863,7 @@
         destinations: [],
         gallery: [],
         inquiries: [],
+        reviews: [],
         admins: []
       }
     };
@@ -2191,6 +2197,8 @@
       document.getElementById("countDestinations").textContent = state.data.destinations.length;
       document.getElementById("countGallery").textContent = state.data.gallery.length;
       document.getElementById("countInquiries").textContent = state.data.inquiries.length;
+      const revCountEl = document.getElementById("countReviews");
+      if (revCountEl) revCountEl.textContent = state.data.reviews.length;
       document.getElementById("countAdmins").textContent = BOOTSTRAP_ADMIN_EMAILS.length + state.data.admins.length;
     }
 
@@ -2281,6 +2289,19 @@
         state.data.images = imgSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       } catch (err) {
         handleFirestoreError(err, OperationType.LIST, "siteImages");
+      }
+
+      try {
+        const revSnap = await getDocs(query(collection(db, "reviews"), limit(50)));
+        state.data.reviews = revSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.createdAt?.toMillis?.() || (a.createdAt?.seconds || 0) * 1000;
+            const tb = b.createdAt?.toMillis?.() || (b.createdAt?.seconds || 0) * 1000;
+            return tb - ta;
+          });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, "reviews");
       }
 
       try {
@@ -4485,6 +4506,109 @@
       });
     }
 
+    function renderReviews() {
+      breadcrumbCurrent.textContent = "Guest Reviews";
+      const rows = state.data.reviews.filter((r) => state.revFilter === "All" || r.status === state.revFilter);
+
+      viewport.innerHTML = `
+        <div class="view-head">
+          <div>
+            <h1>Guest Reviews</h1>
+            <p>Moderate traveller reviews submitted on the main page.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter reviews">
+              ${["All", "Published", "Draft"].map((st) => `
+                <button type="button" class="seg-btn ${state.revFilter === st ? "active" : ""}" data-rev="${st}">${st}</button>
+              `).join("")}
+            </div>
+            <span class="row-sub tabular">${rows.length} reviews</span>
+          </div>
+
+          ${rows.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Guest</th>
+                    <th>Rating</th>
+                    <th>Journey</th>
+                    <th>Review</th>
+                    <th>Status</th>
+                    <th class="num-col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((rev) => `
+                    <tr>
+                      <td>
+                        <div class="row-title">${escapeHtml(rev.authorName || "Guest")}</div>
+                        <div class="row-sub">${escapeHtml(rev.location || "Sri Lanka Guest")}</div>
+                      </td>
+                      <td class="tabular">${Number(rev.rating) || 5} / 5</td>
+                      <td>${escapeHtml(rev.journey || "—")}</td>
+                      <td><div class="row-sub" style="max-width:380px;white-space:normal;">${escapeHtml(rev.comment || "")}</div></td>
+                      <td><span class="status-text ${statusClass(rev.status || "Published")}">${escapeHtml(rev.status || "Published")}</span></td>
+                      <td class="num-col">
+                        <div style="display:inline-flex;gap:8px;align-items:center;justify-content:flex-end;">
+                          <button type="button" class="btn btn-secondary" data-toggle-rev="${escapeHtml(rev.id)}">${rev.status === "Draft" ? "Publish" : "Hide"}</button>
+                          <button type="button" class="btn btn-danger" data-del-rev="${escapeHtml(rev.id)}">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <h3>No guest reviews yet</h3>
+              <p>Reviews submitted by guests on the home page will appear here.</p>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.querySelectorAll(".seg-btn[data-rev]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.revFilter = btn.dataset.rev; render(); });
+      });
+      document.querySelectorAll("[data-toggle-rev]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.toggleRev;
+          const target = state.data.reviews.find((r) => r.id === id);
+          if (!target) return;
+          const nextStatus = target.status === "Draft" ? "Published" : "Draft";
+          try {
+            await updateDoc(doc(db, "reviews", id), {
+              status: nextStatus,
+              updatedAt: serverTimestamp()
+            });
+            target.status = nextStatus;
+            showToast(nextStatus === "Published" ? "Review published" : "Review hidden from public site");
+            renderInPlace();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, `reviews/${id}`);
+          }
+        });
+      });
+      document.querySelectorAll("[data-del-rev]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delRev;
+          try {
+            await deleteDoc(doc(db, "reviews", id));
+            state.data.reviews = state.data.reviews.filter((r) => r.id !== id);
+            showToast("Review deleted from Firestore");
+            renderInPlace();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `reviews/${id}`);
+          }
+        });
+      });
+    }
+
     function openAdminModal(adminId) {
       const existing = adminId ? state.data.admins.find((a) => a.id === adminId) : null;
       openDrawer(existing ? "Update Delegated Admin" : "Grant Firestore Admin Access", `
@@ -4695,6 +4819,7 @@
       else if (state.view === "destinations") renderDestinations();
       else if (state.view === "gallery") renderGallery();
       else if (state.view === "inquiries") renderInquiries();
+      else if (state.view === "reviews") renderReviews();
       else if (state.view === "admins") renderAdmins();
       animateAdminView();
     }
